@@ -1193,9 +1193,18 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     for (const t of history) if (t.amount < 0 && t.category && t.category !== 'Other') {
       const k = merchantOf(t.description || ''); known.set(k, t.category); known.set(k.split(' ').slice(0, 2).join(' '), t.category); if (k.split(' ')[0].length > 3) known.set('w:' + k.split(' ')[0], t.category);
     }
+    // The Apple Pay Shortcut can hand over "R89,99" as 8999 (the comma lost). When the same purchase also came in
+    // as a Capitec alert, that copy is exactly 100x one of them: drop it rather than count R8,999 of spending.
+    const caps = live.filter((l) => l.raw && readNotification('', l.raw));
+    live = live.filter((l) => {
+      if (l.raw && readNotification('', l.raw)) return true;
+      const a = Math.abs(+l.amount), day = (l.date || '').slice(0, 10);
+      return !caps.some((c) => (c.date || '').slice(0, 10) === day && Math.abs(Math.abs(+c.amount) * 100 - a) < 0.6 && a >= 100);
+    });
     return live.map((l) => {
       const n = l.raw ? readNotification('', l.raw) : null;
-      const amount = (l.direction === 'in' ? 1 : -1) * Math.abs(+l.amount), d = (l.date || '').slice(0, 10);
+      // Capitec's own words beat whatever number the phone passed along.
+      const amount = (l.direction === 'in' ? 1 : -1) * Math.abs(n && n.amount > 0 ? n.amount : +l.amount), d = (l.date || '').slice(0, 10);
       const desc = String((n && n.merchant !== 'Capitec' && n.merchant) || l.merchant || 'Card purchase'), merchant = merchantOf(desc);
       let category = categorise(desc, '', amount, overrides);
       if (category === 'Other' && !overrides[merchant]) category = known.get(merchant) || known.get(merchant.split(' ').slice(0, 2).join(' ')) || known.get('w:' + merchant.split(' ')[0]) || category;
