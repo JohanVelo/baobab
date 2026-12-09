@@ -159,7 +159,7 @@
     ['Internet & phone', ['wow', 'vodacom', 'mtn', 'telkom', 'cell c', 'rain ', 'afrihost', 'webafrica'], ['cellphone', 'internet']],
     ['Memberships & donations', ['afriforum', 'solidariteit'], ['donations']],
     ['Bank fees', ['notification fee', 'admin fee', 'monthly fee', 'service fee'], ['fees']],
-    ['Eating out', ['uber eats', 'mr d', 'kfc', 'mcdonald', 'nando', 'spur', 'steers', 'debonairs', 'wimpy', 'ocean basket', 'vida e', 'caffe', ' cafe', 'coffee', 'restaurant', 'pizza', 'burger', 'sushi', 'grill', 'roman', 'mugg', 'bean', 'wine estate', 'vergelegen', 'tapas', 'bistro', 'kitchen', 'bakery', 'col\'cacchio', 'rocomamas', 'hussar', 'tasha', 'seattle coffee', 'bootlegger', 'pizza hut', 'burger king', 'chicken licken', 'galito', 'fishaways', 'mochachos', 'bar ', 'pub', 'tavern', 'brewery'], ['restaurants', 'takeaways', 'alcohol']],
+    ['Eating out', ['uber eats', 'mr d', 'kfc', 'mcdonald', 'nando', 'spur', 'steers', 'debonairs', 'wimpy', 'ocean basket', 'vida e', 'caffe', ' cafe', 'coffee', ' coff ', 'restaurant', 'pizza', 'burger', 'sushi', 'grill', 'roman', 'mugg', 'bean', 'wine estate', 'vergelegen', 'tapas', 'bistro', 'kitchen', 'bakery', 'col\'cacchio', 'rocomamas', 'hussar', 'tasha', 'seattle coffee', 'bootlegger', 'pizza hut', 'burger king', 'chicken licken', 'galito', 'fishaways', 'mochachos', 'bar ', 'pub', 'tavern', 'brewery'], ['restaurants', 'takeaways', 'alcohol']],
     ['Groceries', ['checkers', 'pick n pay', 'pnp ', 'woolworths', 'spar', 'shoprite', 'usave', 'food lover', 'boxer', 'makro', 'ok foods', 'superspar', 'kwikspar', 'fruit & veg', 'bottle store', 'tops'], ['groceries']],
     ['Fuel & transport', ['engen', 'shell', 'bp ', 'sasol', 'caltex', 'total ', 'uber trip', 'bolt', 'gautrain', 'astron', 'puma ', 'myciti', 'golden arrow', 'parking', 'sanral', 'toll', 'tyre', 'midas', 'autozone'], ['fuel', 'transport', 'parking', 'toll', 'vehicle']],
     ['Health & care', ['clicks', 'dis-chem', 'dischem', 'pharmacy'], ['pharmacy', 'personal care', 'doctors']],
@@ -610,6 +610,11 @@
     const NUM = '(-?\\d+(?:[ ,\\u00a0]\\d{3})*(?:[.,]\\d{2})?)(?!\\d)';
     const av = t.match(new RegExp('\\b(?:avail(?:able)?|bal(?:ance)?)\\b[^R\\d;-]{0,14}(-?)\\s?R\\s?' + NUM, 'i'));
     const core = av ? t.replace(av[0], ' ') : t;
+    // Adverts carry amounts too ("a credit solution of up to R500 000"). Real Capitec alerts report your balance (Avail);
+    // without one, sales wording means it's a promotion, never money that moved.
+    // "Confirm Payment: You'll be paying R716.98 to Sixty60" asks you to approve; the real alert follows with Avail.
+    if (!av && /\b(you(['’]ll| will) be paying|confirm (this |your )?payment|approve (this|the) payment)\b/i.test(t)) return null;
+    if (!av && /\bup to R|\b(offer|offers|qualify|qualif(ies|ied)|pre-?approved|apply now|loan|credit (limit|solution|facility)|we['’]ll call|personali[sz]ed|promotion|competition|stand a chance|win\b|cashback|rewards?)\b/i.test(t)) return null;
     const m = core.match(new RegExp('([+-]?)\\s?R\\s?' + NUM.replace('(-?', '(')));
     if (!m) return null;
     // "R50 100 Main Rd": a space-grouped number without cents is ambiguous, so keep only the first group.
@@ -664,8 +669,8 @@
     return liveTx.map((t) => {
       if (t.amount >= 0 || t.fixed || t.category === 'Pocket transfer' || t.between) return t;
       const a = -t.amount, fromBank = t.raw && readNotification('', t.raw);
-      // Capitec's own text is trusted unless the balance it reports doesn't fit the amount either.
-      if (fromBank) return t;
+      // Capitec's own alert (it reports your balance after) is trusted. Anything else this big waits for the statement.
+      if (fromBank && fromBank.avail != null) return t;
       return a > big ? {...t, suspect: true, oneoff: true, why: `R${Math.round(a).toLocaleString('en-US')} is far above anything you usually pay. Probably misread (R${(a / 100).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}?). Not counted until your statement confirms it.`} : t;
     });
   }

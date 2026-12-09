@@ -2,6 +2,7 @@
 <html lang="en-ZA">
 <head>
 <meta charset="utf-8">
+<script>try { if (localStorage.getItem('baobab:lock')) document.documentElement.classList.add('locked'); } catch (e) {}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090b">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -44,7 +45,7 @@ p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--sig);outline-offset:2px;border-radius:6px}
-.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.num{font-variant-numeric:lining-nums proportional-nums;white-space:nowrap}
 .soft{color:var(--soft)}.small{font-size:14px}
 .mono{font-family:var(--mono);font-size:12px;letter-spacing:.02em}
 /* shell */
@@ -79,7 +80,7 @@ main{padding:22px clamp(16px,3vw,40px) 56px 4px;max-width:1180px;width:100%}
 .link{background:none;border:0;padding:0;min-height:32px;color:var(--ink);font-weight:700;font-size:14px;text-decoration:underline;text-decoration-color:var(--sig);text-decoration-thickness:2px;text-underline-offset:4px}
 .chip{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--raise);font:500 13px var(--mono);white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.chips>.chip{flex:none;scroll-snap-align:start}
 .tag{display:inline-block;font:600 11px/1.6 var(--mono);padding:1px 7px;border-radius:6px;white-space:nowrap;background:color-mix(in oklab,var(--soft) 14%,transparent);color:var(--soft);vertical-align:1px}
 .tag.good{background:color-mix(in oklab,var(--good) 15%,transparent);color:var(--good)}
 .tag.bad{background:color-mix(in oklab,var(--bad) 14%,transparent);color:var(--bad)}
@@ -105,7 +106,7 @@ main{padding:22px clamp(16px,3vw,40px) 56px 4px;max-width:1180px;width:100%}
 .minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:auto;padding-top:24px;border-top:1px solid var(--bandline)}
 .minis{margin-top:auto}
 .mini{padding:14px 12px 0 0}
-button.mini{background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;display:block}button.mini:active{opacity:.7}
+button.mini{background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;align-self:stretch}button.mini:active{opacity:.7}
 .mini+.mini{padding-left:14px;border-left:1px solid var(--bandline)}
 .mini span{display:block;font:11px/1.5 var(--mono);color:var(--bandsoft);letter-spacing:.03em}
 .mini b{display:block;font:800 25px/1.15 var(--disp);letter-spacing:.01em;margin:2px 0}
@@ -188,7 +189,7 @@ button.mini{background:none;border:0;color:inherit;font:inherit;text-align:left;
 #selBar .sb-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#selBar .sb-acts .btn{margin-left:auto}
 #selBtn{margin-left:auto}
 #selBar .chip[disabled]{opacity:.4;pointer-events:none}
-body:has(#selBar) .fab{opacity:0;pointer-events:none;transform:scale(.8)}
+body:has(#selBar) .fab,body.fab-away .fab{opacity:0;pointer-events:none;transform:scale(.8) translateY(20px)}
 @media (min-width:900px){#selBar{bottom:24px}}
 .tx.picked{background:color-mix(in oklab,var(--em) 14%,var(--raise));box-shadow:inset 3px 0 0 var(--em)}
 .tx[aria-pressed] .ic{transition:transform var(--d1)}.tx.picked .ic{transform:scale(.9)}
@@ -204,10 +205,11 @@ body:has(#selBar) .fab{opacity:0;pointer-events:none;transform:scale(.8)}
 .co-leaks{list-style:none;margin:0;padding:0;display:grid}.co-leaks li{display:flex;gap:14px;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .co-leaks em{display:grid;flex:none;white-space:nowrap;color:var(--warn,#e8a33d)}.co-leaks li>div{flex:1}.co-leaks em small{font-size:11px;font-weight:500;color:var(--soft)}
 .co-save{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in oklab,var(--good) 12%,transparent)}
-#lock{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:color-mix(in oklab,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(28px) saturate(1.2);backdrop-filter:blur(28px) saturate(1.2)}
+#lock{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(120% 80% at 50% 110%,color-mix(in oklab,var(--sig) 22%,var(--bg)),var(--bg) 60%);animation:lockIn .25s var(--e-out) both}html.locked #lock[hidden]{display:grid}@keyframes lockIn{from{opacity:0}}
+html.cover body>*:not(#lock){filter:blur(24px);opacity:.15}
 #lock[hidden]{display:none}#lock .lk{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:24px}#lock .lk img{width:72px;height:72px;border-radius:18px;box-shadow:0 20px 50px -20px #000}
 #lock .lk b{font:700 22px "Schibsted Grotesk",sans-serif}#lock .lk p{margin:0;color:var(--soft);font-size:14px;min-height:20px}
-html.locked body{overflow:hidden}
+html.locked body{overflow:hidden}html.locked body>*:not(#lock){visibility:hidden}
 .qf{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;margin:-4px 0 12px;padding-bottom:2px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}.qf .chip:last-child{margin-right:28px}
 .act-head{display:block!important}.act-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.act-row .btn{gap:6px}.qf::-webkit-scrollbar{display:none}.qf .chip{flex:none}
 html{scrollbar-gutter:stable;-webkit-tap-highlight-color:transparent}
@@ -267,7 +269,7 @@ details.grp{margin-top:22px;border:1px solid var(--line);border-radius:14px;padd
 .qcats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.qcats .chip{font:500 13px 'Schibsted Grotesk',sans-serif;min-height:40px}
 /* everything you have */
 .stack{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:2px;animation:arrive .8s var(--e-out) both}.stack span{min-width:3px;transition:flex .6s var(--e-out)}
-.accform{display:grid;grid-template-columns:1fr 90px 140px auto;gap:8px;margin-top:14px}@media(max-width:600px){.accform{grid-template-columns:1fr 1fr}.accform .field:first-child{grid-column:1/-1}}
+.accform{display:grid;grid-template-columns:1fr 90px 140px auto;gap:8px;margin-top:14px}.accform[hidden]{display:none}@media(max-width:600px){.accform{grid-template-columns:1fr 1fr}.accform .field:first-child{grid-column:1/-1}}
 #sheetTitle:focus{outline:none}
 /* weekly check-in */
 .checkin{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:16px 18px;border-radius:var(--r);border:0;background:linear-gradient(120deg,color-mix(in oklab,var(--sig) 22%,var(--raise)),var(--raise));box-shadow:var(--shadow);color:var(--ink);animation:arrive .6s var(--e-out) both}
@@ -334,7 +336,7 @@ input[type=range]{accent-color:var(--sig);height:28px}
 .what b{font-weight:600;display:block}.what span{font-size:13px;color:var(--soft)}
 .amt{font:700 17px "Schibsted Grotesk",sans-serif;letter-spacing:-.02em}
 /* nudges + goals */
-.nudges{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.nudges{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.nudge-more{grid-column:1/-1;justify-self:start}.lockp{display:flex;gap:14px;align-items:flex-start;border:1px solid color-mix(in oklab,var(--sig) 40%,var(--line));animation:arrive .4s var(--e-out) both}.lockp b{font:700 17px "Schibsted Grotesk",sans-serif}.lockp p{margin:4px 0 0}.lockp-i{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;color:var(--sig);background:color-mix(in oklab,var(--sig) 14%,transparent)}
 .nudge{border-radius:var(--r);padding:16px;background:var(--raise);box-shadow:var(--shadow);display:grid;gap:6px;align-content:start;border-top:3px solid var(--line)}
 .nudge b{font:700 16px/1.3 "Schibsted Grotesk",sans-serif;letter-spacing:-.015em}
 .nudge p{font-size:14px;color:var(--soft)}
@@ -414,7 +416,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
 .mrow .x{all:unset;cursor:pointer;color:var(--soft);padding:6px 8px;border-radius:8px}.mrow .x:hover{color:var(--bad)}
 .wl-top,.ow-sum{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}.wl-top b{display:block;font-size:28px}.ow-sum>div{flex:1}.ow-sum b{display:block;font-size:22px}
 .btn.sm{min-height:36px;padding:0 14px;font-size:13.5px}
-.lim-empty{display:flex;gap:14px;align-items:center}.lim-empty p{margin:0;flex:1}.lim-empty .btn{flex:none}
+.lim-empty{display:flex;flex-direction:column;gap:14px;align-items:stretch}.lim-empty p{margin:0;flex:1}.lim-empty .btn{flex:none}
 .lim{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:10px 0;border-top:1px solid var(--line)}.lim:first-child{border-top:0}
 .lim-top{display:flex;justify-content:space-between;font-size:15px}.lim-bar{position:relative;display:block;height:8px;border-radius:99px;background:var(--surface);margin:8px 0 6px}
 .lim-bar i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--good);transition:width var(--d3,.5s) var(--e-out)}.lim.warn .lim-bar i{background:var(--warn,#f5b041)}.lim.over .lim-bar i{background:var(--bad)}.lim.over .lim-top .num{color:var(--bad)}
@@ -458,7 +460,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs> <linearGradient id="jg-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2127"/><stop offset="1" stop-color="#07080a"/></linearGradient> <radialGradient id="jg-glow" cx=".72" cy=".86" r=".62"><stop offset="0" stop-color="#ff5a1f" stop-opacity=".42"/><stop offset=".55" stop-color="#ff5a1f" stop-opacity=".08"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient> <linearGradient id="jg-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f6f8fa"/><stop offset=".5" stop-color="#dfe4e9"/><stop offset=".5" stop-color="#9aa4ae"/><stop offset="1" stop-color="#6c7680"/></linearGradient> <linearGradient id="jg-hook" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d0d7"/><stop offset="1" stop-color="#6c7680"/></linearGradient> <linearGradient id="jg-ember" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff5a1f" stop-opacity="0"/><stop offset=".35" stop-color="#ff6a2b"/><stop offset=".7" stop-color="#ffb37a"/><stop offset="1" stop-color="#ff6a2b" stop-opacity="0"/></linearGradient> <filter id="jg-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter> </defs></svg>
-<div id="lock" hidden role="dialog" aria-modal="true" aria-label="Jaeger is locked"><div class="lk"><svg width="72" height="72" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true">  <rect width="512" height="512" rx="116" fill="url(#jg-bg)"/> <rect width="512" height="512" rx="116" fill="url(#jg-glow)"/> <rect x="1.5" y="1.5" width="509" height="509" rx="114.5" fill="none" stroke="#ffffff" stroke-opacity=".07" stroke-width="3"/>  <polygon points="78,340 444,112 456,134 90,362" fill="url(#jg-ember)" filter="url(#jg-blur)"/> <polygon points="84,346 446,120 451,130 89,356" fill="url(#jg-ember)"/>  <g transform="translate(-14 -6)"><path d="M356 322 C356 414 304 462 230 462 C172 462 132 432 114 382 L196 350 C204 374 216 386 234 386 C250 386 258 372 258 346 L258 322 Z" fill="url(#jg-hook)"/> <polygon points="258,148 307,56 356,148 356,326 258,326" fill="url(#jg-steel)"/> <polygon points="307,56 356,148 307,132" fill="#ffffff" fill-opacity=".5"/> <line x1="307" y1="132" x2="307" y2="326" stroke="#ffffff" stroke-opacity=".2" stroke-width="2"/> <path d="M258 326 L356 326" stroke="#000" stroke-opacity=".25" stroke-width="2"/></g> </svg> <b>Jaeger is locked</b><button class="btn" id="lockBtn" style="min-width:220px">Unlock</button><p id="lockMsg" role="status"></p><button class="link soft small" id="lockReset">Can't unlock?</button></div></div>
+<div id="lock" hidden role="dialog" aria-modal="true" aria-label="Jaeger is locked"><div class="lk"><svg width="72" height="72" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true">  <rect width="512" height="512" rx="116" fill="url(#jg-bg)"/> <rect width="512" height="512" rx="116" fill="url(#jg-glow)"/> <rect x="1.5" y="1.5" width="509" height="509" rx="114.5" fill="none" stroke="#ffffff" stroke-opacity=".07" stroke-width="3"/>  <polygon points="78,340 444,112 456,134 90,362" fill="url(#jg-ember)" filter="url(#jg-blur)"/> <polygon points="84,346 446,120 451,130 89,356" fill="url(#jg-ember)"/>  <g transform="translate(-14 -6)"><path d="M356 322 C356 414 304 462 230 462 C172 462 132 432 114 382 L196 350 C204 374 216 386 234 386 C250 386 258 372 258 346 L258 322 Z" fill="url(#jg-hook)"/> <polygon points="258,148 307,56 356,148 356,326 258,326" fill="url(#jg-steel)"/> <polygon points="307,56 356,148 307,132" fill="#ffffff" fill-opacity=".5"/> <line x1="307" y1="132" x2="307" y2="326" stroke="#ffffff" stroke-opacity=".2" stroke-width="2"/> <path d="M258 326 L356 326" stroke="#000" stroke-opacity=".25" stroke-width="2"/></g> </svg> <b>Jaeger is locked</b><button class="btn" id="lockBtn" style="min-width:220px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px;margin-right:8px"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.6 1 4.4 1 6 0"/></svg>Unlock with Face ID</button><p id="lockMsg" role="status"></p><button class="link soft small" id="lockReset">Can't unlock?</button></div></div>
 <script>try { if (localStorage.getItem('baobab:lock')) { document.getElementById('lock').hidden = false; document.documentElement.classList.add('locked'); } } catch (e) {}</script>
 <div class="app">
   <nav class="rail" aria-label="Main">
@@ -507,6 +509,9 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
         </div>
         <div class="tree" id="tree" role="img" aria-label="This pay cycle, day by day"></div>
       </div>
+      <div class="card lockp" id="lockPrompt" hidden><div class="lockp-i" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.6 1 4.4 1 6 0"/></svg></div>
+        <div style="flex:1;min-width:0"><b>Lock it with Face ID</b><p class="soft small">Only your face opens your money on this phone. Leave the app for 30 seconds and it locks again.</p>
+        <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sm" id="lockPromptOn">Turn on Face ID</button><button class="btn ghost sm" id="lockPromptNo">Not now</button></div></div></div>
       <div class="card money" id="moneyCard"><div class="card-h"><h2>Your money</h2><span class="soft small" id="moneyNote"></span></div>
         <div class="mn-top"><div><span class="soft small">Everything you have</span><div class="mn-total num" id="mnTotal">R0</div><span class="mn-delta" id="mnDelta"></span></div><div class="spark" id="mnSpark" role="img" aria-label="Net worth trend"></div></div>
         <div class="mn-grid" id="mnGrid"></div><div class="mn-ahead" id="mnAhead"></div></div>
@@ -740,7 +745,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     ['Internet & phone', ['wow', 'vodacom', 'mtn', 'telkom', 'cell c', 'rain ', 'afrihost', 'webafrica'], ['cellphone', 'internet']],
     ['Memberships & donations', ['afriforum', 'solidariteit'], ['donations']],
     ['Bank fees', ['notification fee', 'admin fee', 'monthly fee', 'service fee'], ['fees']],
-    ['Eating out', ['uber eats', 'mr d', 'kfc', 'mcdonald', 'nando', 'spur', 'steers', 'debonairs', 'wimpy', 'ocean basket', 'vida e', 'caffe', ' cafe', 'coffee', 'restaurant', 'pizza', 'burger', 'sushi', 'grill', 'roman', 'mugg', 'bean', 'wine estate', 'vergelegen', 'tapas', 'bistro', 'kitchen', 'bakery', 'col\'cacchio', 'rocomamas', 'hussar', 'tasha', 'seattle coffee', 'bootlegger', 'pizza hut', 'burger king', 'chicken licken', 'galito', 'fishaways', 'mochachos', 'bar ', 'pub', 'tavern', 'brewery'], ['restaurants', 'takeaways', 'alcohol']],
+    ['Eating out', ['uber eats', 'mr d', 'kfc', 'mcdonald', 'nando', 'spur', 'steers', 'debonairs', 'wimpy', 'ocean basket', 'vida e', 'caffe', ' cafe', 'coffee', ' coff ', 'restaurant', 'pizza', 'burger', 'sushi', 'grill', 'roman', 'mugg', 'bean', 'wine estate', 'vergelegen', 'tapas', 'bistro', 'kitchen', 'bakery', 'col\'cacchio', 'rocomamas', 'hussar', 'tasha', 'seattle coffee', 'bootlegger', 'pizza hut', 'burger king', 'chicken licken', 'galito', 'fishaways', 'mochachos', 'bar ', 'pub', 'tavern', 'brewery'], ['restaurants', 'takeaways', 'alcohol']],
     ['Groceries', ['checkers', 'pick n pay', 'pnp ', 'woolworths', 'spar', 'shoprite', 'usave', 'food lover', 'boxer', 'makro', 'ok foods', 'superspar', 'kwikspar', 'fruit & veg', 'bottle store', 'tops'], ['groceries']],
     ['Fuel & transport', ['engen', 'shell', 'bp ', 'sasol', 'caltex', 'total ', 'uber trip', 'bolt', 'gautrain', 'astron', 'puma ', 'myciti', 'golden arrow', 'parking', 'sanral', 'toll', 'tyre', 'midas', 'autozone'], ['fuel', 'transport', 'parking', 'toll', 'vehicle']],
     ['Health & care', ['clicks', 'dis-chem', 'dischem', 'pharmacy'], ['pharmacy', 'personal care', 'doctors']],
@@ -1191,6 +1196,11 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     const NUM = '(-?\\d+(?:[ ,\\u00a0]\\d{3})*(?:[.,]\\d{2})?)(?!\\d)';
     const av = t.match(new RegExp('\\b(?:avail(?:able)?|bal(?:ance)?)\\b[^R\\d;-]{0,14}(-?)\\s?R\\s?' + NUM, 'i'));
     const core = av ? t.replace(av[0], ' ') : t;
+    // Adverts carry amounts too ("a credit solution of up to R500 000"). Real Capitec alerts report your balance (Avail);
+    // without one, sales wording means it's a promotion, never money that moved.
+    // "Confirm Payment: You'll be paying R716.98 to Sixty60" asks you to approve; the real alert follows with Avail.
+    if (!av && /\b(you(['’]ll| will) be paying|confirm (this |your )?payment|approve (this|the) payment)\b/i.test(t)) return null;
+    if (!av && /\bup to R|\b(offer|offers|qualify|qualif(ies|ied)|pre-?approved|apply now|loan|credit (limit|solution|facility)|we['’]ll call|personali[sz]ed|promotion|competition|stand a chance|win\b|cashback|rewards?)\b/i.test(t)) return null;
     const m = core.match(new RegExp('([+-]?)\\s?R\\s?' + NUM.replace('(-?', '(')));
     if (!m) return null;
     // "R50 100 Main Rd": a space-grouped number without cents is ambiguous, so keep only the first group.
@@ -1245,8 +1255,8 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     return liveTx.map((t) => {
       if (t.amount >= 0 || t.fixed || t.category === 'Pocket transfer' || t.between) return t;
       const a = -t.amount, fromBank = t.raw && readNotification('', t.raw);
-      // Capitec's own text is trusted unless the balance it reports doesn't fit the amount either.
-      if (fromBank) return t;
+      // Capitec's own alert (it reports your balance after) is trusted. Anything else this big waits for the statement.
+      if (fromBank && fromBank.avail != null) return t;
       return a > big ? {...t, suspect: true, oneoff: true, why: `R${Math.round(a).toLocaleString('en-US')} is far above anything you usually pay. Probably misread (R${(a / 100).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}?). Not counted until your statement confirms it.`} : t;
     });
   }
@@ -1999,7 +2009,7 @@ function renderToday(d) {
     $('#safeSub').insertAdjacentHTML('beforeend', `<span class="nextplan" style="color:var(--warn,#e8a33d)">${d.suspects.length === 1 ? `A payment of ${R(-x.amount, 2)} at ${esc(B.labelOf(x.merchant))} looks misread and isn't counted.` : `${d.suspects.length} payments look misread and aren't counted.`} <button class="link" data-tx="${esc(x.id)}">Check it</button></span>`); }
   const bal = d.fc ? d.fc.start : null;
   $('#minis').innerHTML = `<div class="mini"><span>Saved</span><b class="num" data-to="${Math.round(d.stored)}">${R(d.stored)}</b><span>in ${S.plan.pockets.filter((p) => p.kind !== 'spend' && p.balance > 0).length} pockets</span></div>
-    <div class="mini"><span>Main account</span><b class="num" ${bal == null ? '' : `data-to="${Math.round(bal)}"`}>${bal == null ? '—' : R(bal)}</b><span>${d.fc && d.fc.bankAsOf ? 'per Capitec ' + (String(d.fc.bankAsOf).length > 10 ? new Date(d.fc.bankAsOf).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hour12: false}) : fmtDay(d.fc.bankAsOf)) : d.liveOpen.length ? `incl. ${d.liveOpen.length} live` : d.fc ? fmtDay(d.fc.asOf) : ''}</span></div>
+    <div class="mini"><span>Main account</span><b class="num" ${bal == null ? '' : `data-to="${Math.round(bal)}"`}>${bal == null ? '—' : R(bal)}</b><span>${d.fc && d.fc.bankAsOf ? 'at ' + (String(d.fc.bankAsOf).length > 10 ? new Date(d.fc.bankAsOf).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hour12: false}) : fmtDay(d.fc.bankAsOf)) : d.liveOpen.length ? `incl. ${d.liveOpen.length} live` : d.fc ? fmtDay(d.fc.asOf) : ''}</span></div>
     <button class="mini" id="payMini" aria-label="Payday: change when your salary lands"><span>Payday</span><b>${c.days <= 0 ? 'Today' : c.days === 1 ? 'Tomorrow' : c.days + ' days'}</b><span>${payDate}${S.plan.nextPay && S.plan.nextPay.date === c.end && +S.plan.nextPay.amount ? ` · ${R(+S.plan.nextPay.amount)}` : ''}</span></button>`;
   drawTree(d);
   renderMoney(d);
@@ -2062,7 +2072,11 @@ function renderToday(d) {
   for (const r of B.newCharges(d.tx)) n.unshift({tone: 'warn', title: `New repeating charge: ${r.label}`, body: `${R(r.monthly, r.monthly % 1 ? 2 : 0)} a month (${R(r.yearly)} a year), first seen recently. Keep it only if you use it.`});
   $('#noticeNote').textContent = `From your last ${B.fullMonths(d.all).slice(-3).length} full months`;
   const icon = {warn: '!', good: '✓', info: 'i'};
-  $('#nudges').innerHTML = n.map((x) => `<div class="nudge ${x.tone}"><i aria-hidden="true">${icon[x.tone]}</i><b>${esc(x.title)}</b><p>${esc(x.body)}</p></div>`).join('');
+  // The most important few first; the rest one tap away, so Today stays short.
+  const card = (x) => `<div class="nudge ${x.tone}"><i aria-hidden="true">${icon[x.tone]}</i><b>${esc(x.title)}</b><p>${esc(x.body)}</p></div>`, rank = {warn: 0, good: 1, info: 2};
+  const ns = [...n].sort((a, b) => (rank[a.tone] ?? 3) - (rank[b.tone] ?? 3)), all = render.nudgesAll;
+  $('#nudges').innerHTML = (all ? ns : ns.slice(0, 3)).map(card).join('') + (!all && ns.length > 3 ? `<button class="btn ghost sm nudge-more" id="nudgeMore">Show ${ns.length - 3} more</button>` : '');
+  if ($('#nudgeMore')) $('#nudgeMore').onclick = () => { render.nudgesAll = true; render(); };
 }
 function timeline(d) {
   const items = d.bc ? d.bc.items : (d.fc ? d.fc.bills : []), c = d.safe.cycle, now = todayISO();
@@ -2091,7 +2105,7 @@ function renderMoney(d) {
   $('#moneyNote').textContent = parts.some((p) => p.fx) ? 'getting today’s rate…' : `${parts.length} accounts`;
   $('#mnSpark').hidden = L.length < 2; if (L.length > 1) sparkline($('#mnSpark'), L);
   $('#mnGrid').innerHTML = parts.map((p, i) => { const pc = p.target && p.kind !== 'spend' ? Math.min(100, Math.max(0, p.v / p.target * 100)) : null;
-    return `<button class="mn-acc${p.v < 0 ? ' neg' : ''}" style="--c:${p.c};--i:${i}" ${p.key === 'main' ? 'data-view="activity"' : p.key ? `data-edit="${esc(p.key)}"` : 'data-view="pockets"'}><small>${esc(p.n)}</small><b class="num">${R(p.v)}</b><small>${p.key === 'main' && d.fc && d.fc.bankAsOf ? 'per Capitec ' + (String(d.fc.bankAsOf).length > 10 ? new Date(d.fc.bankAsOf).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hour12: false}) : fmtDay(d.fc.bankAsOf)) : esc(p.w || '')}${pc != null ? ' · ' + Math.round(pc) + '%' : ''}</small>${pc != null ? `<span class="bar"><i style="width:${pc}%"></i></span>` : ''}</button>`; }).join('');
+    return `<button class="mn-acc${p.v < 0 ? ' neg' : ''}" style="--c:${p.c};--i:${i}" ${p.key === 'main' ? 'data-view="activity"' : p.key ? `data-edit="${esc(p.key)}"` : 'data-view="pockets"'}><small>${esc(p.n)}</small><b class="num">${R(p.v)}</b><small>${p.key === 'main' && d.fc && d.fc.bankAsOf ? 'at ' + (String(d.fc.bankAsOf).length > 10 ? new Date(d.fc.bankAsOf).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hour12: false}) : fmtDay(d.fc.bankAsOf)) : esc(p.w || '')}${pc != null ? ' · ' + Math.round(pc) + '%' : ''}</small>${pc != null ? `<span class="bar"><i style="width:${pc}%"></i></span>` : ''}</button>`; }).join('');
   if (d.fc) { const owed = d.bc ? d.bc.owed : d.fc.bills.reduce((a, b) => a + b.amount, 0), n = d.bc ? d.bc.items.filter((b) => !b.paid).length : d.fc.bills.length;
     $('#mnAhead').innerHTML = `<div><small>Still to pay</small><b class="num">${R(owed)}</b><small>${n ? n + ' debit order' + (n > 1 ? 's' : '') : 'nothing left'}</small></div>
       <div><small>Left on payday</small><b class="num" style="${d.fc.end.bal < 0 ? 'color:var(--bad)' : ''}">${R(d.fc.end.bal)}</b><small>at your usual pace</small></div>
@@ -2172,7 +2186,8 @@ function drawFlow(d) {
     ['To pockets', Math.max(0, sum((t) => t.amount < 0 && g(t) === 'internal') - sum((t) => t.amount > 0 && g(t) === 'internal')), 'var(--ag)']].filter((o) => o[1] > 0.5);
   const spent = outs.reduce((a, o) => a + o[1], 0), left = inc - spent;
   if (left > 0.5) outs.push(['Left over', left, 'color-mix(in oklab,var(--good) 55%,transparent)']);
-  const ins = [['Money in', inc, 'var(--ink)']]; if (left < -0.5) ins.push(['From savings', -left, 'var(--bad)']);
+  // Spending beyond this month's income came out of money you already had: last month's balance, not your savings pockets.
+  const ins = inc > 0.5 ? [['Money in', inc, 'var(--ink)']] : []; if (left < -0.5) ins.push([inc > 0.5 ? 'From your balance' : 'From last month', -left, 'var(--bad)']);
   const total = Math.max(1, ins.reduce((a, i) => a + i[1], 0)), el = $('#flow'), W = el.clientWidth || 600, H = 300, gap = 10, nw = 12;
   const lx = 0, rx = W - (W < 520 ? 118 : 170), sc = (H - gap * (outs.length - 1)) / total;
   let y = 0; const L = ins.map(([n, v, c]) => { const o = {n, v, c, y, h: v * sc}; y += o.h + gap; return o; });
@@ -2324,7 +2339,8 @@ function renderWorth(d) {
   $('#worth').innerHTML = `<div class="stack">${parts.filter((p) => p[1] > 0).map((p) => `<span style="flex:${p[1]};background:${p[2]}" title="${esc(p[0])}: ${R(p[1])}"></span>`).join('')}</div>
     <div class="legend" style="margin:10px 0 6px">${parts.filter((p) => p[1]).map((p) => `<span><i style="background:${p[2]}"></i>${esc(p[0])} ${p[1] < 0 ? '−' + R(-p[1]) : R(p[1])}</span>`).join('')}</div>
     ${acc.map((a, i) => `<div class="bill"><span class="d">${esc(a.cur)}</span><span>${esc(a.name)} <span class="soft small">${a.cur === 'ZAR' ? '' : (a.cur === 'USD' ? '$' : a.cur === 'EUR' ? '€' : '£') + (+a.balance).toLocaleString('en-US') + (inR(a) != null ? ' = ' + R(inR(a)) : '')}</span></span><button class="link" data-delacc="${i}">Remove</button></div>`).join('')}
-    <form id="accForm" class="accform"><input class="field" id="accName" placeholder="Other account (e.g. FNB credit card, US savings)" aria-label="Account name"><select class="field" id="accCur" aria-label="Currency"><option>ZAR</option><option>USD</option><option>EUR</option><option>GBP</option></select><input class="field" id="accBal" inputmode="decimal" placeholder="Balance (owed: -)" aria-label="Balance"><button class="btn ghost">Add</button></form>`;
+    <button class="btn ghost sm" id="accOpen" type="button" style="margin-top:12px">+ Add another account</button><form id="accForm" class="accform" hidden><input class="field" id="accName" placeholder="Account name, e.g. FNB credit card" aria-label="Account name"><select class="field" id="accCur" aria-label="Currency"><option>ZAR</option><option>USD</option><option>EUR</option><option>GBP</option></select><input class="field" id="accBal" inputmode="decimal" placeholder="Balance (owed: -)" aria-label="Balance"><button class="btn ghost">Add</button></form>`;
+  $('#accOpen').onclick = (e) => { e.currentTarget.hidden = true; $('#accForm').hidden = false; $('#accName').focus(); };
   $('#accForm').onsubmit = (e) => { e.preventDefault(); const name = $('#accName').value.trim(), raw = $('#accBal').value.trim(); if (!name || !raw) return toast('Add a name and a balance.');
     const v = B.amountOf(raw) * (raw.includes('-') ? -1 : 1); S.plan.accounts = [...acc, {name: name.slice(0, 40), cur: $('#accCur').value, balance: v}]; persist(['plan']); render(); toast(`${name} added`); };
   for (const b of $$('[data-delacc]')) b.onclick = () => { S.plan.accounts = acc.filter((_, i) => i !== +b.dataset.delacc); persist(['plan']); render(); };
@@ -2429,7 +2445,7 @@ async function dataSheet() {
     <p class="soft small" id="pushNote" style="margin:6px 0 10px">Checking…</p>
     <div style="display:flex;gap:8px"><button class="btn" id="pushOn" style="flex:1" hidden>Turn on notifications</button><button class="btn ghost" id="pushTest" style="flex:1" hidden>Send a test</button></div>
     <button class="link" id="pushOff" hidden style="margin-top:8px">Turn off on this device</button></div>
-    <div class="note" style="margin:0 0 18px;display:block"><h3>Lock with Face ID</h3><p class="soft small" style="margin:6px 0 10px" id="lockNote">${lockOn() ? '<b>On.</b> Jaeger asks for Face ID (or Windows Hello) when it opens and after a minute away.' : 'Hide your money behind Face ID on this device (Windows Hello on a laptop).'}</p>
+    <div class="note" style="margin:0 0 18px;display:block"><h3>Lock with Face ID</h3><p class="soft small" style="margin:6px 0 10px" id="lockNote">${lockOn() ? '<b>On.</b> Jaeger asks for Face ID (or Windows Hello) when it opens and after 30 seconds away. The app switcher never shows your money.' : 'Hide your money behind Face ID on this device (Windows Hello on a laptop).'}</p>
     <button class="btn${lockOn() ? ' ghost' : ''}" id="lockToggle" style="width:100%">${lockOn() ? 'Turn off the lock' : 'Turn on Face ID lock'}</button></div>` : ''}
     <p class="sec-l">Your data</p><h3>Statements: automatic from Gmail</h3>
     ${CLOUD ? (() => { const l = S.lastStatement; return `<div class="note" style="margin:8px 0 12px"><p>${l ? `<b>Last read from Gmail:</b> ${esc(l.name)}${l.from ? `, ${esc(fmtDay(l.from))} to ${esc(fmtDay(l.to))}` : ''}. ${l.added ? l.added + ' new rows' : 'Nothing new in it'}, ${esc(ago(l.at))}.` : '<b>No statement read from Gmail yet.</b>'}</p><button class="btn ghost" id="sheetCheck">Check Gmail now</button></div>`; })() : ''}
@@ -2480,7 +2496,7 @@ async function dataSheet() {
     if ($('#copyApp')) $('#copyApp').onclick = async () => { try { await navigator.clipboard.writeText(info.appLink); toast('Link copied. Open it on your other device.'); } catch { toast('Long-press Open the Jaeger app to copy it.'); } };
     if ($('#pushNote')) pushPanel();
     if ($('#lockToggle')) $('#lockToggle').onclick = async () => {
-      if (lockOn()) { localStorage.removeItem(LOCK); toast('Lock off'); return dataSheet(); }
+      if (lockOn()) { try { await navigator.credentials.get({publicKey: {challenge: rnd(32), allowCredentials: [{type: 'public-key', id: b64u8x(localStorage.getItem(LOCK))}], userVerification: 'required', timeout: 60000}}); } catch { return toast('Face ID is needed to turn the lock off.'); } localStorage.removeItem(LOCK); toast('Lock off'); return dataSheet(); }
       if (!window.PublicKeyCredential) return toast("This browser can't use Face ID for Jaeger.");
       try { await lockEnable(); toast('Face ID lock is on'); dataSheet(); } catch (e) { toast(e && e.name === 'NotAllowedError' ? 'Cancelled' : "Couldn't set up the lock on this device."); }
     };
@@ -2715,7 +2731,7 @@ const rnd = (n) => crypto.getRandomValues(new Uint8Array(n));
 const u8b64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u))), b64u8x = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 let lockedAt = 0, unlocking = false;
 async function lockEnable() {
-  const cred = await navigator.credentials.create({publicKey: {challenge: rnd(32), rp: {name: 'Jaeger'}, user: {id: rnd(16), name: 'Jaeger', displayName: 'Jaeger'},
+  const cred = await navigator.credentials.create({publicKey: {challenge: rnd(32), rp: {name: lookName()}, user: {id: rnd(16), name: lookName(), displayName: lookName()},
     pubKeyCredParams: [{type: 'public-key', alg: -7}, {type: 'public-key', alg: -257}], authenticatorSelection: {authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged'}, timeout: 60000}});
   localStorage.setItem(LOCK, u8b64(cred.rawId));
 }
@@ -2727,12 +2743,30 @@ async function unlock(quiet) {
   } catch { $('#lockMsg').textContent = quiet ? '' : "Didn't work. Tap Unlock to try again."; }
   unlocking = false;
 }
-if (lockOn()) {
-  showLock();
-  $('#lockBtn').onclick = () => unlock(); $('#lockReset').onclick = (e) => { if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = 'Tap again: this disconnects the device (your data stays in Google)'; return; } for (const k of [LOCK, RKEY, SNAP]) localStorage.removeItem(k); location.reload(); };
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') lockedAt = Date.now(); else if (lockedAt && Date.now() - lockedAt > 60000) { showLock(); unlock(); } });
-  unlock(true);
+$('#lockBtn').onclick = () => unlock(); $('#lockReset').onclick = (e) => { if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = 'Tap again: this disconnects this device (your data stays safe on your server)'; return; } for (const k of [LOCK, RKEY, SNAP]) localStorage.removeItem(k); location.reload(); };
+if (lockOn()) { showLock(); unlock(true); }
+// A one-time suggestion on Today: lock this device with Face ID (only where the phone or laptop can do it).
+async function lockPrompt() {
+  const el = $('#lockPrompt'); if (!el || !REMOTE || lockOn()) { if (el) el.hidden = true; return; }
+  try { if (localStorage.getItem('baobab:lockNo') || !window.PublicKeyCredential || !(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())) return; } catch { return; }
+  el.hidden = false;
+  $('#lockPromptOn').onclick = async () => { try { await lockEnable(); el.hidden = true; toast('Face ID lock is on'); } catch (e) { toast(e && e.name === 'NotAllowedError' ? 'Cancelled' : "Couldn't set up Face ID on this device."); } };
+  $('#lockPromptNo').onclick = () => { try { localStorage.setItem('baobab:lockNo', '1'); } catch {} el.hidden = true; toast('You can turn it on any time in Settings'); };
 }
+setTimeout(lockPrompt, 1200);
+// Leaving the app: your money is covered at once, so the iPhone app switcher never shows it. With the lock on, being
+// away for 30 seconds or more asks for Face ID again; a quick look at another app doesn't.
+document.addEventListener('visibilitychange', () => {
+  const on = lockOn(), root = document.documentElement;
+  if (document.visibilityState === 'hidden') { root.classList.add('cover'); if (on) { lockedAt = Date.now(); showLock(); } return; }
+  root.classList.remove('cover');
+  if (!on || !lockedAt) return;
+  if (Date.now() - lockedAt > 30000) unlock(true); else { $('#lock').hidden = true; root.classList.remove('locked'); lockedAt = 0; }
+});
+{ let lastY = 0, tick = false;
+  addEventListener('scroll', () => { if (tick) return; tick = true; requestAnimationFrame(() => { const y = scrollY;
+    document.body.classList.toggle('fab-away', y > 240 && y > lastY + 4 ? true : y < lastY - 4 || y < 240 ? false : document.body.classList.contains('fab-away'));
+    lastY = y; tick = false; }); }, {passive: true}); }
 /* ---------- sync status ---------- */
 function setSync(t) { $('#syncRail').innerHTML = esc(t); $('#syncTop').textContent = t; }
 function renderSync() {
