@@ -125,14 +125,15 @@ button.mini{background:none;border:0;color:inherit;font:inherit;text-align:left;
 .ptr{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-40px);opacity:0;z-index:40;width:38px;height:38px;border-radius:50%;background:var(--raise);box-shadow:var(--shadow);display:grid;place-items:center;transition:opacity var(--d2),transform var(--d2) var(--e-out);pointer-events:none}
 .ptr .spin{animation:none}.ptr.ready .spin{border-top-color:var(--sig)}.ptr.busy .spin{animation:spin .8s linear infinite}
 /* motion: screen changes and the first arrival */
-::view-transition-old(root){animation:vt-out 160ms var(--e-out) both}::view-transition-new(root){animation:vt-in 300ms var(--e-out) both}
-@keyframes vt-out{to{opacity:0}}@keyframes vt-in{from{opacity:0;transform:translateY(6px)}}
+/* Screens slide the way you moved along the tab bar, like an iPhone app; the bar itself stays put. */
+::view-transition-old(root),::view-transition-new(root){animation:none}main{view-transition-name:page}::view-transition-old(page){animation:vt-out 200ms cubic-bezier(.4,0,1,1) both}::view-transition-new(page){animation:vt-in 380ms cubic-bezier(.16,1,.3,1) both}:root[data-dir=back]::view-transition-old(page){animation-name:vt-out-b}:root[data-dir=back]::view-transition-new(page){animation-name:vt-in-b}
+@keyframes vt-out{to{opacity:0;transform:translateX(-28px) scale(.985)}}@keyframes vt-in{from{opacity:0;transform:translateX(36px)}}@keyframes vt-out-b{to{opacity:0;transform:translateX(28px) scale(.985)}}@keyframes vt-in-b{from{opacity:0;transform:translateX(-36px)}}
 .view.enter>*{animation:arrive .6s var(--e-out) both}.view.enter>*:nth-child(2){animation-delay:70ms}.view.enter>*:nth-child(3){animation-delay:140ms}.view.enter>*:nth-child(4){animation-delay:210ms}.view.enter>*:nth-child(n+5){animation-delay:280ms}
 .money .mn-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px}
 .mn-total{font:800 clamp(40px,8vw,54px)/1 var(--disp);letter-spacing:0;margin:2px 0 4px}
 .mn-delta{font:600 12px var(--mono);color:var(--soft)}.mn-delta.up{color:var(--good)}.mn-delta.dn{color:var(--bad)}
 .spark{flex:0 1 220px;height:56px;min-width:110px}.spark svg{width:100%;height:100%;overflow:visible}.spark text{font:10px var(--mono);fill:var(--soft)}
-.mn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}@media(max-width:520px){.money .mn-grid{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:0 -20px;padding:2px 20px 6px;scrollbar-width:none;scroll-padding:0 20px}.money .mn-grid::-webkit-scrollbar{display:none}.money .mn-grid>.mn-acc{flex:0 0 46%;scroll-snap-align:start}}
 .mn-acc{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;padding:12px 12px 12px 16px;border-radius:12px;border:1px solid var(--line);background:color-mix(in oklab,var(--surface) 55%,var(--raise));color:var(--ink);overflow:hidden;transition:transform 160ms var(--e-out),border-color 160ms;animation:arrive .5s var(--e-out) both;animation-delay:calc(var(--i,0)*40ms)}
 .mn-acc::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--c)}
 .mn-acc:active{transform:scale(.97)}@media(hover:hover){.mn-acc:hover{border-color:color-mix(in oklab,var(--c) 50%,var(--line))}}
@@ -336,7 +337,7 @@ input[type=range]{accent-color:var(--sig);height:28px}
 .what b{font-weight:600;display:block}.what span{font-size:13px;color:var(--soft)}
 .amt{font:700 17px "Schibsted Grotesk",sans-serif;letter-spacing:-.02em}
 /* nudges + goals */
-.nudges{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.nudge-more{grid-column:1/-1;justify-self:start}.lockp{display:flex;gap:14px;align-items:flex-start;border:1px solid color-mix(in oklab,var(--sig) 40%,var(--line));animation:arrive .4s var(--e-out) both}.lockp b{font:700 17px "Schibsted Grotesk",sans-serif}.lockp p{margin:4px 0 0}.lockp-i{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;color:var(--sig);background:color-mix(in oklab,var(--sig) 14%,transparent)}
+.nudges{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.nudge-more{grid-column:1/-1;justify-self:start}.ringc{display:flex;align-items:center;gap:24px;flex-wrap:wrap}.ring{position:relative;width:200px;height:200px;flex:none;margin:0 auto}.ring svg{width:100%;height:100%;overflow:visible}.rseg{animation:rseg 900ms cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms);transition:stroke-width 200ms}@keyframes rseg{from{stroke-dasharray:0 600}}.ring-mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}.ring-mid b{font:800 30px/1 var(--disp);letter-spacing:.01em}.ring-mid span{font:11px var(--mono);color:var(--soft);margin-top:6px}.ring-leg{flex:1 1 220px;display:grid;gap:2px}.rl{display:grid;grid-template-columns:10px minmax(0,1fr) auto 3.2em;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}.rl:first-child{border-top:0}.rl i{width:10px;height:10px;border-radius:3px}.rl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rl b{font-weight:600}.rl em{font:12px var(--mono);font-style:normal;color:var(--soft);text-align:right}.fold{border-radius:var(--r);background:var(--raise);box-shadow:var(--shadow);overflow:clip}.fold>summary{list-style:none;display:flex;align-items:center;gap:14px;padding:18px 20px;cursor:pointer;-webkit-user-select:none;user-select:none}.fold>summary::-webkit-details-marker{display:none}.fold-t{flex:1;min-width:0}.fold-t b{display:block;font:700 18px "Schibsted Grotesk",sans-serif;letter-spacing:-.01em}.fold-t span{display:block;color:var(--soft);font-size:13.5px;margin-top:2px}.fold-c{flex:none;color:var(--soft);transition:transform 380ms cubic-bezier(.34,1.4,.5,1)}.fold[open] .fold-c{transform:rotate(180deg)}.fold[open]>summary{border-bottom:1px solid var(--line)}.fold-body{display:grid;gap:16px;padding:16px;background:color-mix(in oklab,var(--bg) 40%,var(--raise))}.fold[open] .fold-body{animation:foldIn 420ms var(--e-out) both}@keyframes foldIn{from{opacity:0;transform:translateY(-8px)}}@media(min-width:1280px){#v-today{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#v-today>*{grid-column:1/-1}#v-today:has(>#inboxCard:not([hidden]))>#inboxCard,#v-today:has(>#inboxCard:not([hidden]))>#movesCard{grid-column:auto;align-self:start}}.lockp{display:flex;gap:14px;align-items:flex-start;border:1px solid color-mix(in oklab,var(--sig) 40%,var(--line));animation:arrive .4s var(--e-out) both}.lockp b{font:700 17px "Schibsted Grotesk",sans-serif}.lockp p{margin:4px 0 0}.lockp-i{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;color:var(--sig);background:color-mix(in oklab,var(--sig) 14%,transparent)}
 .nudge{border-radius:var(--r);padding:16px;background:var(--raise);box-shadow:var(--shadow);display:grid;gap:6px;align-content:start;border-top:3px solid var(--line)}
 .nudge b{font:700 16px/1.3 "Schibsted Grotesk",sans-serif;letter-spacing:-.015em}
 .nudge p{font-size:14px;color:var(--soft)}
@@ -373,7 +374,7 @@ input[type=range]{accent-color:var(--sig);height:28px}
 .day{display:flex;justify-content:space-between;gap:8px;font:500 12px var(--mono);letter-spacing:.03em;color:var(--soft);padding:18px 0 6px;position:sticky;top:0;background:var(--bg);z-index:1}
 .tx{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;background:none;padding:10px 0;border-top:1px solid var(--line);text-align:left;transition:background var(--d1)}
 .tx:hover{background:color-mix(in oklab,var(--ink) 3%,transparent)}
-.tx .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--raise);box-shadow:var(--shadow);font:600 12px var(--mono);color:var(--ink);text-transform:uppercase}.ic svg{width:19px;height:19px}
+.tx .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--raise);box-shadow:var(--shadow);font:600 12px var(--mono);color:var(--ink);text-transform:uppercase}.ic svg{width:19px;height:19px}.tx .ic.cc,.ic.cc{color:color-mix(in oklab,var(--cc) 78%,var(--ink));background:color-mix(in oklab,var(--cc) 16%,var(--raise));box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--cc) 22%,transparent)}
 .tx b{font-weight:600;font-size:16px;color:var(--ink);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tx span{font-size:13px;color:var(--soft)}
 .tx .in{color:var(--good)}
@@ -533,11 +534,6 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
       <div class="card lockp" id="lockPrompt" hidden><div class="lockp-i" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.6 1 4.4 1 6 0"/></svg></div>
         <div style="flex:1;min-width:0"><b>Lock it with Face ID</b><p class="soft small">Only your face opens your money on this phone. Leave the app for 30 seconds and it locks again.</p>
         <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sm" id="lockPromptOn">Turn on Face ID</button><button class="btn ghost sm" id="lockPromptNo">Not now</button></div></div></div>
-      <div class="card money" id="moneyCard"><div class="card-h"><h2>Your money</h2><span class="soft small" id="moneyNote"></span></div>
-        <div class="mn-top"><div><span class="soft small">Everything you have</span><div class="mn-total num" id="mnTotal">R0</div><span class="mn-delta" id="mnDelta"></span></div><div class="spark" id="mnSpark" role="img" aria-label="Net worth trend"></div></div>
-        <div class="mn-grid" id="mnGrid"></div><div class="mn-ahead" id="mnAhead"></div></div>
-      <div class="card coach" id="coachCard" hidden></div>
-      <button class="checkin" id="checkinBtn" hidden><span><b>Your weekly check-in</b><span>30 seconds: how the week went and what's coming</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="card inbox" id="inboxCard" hidden><div class="card-h"><h2>To review</h2><span class="soft small" id="inboxNote"></span></div><div id="inbox"></div></div>
       <div class="card" id="movesCard" hidden><div class="card-h"><h2>Latest money moves</h2><span class="soft small" id="movesNote"></span></div><div id="moves"></div><div class="moves-foot" id="movesFoot"></div></div>
       <div class="cols">
@@ -545,6 +541,13 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
           <div class="chart" id="fcChart" style="min-height:190px"></div><div id="bills" style="margin-top:10px"></div></div>
         <div class="card" id="payCard"><div class="card-h"><h2 id="payTitle">Payday</h2><span class="soft small" id="payLeft"></span></div><ol class="steps" id="steps"></ol></div>
       </div>
+      <div class="card money" id="moneyCard"><div class="card-h"><h2>Your money</h2><span class="soft small" id="moneyNote"></span></div>
+        <div class="mn-top"><div><span class="soft small">Everything you have</span><div class="mn-total num" id="mnTotal">R0</div><span class="mn-delta" id="mnDelta"></span></div><div class="spark" id="mnSpark" role="img" aria-label="Net worth trend"></div></div>
+        <div class="mn-grid" id="mnGrid"></div><div class="mn-ahead" id="mnAhead"></div></div>
+      <button class="checkin" id="checkinBtn" hidden><span><b>Your weekly check-in</b><span>30 seconds: how the week went and what's coming</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <details class="fold" id="moreFold"><summary><span class="fold-t"><b>More insights</b><span>Spend wisely, your week, goals, money health and tips</span></span><svg class="fold-c" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="fold-body">
+      <div class="card coach" id="coachCard" hidden></div>
       <div class="cols">
         <div class="card" id="paceCard"><div class="card-h"><h2>This pay cycle</h2><span class="soft small" id="cycleNote"></span></div><div class="pacechart" id="paceChart" role="img" aria-label="Spending so far against an even pace"></div><div id="meters"></div></div>
         <div style="display:grid;gap:16px" id="wgWrap"><div class="card" id="weekCard"><div class="card-h"><h2>Your last 7 days</h2><span class="soft small" id="weekNote"></span></div><div id="week"></div></div>
@@ -552,10 +555,12 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
       </div>
       <div class="card health" id="healthCard" hidden><div class="card-h"><h2>Money health</h2><span class="soft small" id="healthNote"></span></div><div id="health"></div></div>
       <div id="noticeWrap"><div class="head" style="margin-bottom:12px"><h2>What Jaeger noticed</h2><span class="soft small" id="noticeNote"></span></div><div class="nudges" id="nudges"></div></div>
+      </div></details>
     </section>
 
     <section class="view" id="v-spending" hidden>
       <div class="head"><h1 id="spendTitle">Spending</h1></div>
+      <div class="card ringc" id="ringCard"><div class="ring" id="ring" role="img" aria-label="Where this month's money went"></div><div class="ring-leg" id="ringLeg"></div></div>
       <div class="card" id="limitCard"><div class="card-h"><h3>Limits</h3><span class="soft small" id="limitNote"></span></div><div id="limits"></div></div>
       <div class="chips" id="monthChips" role="group" aria-label="Month"></div>
       <div class="card review" id="yearCard"><div class="card-h"><h3 id="yrHead">Your year</h3><span class="soft small">last 12 months</span></div><div id="year"></div></div>
@@ -1868,6 +1873,9 @@ function after() { if (S.view === 'empty' || S.view === 'loading') go('today'); 
 /* ---------- navigation ---------- */
 /* Each kind of spend has its own small mark, so a list reads at a glance (instead of two letters). */
 const CAT_ICON = {"in": "M12 4v11M7 10l5 5 5-5M5 20h14", "Pocket transfer": "M5 8h12l-3-3M19 16H7l3 3", "Medical aid": "M12 3l7 3v6c0 4.3-3 7.3-7 9-4-1.7-7-4.7-7-9V6zM12 9v6M9 12h6", "Gym": "M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11", "Subscriptions": "M19.5 12A7.5 7.5 0 0 1 6.3 16.9M4.5 12A7.5 7.5 0 0 1 17.7 7.1M18 3.5V7.5h-4M6 20.5V16.5h4", "Memberships & donations": "M12 20s-7.5-4.6-7.5-10.2A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z", "Internet & phone": "M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.7 16a5 5 0 0 1 6.6 0M12 19.5h.01", "Bank fees": "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3", "Groceries": "M3 4.5h2.2l2.3 10.5h10.2l2.1-7.5H6.1M9.5 19.5h.01M16.5 19.5h.01", "Fuel & transport": "M5 16.5v-5.2L7 6h10l2 5.3v5.2M5 16.5h14M7 19.5v-3M17 19.5v-3M5 11.5h14M8 14h.01M16 14h.01", "Health & care": "M10.3 4.6a4.9 4.9 0 0 1 6.9 6.9l-6 6a4.9 4.9 0 0 1-6.9-6.9zM7.8 8.4l7.8 7.8", "Home": "M4 11l8-7 8 7v9.5H4zM10 20.5v-5.5h4v5.5", "Eating out": "M5 8.5h12v4a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 9.5h1.5a2.2 2.2 0 0 1 0 4.4H17M8.5 3.5v2M12 3.5v2M4 20.5h14", "Games & fun": "M7.5 8.5h9a4.5 4.5 0 0 1 4.5 4.5v.7a3 3 0 0 1-5.4 1.8L14.3 14H9.7l-1.3 1.5A3 3 0 0 1 3 13.7V13a4.5 4.5 0 0 1 4.5-4.5zM8 11v4M6 13h4M16 12h.01M18 13.8h.01", "Betting": "M5 4h14v16H5zM9 8.5h.01M15 8.5h.01M12 12h.01M9 15.5h.01M15 15.5h.01", "Clothing": "M8.5 4L12 5.8 15.5 4l5 3.5-2.3 4-2.2-1.3V20H8V10.2L5.8 11.5l-2.3-4z", "Online shopping": "M5 8.5h14l-1.1 11.5H6.1zM9 8.5V7a3 3 0 0 1 6 0v1.5", "Gifts & people": "M4 9.5h16v4H4zM5.5 13.5v7h13v-7M12 9.5v11M12 9.5C10 9.5 7.5 8.8 7.5 6.8S11 5 12 9.5c1-4.5 4.5-4.7 4.5-2.7S14 9.5 12 9.5", "Cash withdrawal": "M3 7h18v10H3zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 10v4M18 10v4", "Other": "M6 12h.01M12 12h.01M18 12h.01"};
+/* And its own colour, used for the icon, its bars and its slice everywhere. */
+const CAT_COL = {"Eating out": "oklch(.73 .16 52)", "Groceries": "oklch(.74 .16 145)", "Fuel & transport": "oklch(.72 .13 235)", "Online shopping": "oklch(.71 .17 335)", "Clothing": "oklch(.72 .15 300)", "Games & fun": "oklch(.71 .16 275)", "Betting": "oklch(.67 .19 25)", "Subscriptions": "oklch(.75 .12 205)", "Internet & phone": "oklch(.75 .11 185)", "Medical aid": "oklch(.71 .15 12)", "Health & care": "oklch(.76 .13 165)", "Gym": "oklch(.8 .15 98)", "Home": "oklch(.73 .09 70)", "Gifts & people": "oklch(.74 .15 352)", "Memberships & donations": "oklch(.72 .12 30)", "Bank fees": "oklch(.66 .02 250)", "Cash withdrawal": "oklch(.75 .13 125)", "Pocket transfer": "var(--ag)", "Salary": "var(--good)", "Other income": "var(--good)", "Other": "oklch(.66 .02 250)"};
+const catCol = (c) => CAT_COL[c] || CAT_COL.Other;
 function catIcon(t) { const k = t.amount > 0 && t.category !== 'Pocket transfer' ? 'in' : CAT_ICON[t.category] ? t.category : 'Other';
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${CAT_ICON[k]}"/></svg>`; }
 const haptic = (() => { let l; return () => { try {
@@ -1879,6 +1887,7 @@ function go(view) {
   // Switching screens: a short cross-fade where the browser supports view transitions; instant otherwise.
   // Tapping fast: a new tap while a cross-fade runs just switches straight away (no stacked or broken fades).
   if (document.startViewTransition && !reduce && !go.busy && S.view !== view && !['loading'].includes(S.view)) {
+    const order = ['today', 'spending', 'pockets', 'activity']; document.documentElement.dataset.dir = order.indexOf(view) < order.indexOf(S.view) ? 'back' : 'fwd';
     const t = document.startViewTransition(() => show(view)); go.busy = true;
     for (const pr of [t.ready, t.finished, t.updateCallbackDone]) pr.catch(() => {});
     t.finished.finally(() => { go.busy = false; }); return;
@@ -2014,7 +2023,7 @@ function renderMoves(d) {
   const last = d.tx.length ? d.tx[d.tx.length - 1].date : null;
   $('#movesNote').textContent = last ? `since your statement to ${fmtDay(last)}` : 'from your Capitec notifications';
   $('#moves').innerHTML = mv.slice(0, 6).map((t) => { const label = B.labelOf(t.merchant);
-    return `<button class="tx" data-tx="${esc(t.id)}"><span class="ic g-${t.amount > 0 ? 'in' : B.groupOf(t.category)}" aria-hidden="true">${catIcon(t)}</span><span><b>${esc(label)}</b><span>${esc(when(t))} · ${esc(t.category)}</span></span><span class="num ${t.amount > 0 ? 'in' : ''}" style="font-weight:600">${t.amount > 0 ? '+' : ''}${R(t.amount, 2)}</span></button>`; }).join('')
+    return `<button class="tx" data-tx="${esc(t.id)}"><span class="ic cc g-${t.amount > 0 ? 'in' : B.groupOf(t.category)}" style="--cc:${t.amount > 0 && t.category !== 'Pocket transfer' ? 'var(--good)' : catCol(t.category)}" aria-hidden="true">${catIcon(t)}</span><span><b>${esc(label)}</b><span>${esc(when(t))} · ${esc(t.category)}</span></span><span class="num ${t.amount > 0 ? 'in' : ''}" style="font-weight:600">${t.amount > 0 ? '+' : ''}${R(t.amount, 2)}</span></button>`; }).join('')
     + (mv.length > 6 ? `<button class="link" data-view="activity" style="margin-top:6px">See all ${mv.length}</button>` : '');
   const out = mv.filter((t) => t.amount < 0).reduce((a, t) => a - t.amount, 0), inn = mv.filter((t) => t.amount > 0).reduce((a, t) => a + t.amount, 0);
   const facts = [`<span><small>Moved</small><b class="num">${out ? '−' + R(out, 2) : 'R0'}${inn ? ` · +${R(inn, 2)}` : ''}</b></span>`];
@@ -2316,7 +2325,7 @@ function renderYear(d) {
   const cats = [...by].sort((a, b) => b[1] - a[1]).slice(0, 6), mx = cats.length ? cats[0][1] : 1;
   $('#yrHead').textContent = `${ms.length} months: ${R(out)} spent`;
   $('#year').innerHTML = `<div class="rv-figs"><div><small>Money in</small><b class="num" data-to="${Math.round(inc)}">${R(inc)}</b></div><div><small>Spent</small><b class="num" data-to="${Math.round(out)}">${R(out)}</b></div><div><small>${inc >= out ? 'Kept' : 'Short'}</small><b class="num" style="color:var(--${inc >= out ? 'good' : 'bad'})">${R(Math.abs(inc - out))}</b></div></div>
-    <div class="rv-cols"><div><h4>Biggest categories</h4>${cats.map(([c, v]) => `<div class="row"><span class="name">${esc(c)}</span><div class="track"><div class="fill" style="width:${v / mx * 100}%;background:${B.groupOf(c) === 'wants' ? 'var(--go)' : B.groupOf(c) === 'everyday' ? 'var(--em)' : 'color-mix(in oklab,var(--ink) 45%,transparent)'}"></div></div><span class="r num">${R(v)}</span></div>`).join('')}</div>
+    <div class="rv-cols"><div><h4>Biggest categories</h4>${cats.map(([c, v]) => `<div class="row"><span class="name">${esc(c)}</span><div class="track"><div class="fill" style="width:${v / mx * 100}%;background:${catCol(c)}"></div></div><span class="r num">${R(v)}</span></div>`).join('')}</div>
     <div><h4>Months</h4><div class="bill"><span class="d" style="color:var(--good)">best</span><span>${longMonth(best.month)}</span><span class="num">${R(best.spent)}</span></div><div class="bill"><span class="d" style="color:var(--bad)">most</span><span>${longMonth(worst.month)}</span><span class="num">${R(worst.spent)}</span></div><div class="bill"><span class="d">avg</span><span>A usual month</span><span class="num">${R(out / ms.length)}</span></div></div></div>`;
   for (const el of $$('#year [data-to]')) countUp(el, +el.dataset.to);
 }
@@ -2341,11 +2350,25 @@ function renderWhatIf(d) {
     return `<div class="bill"><span class="d">${esc(g.name.split(' ')[0])}</span><span>${esc(g.goal || g.name)}</span><span class="num" style="font-weight:600">${mo(g.month)}${extra && sooner ? ` → <span style="color:var(--good)">${mo(n.month)}</span>` : ''}</span></div>`; }).join('') || '<p class="soft small">Every goal is already reached.</p>';
 }
 let spendGen = 0;
+// Where the month's money went: one ring, a colour per category (the same colours as the icons everywhere else).
+function drawRing(d, sel) {
+  const by = new Map();
+  for (const t of d.all) if (t.date.startsWith(sel.month) && t.amount < 0 && !t.oneoff && ['bills', 'everyday', 'wants'].includes(B.groupOf(t.category))) by.set(t.category, (by.get(t.category) || 0) - t.amount);
+  const all = [...by].sort((a, b) => b[1] - a[1]), total = all.reduce((a, x) => a + x[1], 0), el = $('#ring'), card = $('#ringCard');
+  if (!total) { card.hidden = true; return; } card.hidden = false;
+  const top = all.slice(0, 6), rest = all.slice(6).reduce((a, x) => a + x[1], 0); if (rest > 0) top.push(['Everything else', rest]);
+  const r = 78, c = 2 * Math.PI * r, gap = top.length > 1 ? 3 : 0; let at = 0;
+  const segs = top.map(([cat, v], i) => { const len = Math.max(0, v / total * c - gap), o = `<circle r="${r}" cx="100" cy="100" fill="none" stroke="${cat === 'Everything else' ? 'color-mix(in oklab,var(--ink) 22%,transparent)' : catCol(cat)}" stroke-width="20" stroke-linecap="butt" stroke-dasharray="${len.toFixed(2)} ${c}" stroke-dashoffset="${(-at).toFixed(2)}" transform="rotate(-90 100 100)" style="--i:${i}" class="rseg" data-cat="${esc(cat)}"/>`; at += v / total * c; return o; }).join('');
+  el.innerHTML = `<svg viewBox="0 0 200 200"><circle r="${r}" cx="100" cy="100" fill="none" stroke="var(--line)" stroke-width="20" opacity=".5"/>${segs}</svg>
+    <div class="ring-mid"><b class="num">${R(total)}</b><span>${sel.month === d.cur ? 'so far this month' : longMonth(sel.month)}</span></div>`;
+  $('#ringLeg').innerHTML = top.map(([cat, v]) => `<div class="rl"><i style="background:${cat === 'Everything else' ? 'color-mix(in oklab,var(--ink) 30%,transparent)' : catCol(cat)}"></i><span>${esc(cat)}</span><b class="num">${R(v)}</b><em>${Math.round(v / total * 100)}%</em></div>`).join('');
+}
 function renderSpending(d) {
   const months = d.months; S.month ||= d.cur;
   $('#monthChips').innerHTML = months.slice().reverse().map((m) => `<button class="chip" aria-pressed="${m.month === S.month}" data-month="${m.month}">${MON[+m.month.slice(5) - 1]}${m.month.slice(0, 4) !== d.cur.slice(0, 4) ? ' ' + m.month.slice(0, 4) : ''}</button>`).join('');
   const sel = months.find((m) => m.month === S.month) || months[months.length - 1];
   $('#spendTitle').textContent = `${R(sel.spent)} spent in ${longMonth(sel.month)}${sel.month === d.cur ? ' so far' : ''}`;
+  drawRing(d, sel);
   renderReview(d); renderYear(d);
   // The charts further down draw a moment later, so the top of the screen appears without a pause.
   const gen = ++spendGen;
@@ -2472,7 +2495,7 @@ function renderActivity(d) {
     if (t.date !== lastDay) { const v = dayNet.get(t.date); html += `<div class="day"><span>${t.date === todayISO() ? 'Today' : fmtDow(t.date) + ' ' + t.date.slice(0, 4)}</span>${v ? `<span class="num">${R(v)} spent</span>` : ''}</div>`; lastDay = t.date; }
     const label = B.labelOf(t.merchant);
     const pk = S.sel && S.sel.has(t.id);
-    html += `<button class="tx${pk ? ' picked' : ''}" data-tx="${esc(t.id)}"${S.sel ? ` aria-pressed="${!!pk}"` : ''}><span class="ic g-${t.amount > 0 ? 'in' : B.groupOf(t.category)}" aria-hidden="true">${catIcon(t)}</span><span><b>${esc(label)}</b><span>${esc(t.category)}${t.live ? ' <span class="tag live">Live</span>' : ''}${t.refund ? ' <span class="tag good">Refund</span>' : ''}${t.split ? ' <span class="tag">Your share</span>' : ''}${t.manual ? ` <span class="tag">${t.via === 'cash' ? 'Cash' : 'Added'}</span>` : ''}${t.suspect ? ' <span class="tag warn">Check amount</span>' : t.oneoff ? ' <span class="tag oneoff">One-off</span>' : ''}${t.tag ? ` <span class="tag live">#${esc(t.tag)}</span>` : ''}</span></span><span class="num ${t.amount > 0 ? 'in' : ''}" style="font-weight:600">${t.amount > 0 ? '+' : ''}${R(t.amount, 2)}</span></button>`;
+    html += `<button class="tx${pk ? ' picked' : ''}" data-tx="${esc(t.id)}"${S.sel ? ` aria-pressed="${!!pk}"` : ''}><span class="ic cc g-${t.amount > 0 ? 'in' : B.groupOf(t.category)}" style="--cc:${t.amount > 0 && t.category !== 'Pocket transfer' ? 'var(--good)' : catCol(t.category)}" aria-hidden="true">${catIcon(t)}</span><span><b>${esc(label)}</b><span>${esc(t.category)}${t.live ? ' <span class="tag live">Live</span>' : ''}${t.refund ? ' <span class="tag good">Refund</span>' : ''}${t.split ? ' <span class="tag">Your share</span>' : ''}${t.manual ? ` <span class="tag">${t.via === 'cash' ? 'Cash' : 'Added'}</span>` : ''}${t.suspect ? ' <span class="tag warn">Check amount</span>' : t.oneoff ? ' <span class="tag oneoff">One-off</span>' : ''}${t.tag ? ` <span class="tag live">#${esc(t.tag)}</span>` : ''}</span></span><span class="num ${t.amount > 0 ? 'in' : ''}" style="font-weight:600">${t.amount > 0 ? '+' : ''}${R(t.amount, 2)}</span></button>`;
   }
   $('#txList').innerHTML = html || '<p class="soft" style="padding:20px 0">Nothing matches.</p>';
   S.listed = list; $('#selBtn').setAttribute('aria-pressed', !!S.sel); $('#selBtn').textContent = S.sel ? 'Done' : 'Select'; $('#selBtn').onclick = () => { S.sel = S.sel ? null : new Set(); renderActivity(); }; selBar();
@@ -2811,6 +2834,8 @@ async function lockPrompt() {
   $('#lockPromptNo').onclick = () => { try { localStorage.setItem('baobab:lockNo', '1'); } catch {} el.hidden = true; toast('You can turn it on any time in Settings'); };
 }
 setTimeout(lockPrompt, 1200);
+{ const f = $('#moreFold'); try { if (localStorage.getItem('baobab:fold') === '1') f.open = true; } catch {}
+  f.addEventListener('toggle', () => { try { localStorage.setItem('baobab:fold', f.open ? '1' : '0'); } catch {} haptic(); if (f.open) requestAnimationFrame(() => render()); }); }
 // Leaving the app: your money is covered at once, so the iPhone app switcher never shows it. With the lock on, being
 // away for 30 seconds or more asks for Face ID again; a quick look at another app doesn't.
 document.addEventListener('visibilitychange', () => {
