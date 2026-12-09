@@ -476,6 +476,13 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
  body.fab-away .fab{width:52px;height:52px}
  main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 }
+@media(max-width:960px){
+ /* The header stays with you: glass when content slides under it, and it tightens as you scroll. */
+ .topbar{position:sticky;top:0;z-index:9;margin:0 -14px;padding-left:16px;padding-right:16px;transition:padding 260ms var(--e-out),background 260ms,box-shadow 260ms}
+ .topbar .brand{transition:font-size 260ms var(--e-out)}.topbar .brand svg{transition:width 260ms var(--e-out),height 260ms var(--e-out)}
+ body.scrolled .topbar{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:8px;background:color-mix(in oklab,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 1px 0 var(--line)}
+ body.scrolled .topbar .brand{font-size:17px}body.scrolled .topbar .brand svg{width:22px;height:22px}
+}
 @media(max-width:520px){.hero .big{margin:10px 0}.mini b{font-size:17px}.mini+.mini{padding-left:10px}.row{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 5.2em;gap:8px}.step{grid-template-columns:40px 40px minmax(0,1fr)}.step .amt{grid-column:3}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
@@ -2431,8 +2438,9 @@ function renderPockets(d) {
   $('#pocketTitle').textContent = `${R(d.stored)} saved`;
   $('#pocketList').innerHTML = S.plan.pockets.map((p) => {
     const pct = p.target ? Math.min(100, p.balance / p.target * 100) : null;
-    const extra = p.key === 'allangray' ? `<div class="track"><div class="fill" style="background:var(--ag);width:${Math.min(100, p.balance / 46000 * 100)}%"></div></div><span class="soft small">${R(p.balance)} of the R46,000 yearly tax-free limit</span>`
-      : pct != null ? `<div class="track"><div class="fill" style="background:${COL[p.key] || 'var(--acc)'};width:${pct}%"></div></div><span class="soft small">${p.kind === 'spend' ? R(p.target) + ' a year' : `${Math.round(pct)}% of ${R(p.target)}${p.goal ? ' · ' + esc(p.goal) : ''}`}</span>` : `<span class="soft small">Topped up every payday, spent by the next</span>`;
+    // The ring beside the balance already shows how far along it is; underneath, say what's left in plain words.
+    const extra = p.key === 'allangray' ? `<span class="soft small">${R(p.balance)} of the R46,000 yearly tax-free limit · ${R(Math.max(0, 46000 - p.balance))} still to use</span>`
+      : pct != null ? `<span class="soft small">${p.kind === 'spend' ? R(p.target) + ' a year' : p.balance >= p.target ? `Reached ${R(p.target)}${p.goal ? ' · ' + esc(p.goal) : ''}` : `${R(p.target - p.balance)} to go to ${R(p.target)}${p.goal ? ' · ' + esc(p.goal) : ''}`}</span>` : `<span class="soft small">Topped up every payday, spent by the next</span>`;
     return `<div class="card pocket" style="--c:${COL[p.key] || 'var(--line)'}"><div class="card-h" style="margin:0"><h3>${esc(p.name)}</h3><span class="tag">${esc(p.where)}</span></div>
       <div class="pk-top"><div class="bal num">${R(p.balance)}</div>${(() => { const v = p.key === 'allangray' ? Math.min(100, p.balance / 46000 * 100) : pct; if (v == null) return ''; const c = 2 * Math.PI * 22;
         return `<svg class="ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="none" stroke="color-mix(in oklab,var(--ink) 9%,transparent)" stroke-width="6"/><circle class="ring-v" cx="28" cy="28" r="22" fill="none" stroke="${COL[p.key] || 'var(--acc)'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c}" style="--to:${c * (1 - v / 100)}" transform="rotate(-90 28 28)"/><text x="28" y="32" text-anchor="middle">${Math.round(v)}%</text></svg>`; })()}</div>
@@ -2851,6 +2859,7 @@ document.addEventListener('visibilitychange', () => {
 { let lastY = 0, tick = false;
   addEventListener('scroll', () => { if (tick) return; tick = true; requestAnimationFrame(() => { const y = scrollY;
     document.body.classList.toggle('fab-away', y > 240 && y > lastY + 4 ? true : y < lastY - 4 || y < 240 ? false : document.body.classList.contains('fab-away'));
+    document.body.classList.toggle('scrolled', y > 24);
     lastY = y; tick = false; }); }, {passive: true}); }
 /* ---------- sync status ---------- */
 function setSync(t) { $('#syncRail').innerHTML = esc(t); $('#syncTop').textContent = t; }
