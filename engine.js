@@ -929,7 +929,45 @@
     return rows.filter((r) => (r.group === 'wants' || r.group === 'everyday') && r.category !== 'Cash withdrawal' && !(+have[r.category] > 0) && r.avg >= 100)
       .slice(0, max).map((r) => ({cat: r.category, limit: Math.max(50, Math.round(r.avg / 50) * 50), avg: r.avg}));
   }
-  const api = {flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
+  // Capitec also alerts you when money moves between your own accounts. Those are pocket moves, never spending:
+  // main → pocket, pocket → main, or pocket → pocket (which never touches your main account or its balance).
+  function livePocket(t, pockets) {
+    const mv = t.raw ? pocketMove(t.raw, pockets) : null; if (!mv) return t;
+    const nm = (k) => (pockets.find((p) => p.key === k) || {}).name || k, v = Math.abs(t.amount);
+    if (mv.from === 'main') return {...t, description: `Transfer to ${nm(mv.to)}`, merchant: `TRANSFER TO ${nm(mv.to).toUpperCase()}`, category: 'Pocket transfer', amount: -v};
+    // Capitec's "Avail" on these alerts is what is left in the pocket the money came from: an exact balance.
+    const pa = t.avail != null ? {key: mv.from, value: t.avail, time: t.received || '', date: t.date} : null;
+    if (mv.to === 'main') return {...t, description: `Transfer Received from ${nm(mv.from)}`, merchant: `TRANSFER FROM ${nm(mv.from).toUpperCase()}`, category: 'Pocket transfer', amount: v, avail: null, pocketAvail: pa};
+    return {...t, description: `${nm(mv.from)} → ${nm(mv.to)}`, merchant: 'POCKET MOVE', category: 'Pocket transfer', between: [mv.from, mv.to], amount: -v, avail: null, pocketAvail: pa};
+  }
+  // Money you only passed on: R3,600 comes in as a gift and the same R3,600 goes out to someone else within 3 days.
+  // Neither is your income or your spending, so both stay out of your budget (they still show in Activity).
+  function passOn(all) {
+    const used = new Set(), pair = new Map();
+    for (const i of all) {
+      if (i.amount < 200 || i.category === 'Salary' || groupOf(i.category) !== 'income' || pair.has(i.id)) continue;
+      const o = all.find((x) => x.amount < 0 && !used.has(x.id) && !pair.has(x.id) && Math.abs(x.amount + i.amount) < 0.011 && x.date >= i.date && (D(x.date) - D(i.date)) / 864e5 <= 3 && groupOf(x.category) !== 'internal');
+      if (o) { used.add(o.id); pair.set(i.id, o.id); pair.set(o.id, i.id); }
+    }
+    return pair.size ? all.map((x) => (pair.has(x.id) ? {...x, oneoff: true, passOn: pair.get(x.id)} : x)) : all;
+  }
+  // Everything the app and the server reason with, built the same way in both: your statements with your own fixes,
+  // live alerts (pocket moves, misreads held back), cash you logged, and money you only passed on.
+  // st: {tx, live, plan, overrides, cash}. Side-effect free.
+  function view(st, today) {
+    const plan = st.plan || DEFAULT_PLAN, ov = st.overrides || {}, sp = plan.splits || {}, oo = plan.oneoff || {}, tg = plan.tags || {}, rules = plan.rules || [];
+    const mark = (x) => (oo[x.id] || tg[x.id] ? {...x, ...(oo[x.id] ? {oneoff: true} : {}), ...(tg[x.id] ? {tag: tg[x.id]} : {})} : x);
+    const tx = refunds(applyRules((st.tx || []).map((x) => (ov[x.merchant] ? {...x, category: ov[x.merchant]} : x)), rules, ov)).map(mark).map((x) => (sp[x.id] != null && x.amount < 0 ? {...x, full: x.amount, amount: -sp[x.id], split: true} : x));
+    const fx = plan.fix || {}, fixAmt = (x) => (fx[x.id] != null ? {...x, amount: Math.sign(x.amount) * fx[x.id], fixed: true} : x);
+    let liveTx = flagSuspect(applyRules(liveToTx(st.live || [], ov, tx), rules, ov).map(mark).map((x) => livePocket(x, plan.pockets || [])).map(fixAmt), tx);
+    const pid = pocketFlows([...tx, ...liveTx], plan.pockets || [], today).ids, pmv = (x) => (pid.has(x.id) && x.category !== 'Pocket transfer' ? {...x, category: 'Pocket transfer', pocket: pid.get(x.id)} : pid.has(x.id) ? {...x, pocket: pid.get(x.id)} : x);
+    for (let i = 0; i < tx.length; i++) tx[i] = pmv(tx[i]);
+    liveTx = liveTx.map(pmv);
+    const rc = reconcile(tx, liveTx), manual = manualTx(st.cash).map(mark);
+    const all = passOn(allTx(tx, [...rc.open.filter((x) => !x.suspect), ...manual]));
+    return {tx, liveTx, rc, manual, all, suspects: rc.open.filter((x) => x.suspect)};
+  }
+  const api = {view, livePocket, passOn, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
     nextPayday, project, checklist, monthsOf, fullMonths, categoryAverages, recurring, funSpend, budgetStatus, nudges,
     toTransactions, merge, monthName, MONTHS, iso, D,
     cycle, liveToTx, reconcile, allTx, spentBetween, upcoming, safeToSpend, forecast, newCharges, goalDates, weekSummary, paydayOn};
