@@ -1541,20 +1541,23 @@ const toast = (t) => {
 function setTheme(v) { if (v === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = v; }
 try { setTheme(localStorage.getItem('baobab:theme') || 'auto'); } catch {}
 const GOOGLE_CONNECT = 'https:\/\/script.google.com/macros/s/AKfycbyOO6vMCE5YpZSyHjvsbG0jeDGwnsiNWn7ej9PQqfCPk4exwZhhpbDxpdJApfOQ27okqg/exec?connect=1';
+// Your server: Supabase now (…/functions/v1/parrabellum), the Google script before the move.
+const SERVER_RE = /^https:\/\/(script\.google\.com\/macros\/s\/[\w-]+\/exec|[a-z0-9]{20}\.supabase\.co\/functions\/v1\/parrabellum)$/;
+const NEW_SERVER = 'https:\/\/svervldfyujkdvtlqovv.supabase.co/functions/v1/parrabellum';
 const RKEY = 'baobab:remote', GAS = !!(window.google && google.script && google.script.run);
 // "Add to Home Screen" link (?add=1): Safari keeps the full address so the new icon starts connected. Opened from that
 // icon later, the address is only used if this app isn't connected yet (a newer key or look is never overwritten).
 const ADDING = /[?&]add=1/.test(location.search), STANDALONE = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const REMOTE = GAS ? null : (() => { try {
   const h = new URLSearchParams(location.hash.slice(1));
-  if (h.get('k') && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(h.get('u') || '') && !(ADDING && STANDALONE && localStorage.getItem(RKEY))) localStorage.setItem(RKEY, JSON.stringify({u: h.get('u'), k: h.get('k')}));
+  if (h.get('k') && SERVER_RE.test(h.get('u') || '') && !(ADDING && STANDALONE && localStorage.getItem(RKEY))) localStorage.setItem(RKEY, JSON.stringify({u: h.get('u'), k: h.get('k')}));
   if (h.get('k') && !(ADDING && !STANDALONE)) history.replaceState(null, '', location.pathname + '#today');
   return JSON.parse(localStorage.getItem(RKEY) || 'null'); } catch { return null; } })();
 const CLOUD = GAS || !!REMOTE;
 const gs = GAS ? (fn, ...a) => new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler((e) => no(new Error(e && e.message || String(e))))[fn](...a))
   : async (fn, ...a) => {
-    let r; try { r = await fetch(REMOTE.u, {method: 'POST', body: JSON.stringify({key: REMOTE.k, api: fn, args: a, self: REMOTE.u})}); } catch { throw new Error("You're offline, or Google can't be reached right now."); }
-    const j = await r.json().catch(() => ({ok: false, error: 'Google sent an unexpected answer. Try again in a minute.'}));
+    let r; try { r = await fetch(REMOTE.u, {method: 'POST', body: JSON.stringify({key: REMOTE.k, api: fn, args: a, self: REMOTE.u})}); } catch { throw new Error("You're offline, or your server can't be reached right now."); }
+    const j = await r.json().catch(() => ({ok: false, error: 'Your server sent an unexpected answer. Try again in a minute.'}));
     if (!j.ok) throw new Error(j.error || 'Something went wrong.');
     return j.result;
   };
@@ -2420,7 +2423,7 @@ async function dataSheet() {
   const info = CLOUD ? await Store.liveInfo().catch(() => null) : null;
   const liveUrl = S.liveUrl || '';
   openSheet(`<h2 id="sheetTitle" style="margin-bottom:6px">Settings</h2>
-    <p class="soft small" style="margin-bottom:16px">${CLOUD ? `Your data lives in a Google Sheet in your Drive. Only you can open this app.` : 'This copy keeps data in this browser only. Set up the Google version for automatic sync.'}</p>
+    <p class="soft small" style="margin-bottom:16px">${CLOUD ? (REMOTE && /supabase\.co/.test(REMOTE.u) ? 'Your data lives on your own private server. Only you can open this app.' : `Your data lives in a Google Sheet in your Drive. Only you can open this app.`) : 'This copy keeps data in this browser only. Set up the Google version for automatic sync.'}</p>
     <button class="note look-row" data-open="look" style="width:100%;margin:0 0 18px;text-align:left;cursor:pointer;border-left-color:var(--sig)"><span style="flex:1"><b>Make it yours</b><br><span class="soft small">Name, icon, colour and what Today shows</span></span><span aria-hidden="true" style="font-size:20px;color:var(--soft)">›</span></button>
     ${REMOTE ? `<p class="sec-l">This device</p><div class="note" style="margin:0 0 18px;display:block"><h3>Notifications</h3>
     <p class="soft small" id="pushNote" style="margin:6px 0 10px">Checking…</p>
@@ -2452,7 +2455,7 @@ async function dataSheet() {
       <li>Search <b>Get Contents of URL</b> and tap it. Tap <b>URL</b>, paste the link, then tap <b>Select Variable</b> → <b>Shortcut Input</b> so it sits at the very end. Tap ✓ and go back. Done: nothing else to set.</li>
       <li>Make a small purchase. It shows in Activity with a <span class="tag live">Live</span> tag.</li></ol></details>
     <details style="margin-top:12px"><summary class="soft small">Address and token</summary>
-    <label class="small soft" for="liveUrl" style="display:block;margin-top:10px">Jaeger live web app address</label><div style="display:flex;gap:8px;margin:4px 0 8px"><input class="field" id="liveUrl" style="flex:1;min-width:0" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(liveUrl)}"><button class="btn ghost" id="copyUrl" style="min-height:36px">Copy</button></div>
+    <label class="small soft" for="liveUrl" style="display:block;margin-top:10px">Jaeger live web app address</label><div style="display:flex;gap:8px;margin:4px 0 8px"><input class="field" id="liveUrl" style="flex:1;min-width:0" placeholder="https://…supabase.co/functions/v1/parrabellum" value="${esc(liveUrl)}"><button class="btn ghost" id="copyUrl" style="min-height:36px">Copy</button></div>
     <div class="code"><span id="tok">${esc(info.token)}</span><button class="btn ghost" id="copyTok" style="min-height:36px">Copy token</button></div>
     <p class="soft small" style="margin-top:8px">Anyone with this token could add fake entries, never read your data. <button class="link" id="newTok">Make a new token</button></p></details></details>` : ''}
     ${!CLOUD ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn danger" id="erase">Erase from this browser</button></div>` : ''}`, () => {
@@ -2463,7 +2466,7 @@ async function dataSheet() {
     drop.addEventListener('drop', (e) => e.dataTransfer.files[0] && importFile(e.dataTransfer.files[0]));
     if ($('#copyLink')) $('#copyLink').onclick = async () => {
       const base = ($('#liveUrl').value || S.liveUrl || '').trim().split('?')[0];
-      if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(base)) { $('details') && ($('details').open = true); return toast('Paste your Jaeger live address under Address and token first.'); }
+      if (!SERVER_RE.test(base)) { $('details') && ($('details').open = true); return toast('Paste your Jaeger live address under Address and token first.'); }
       const link = `${base}?t=${encodeURIComponent($('#tok').textContent.trim())}&n=`;
       try { await navigator.clipboard.writeText(link); toast('Link copied. Paste it in Shortcuts.'); } catch { const f = $('#linkOut'); f.hidden = false; f.value = link; f.focus(); f.select(); toast('Select the link and copy it.'); }
     };
@@ -2635,6 +2638,38 @@ async function pushPanel() {
   off.onclick = async () => { const s = await pushSub(); if (s) { await gs('api_pushUnsubscribe', s.endpoint).catch(() => {}); await s.unsubscribe().catch(() => {}); } toast('Notifications off on this device'); pushPanel(); };
 }
 if (REMOTE) savePushLink();
+/* ---------- the move to Parrabellum's own server (Supabase) ----------
+ * A device still on the Google script hands its old link to the new server once. The server checks it with Google,
+ * copies everything over the first time, and answers with this device's new link. A copy of the app that belongs to
+ * someone else is refused there and simply stays on its own Google server. */
+async function moveServer() {
+  if (GAS || !REMOTE || !/^https:\/\/script\.google\.com\/macros/.test(REMOTE.u)) return;
+  const T = 'baobab:moveTried';
+  try { if (Date.now() - (+localStorage.getItem(T) || 0) < 6 * 3600e3) return; localStorage.setItem(T, String(Date.now())); } catch { return; }
+  let j; try { j = await (await fetch(NEW_SERVER, {method: 'POST', body: JSON.stringify({api: 'adopt', u: REMOTE.u, k: REMOTE.k})})).json(); } catch { return; }
+  if (!j || !j.ok || !j.result || !SERVER_RE.test(j.result.u) || typeof j.result.k !== 'string') return;
+  let repush = false;
+  try { const sub = await pushSub(); if (sub) { repush = Notification.permission === 'granted'; await gs('api_pushUnsubscribe', sub.endpoint).catch(() => {}); await sub.unsubscribe().catch(() => {}); } } catch {}
+  try {
+    localStorage.setItem('baobab:remote:old', JSON.stringify(REMOTE));
+    localStorage.setItem(RKEY, JSON.stringify({u: j.result.u, k: j.result.k}));
+    localStorage.setItem('baobab:moved', repush ? 'push' : '1');
+  } catch { return; }
+  location.reload();
+}
+// Just moved: notifications back on (same device, new server), and say so once.
+async function afterMove() {
+  let m; try { m = localStorage.getItem('baobab:moved'); if (!m) return; localStorage.removeItem('baobab:moved'); } catch { return; }
+  let pushOk = m !== 'push';
+  if (m === 'push' && PUSH_OK && Notification.permission === 'granted') try {
+    await savePushLink();
+    const reg = (await navigator.serviceWorker.getRegistration()) || await navigator.serviceWorker.register('sw.js');
+    const s = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64u8(await gs('api_pushKey'))});
+    await gs('api_pushSubscribe', s.endpoint, deviceName()); pushOk = true;
+  } catch {}
+  toast(pushOk ? 'Moved to your own server. Everything is here.' : 'Moved to your own server. Turn notifications back on in Settings.');
+}
+setTimeout(() => { moveServer(); afterMove(); }, 1500);
 /* ---------- can I afford this? ---------- */
 function affordSheet() {
   let from = 'wants';
