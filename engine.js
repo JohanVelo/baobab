@@ -951,6 +951,34 @@
     }
     return pair.size ? all.map((x) => (pair.has(x.id) ? {...x, oneoff: true, passOn: pair.get(x.id)} : x)) : all;
   }
+  // Money the alerts never mentioned. Capitec puts your balance ("Avail") on each main-account alert, so between two
+  // alerts the balance must move by exactly what happened in between. When it doesn't, the difference is real money that
+  // no alert covered: usually bank fees of R1-R3, sometimes a payment whose alert never reached the app.
+  // liveTx: after pocket moves are worked out, in the order they arrived. Returns [{before, amount, date, received}].
+  function balanceGaps(liveTx) {
+    const xs = liveTx.filter((t) => !t.between && t.received).slice().sort((a, b) => (a.received < b.received ? -1 : 1)), out = [];
+    let bal = null;
+    const near = (x, y) => Math.abs(x - y) < 0.5;
+    for (let i = 0; i < xs.length; i++) {
+      let t = xs[i];
+      const n = xs[i + 1];
+      // Two alerts that arrived in the wrong order: swapped, both balances line up. That is not missing money.
+      if (bal != null && t.avail != null && n && n.avail != null && !near(bal + t.amount, t.avail) && near(bal + n.amount, n.avail) && near(n.avail + t.amount, t.avail)
+        && Math.abs(new Date(n.received) - new Date(t.received)) < 36e5) { xs[i] = n; xs[i + 1] = t; t = n; }
+      if (bal != null) bal += t.amount;
+      if (t.avail != null) {
+        if (bal != null && !near(t.avail, bal)) out.push({before: t.id, amount: Math.round((t.avail - bal) * 100) / 100, date: t.date, received: t.received});
+        bal = t.avail;
+      }
+    }
+    return out;
+  }
+  function gapTx(g) {
+    const fee = g.amount < 0 && -g.amount <= 5, bit = g.amount > 0 && g.amount <= 20;
+    return {id: 'gap:' + g.before, date: g.date, description: fee ? 'Bank fee (no alert for it)' : bit ? 'Small credit, likely interest' : g.amount < 0 ? 'Money out (no alert for it)' : 'Money in (no alert for it)',
+      merchant: fee ? 'capitec fees' : 'no alert', bankCategory: '', category: fee ? 'Bank fees' : g.amount < 0 ? 'Other' : 'Other income', amount: g.amount, balance: null,
+      live: true, inferred: true, received: new Date(new Date(g.received).getTime() - 1).toISOString(), avail: null, raw: ''};
+  }
   // Everything the app and the server reason with, built the same way in both: your statements with your own fixes,
   // live alerts (pocket moves, misreads held back), cash you logged, and money you only passed on.
   // st: {tx, live, plan, overrides, cash}. Side-effect free.
@@ -963,11 +991,15 @@
     const pid = pocketFlows([...tx, ...liveTx], plan.pockets || [], today).ids, pmv = (x) => (pid.has(x.id) && x.category !== 'Pocket transfer' ? {...x, category: 'Pocket transfer', pocket: pid.get(x.id)} : pid.has(x.id) ? {...x, pocket: pid.get(x.id)} : x);
     for (let i = 0; i < tx.length; i++) tx[i] = pmv(tx[i]);
     liveTx = liveTx.map(pmv);
+    // Fill what the alerts missed (fees, a lost alert), only after the last statement: statements already hold everything.
+    const lastStmt = tx.length ? tx[tx.length - 1].date : '';
+    const gaps = balanceGaps(liveTx).filter((g) => g.date > lastStmt), gapIds = new Map(gaps.map((g) => [g.before, gapTx(g)]));
+    if (gapIds.size) liveTx = liveTx.flatMap((t) => (gapIds.has(t.id) ? [mark(gapIds.get(t.id)), t] : [t]));
     const rc = reconcile(tx, liveTx), manual = manualTx(st.cash).map(mark);
     const all = passOn(allTx(tx, [...rc.open.filter((x) => !x.suspect), ...manual]));
-    return {tx, liveTx, rc, manual, all, suspects: rc.open.filter((x) => x.suspect)};
+    return {tx, liveTx, rc, manual, all, gaps, suspects: rc.open.filter((x) => x.suspect)};
   }
-  const api = {view, livePocket, passOn, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
+  const api = {view, livePocket, passOn, balanceGaps, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
     nextPayday, project, checklist, monthsOf, fullMonths, categoryAverages, recurring, funSpend, budgetStatus, nudges,
     toTransactions, merge, monthName, MONTHS, iso, D,
     cycle, liveToTx, reconcile, allTx, spentBetween, upcoming, safeToSpend, forecast, newCharges, goalDates, weekSummary, paydayOn};

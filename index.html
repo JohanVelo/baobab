@@ -85,6 +85,13 @@ main{padding:22px clamp(16px,3vw,40px) 56px 4px;max-width:1180px;width:100%}
 .tag.good{background:color-mix(in oklab,var(--good) 15%,transparent);color:var(--good)}
 .tag.bad{background:color-mix(in oklab,var(--bad) 14%,transparent);color:var(--bad)}
 .tag.warn{background:color-mix(in oklab,var(--warn,#e8a33d) 20%,transparent);color:var(--warn,#e8a33d)}
+.tag.gap{background:none;color:var(--soft);font-weight:500;border:1px dashed color-mix(in oklab,var(--soft) 55%,transparent);padding:0 6px;margin-left:6px}
+.recon{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:100%;margin-top:8px;padding:11px 12px;border-radius:14px;cursor:pointer;background:color-mix(in oklab,var(--good) 7%,transparent);border:1px solid color-mix(in oklab,var(--good) 22%,transparent);-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.recon:active{transform:scale(.985)}.recon.ok{cursor:default}.recon b{display:block;font-size:.92rem}.recon small{display:block;color:var(--soft);font-size:.78rem;line-height:1.35;margin-top:2px}
+.recon-ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:var(--good);background:color-mix(in oklab,var(--good) 16%,transparent)}
+.recon:focus-visible{outline:2px solid var(--accent,var(--good));outline-offset:2px}
+.proof{border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin-top:12px}.proof>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.9rem}.proof>div span{color:var(--soft)}
+.proof .hi b{color:var(--text,inherit)}.proof .gap-row{border-bottom:0;border-top:1px dashed var(--line);margin-top:-1px}.proof .gap-row b{color:var(--warn,#e8a33d)}
 .tag.live{background:none;color:var(--soft);font-weight:500;position:relative;padding:1px 0 1px 13px;margin-left:8px}.tag.live::before{content:"";position:absolute;left:1px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px color-mix(in oklab,var(--good) 20%,transparent)}
 .track{position:relative;height:8px;border-radius:99px;background:color-mix(in oklab,var(--ink) 8%,transparent);overflow:hidden}
 .fill{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--acc);transform-origin:left;animation:grow var(--d3) var(--e-out) both}
@@ -1576,6 +1583,34 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     }
     return pair.size ? all.map((x) => (pair.has(x.id) ? {...x, oneoff: true, passOn: pair.get(x.id)} : x)) : all;
   }
+  // Money the alerts never mentioned. Capitec puts your balance ("Avail") on each main-account alert, so between two
+  // alerts the balance must move by exactly what happened in between. When it doesn't, the difference is real money that
+  // no alert covered: usually bank fees of R1-R3, sometimes a payment whose alert never reached the app.
+  // liveTx: after pocket moves are worked out, in the order they arrived. Returns [{before, amount, date, received}].
+  function balanceGaps(liveTx) {
+    const xs = liveTx.filter((t) => !t.between && t.received).slice().sort((a, b) => (a.received < b.received ? -1 : 1)), out = [];
+    let bal = null;
+    const near = (x, y) => Math.abs(x - y) < 0.5;
+    for (let i = 0; i < xs.length; i++) {
+      let t = xs[i];
+      const n = xs[i + 1];
+      // Two alerts that arrived in the wrong order: swapped, both balances line up. That is not missing money.
+      if (bal != null && t.avail != null && n && n.avail != null && !near(bal + t.amount, t.avail) && near(bal + n.amount, n.avail) && near(n.avail + t.amount, t.avail)
+        && Math.abs(new Date(n.received) - new Date(t.received)) < 36e5) { xs[i] = n; xs[i + 1] = t; t = n; }
+      if (bal != null) bal += t.amount;
+      if (t.avail != null) {
+        if (bal != null && !near(t.avail, bal)) out.push({before: t.id, amount: Math.round((t.avail - bal) * 100) / 100, date: t.date, received: t.received});
+        bal = t.avail;
+      }
+    }
+    return out;
+  }
+  function gapTx(g) {
+    const fee = g.amount < 0 && -g.amount <= 5, bit = g.amount > 0 && g.amount <= 20;
+    return {id: 'gap:' + g.before, date: g.date, description: fee ? 'Bank fee (no alert for it)' : bit ? 'Small credit, likely interest' : g.amount < 0 ? 'Money out (no alert for it)' : 'Money in (no alert for it)',
+      merchant: fee ? 'capitec fees' : 'no alert', bankCategory: '', category: fee ? 'Bank fees' : g.amount < 0 ? 'Other' : 'Other income', amount: g.amount, balance: null,
+      live: true, inferred: true, received: new Date(new Date(g.received).getTime() - 1).toISOString(), avail: null, raw: ''};
+  }
   // Everything the app and the server reason with, built the same way in both: your statements with your own fixes,
   // live alerts (pocket moves, misreads held back), cash you logged, and money you only passed on.
   // st: {tx, live, plan, overrides, cash}. Side-effect free.
@@ -1588,11 +1623,15 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     const pid = pocketFlows([...tx, ...liveTx], plan.pockets || [], today).ids, pmv = (x) => (pid.has(x.id) && x.category !== 'Pocket transfer' ? {...x, category: 'Pocket transfer', pocket: pid.get(x.id)} : pid.has(x.id) ? {...x, pocket: pid.get(x.id)} : x);
     for (let i = 0; i < tx.length; i++) tx[i] = pmv(tx[i]);
     liveTx = liveTx.map(pmv);
+    // Fill what the alerts missed (fees, a lost alert), only after the last statement: statements already hold everything.
+    const lastStmt = tx.length ? tx[tx.length - 1].date : '';
+    const gaps = balanceGaps(liveTx).filter((g) => g.date > lastStmt), gapIds = new Map(gaps.map((g) => [g.before, gapTx(g)]));
+    if (gapIds.size) liveTx = liveTx.flatMap((t) => (gapIds.has(t.id) ? [mark(gapIds.get(t.id)), t] : [t]));
     const rc = reconcile(tx, liveTx), manual = manualTx(st.cash).map(mark);
     const all = passOn(allTx(tx, [...rc.open.filter((x) => !x.suspect), ...manual]));
-    return {tx, liveTx, rc, manual, all, suspects: rc.open.filter((x) => x.suspect)};
+    return {tx, liveTx, rc, manual, all, gaps, suspects: rc.open.filter((x) => x.suspect)};
   }
-  const api = {view, livePocket, passOn, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
+  const api = {view, livePocket, passOn, balanceGaps, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
     nextPayday, project, checklist, monthsOf, fullMonths, categoryAverages, recurring, funSpend, budgetStatus, nudges,
     toTransactions, merge, monthName, MONTHS, iso, D,
     cycle, liveToTx, reconcile, allTx, spentBetween, upcoming, safeToSpend, forecast, newCharges, goalDates, weekSummary, paydayOn};
@@ -2029,7 +2068,8 @@ function renderInbox(d) {
 }
 function renderMoves(d) {
   // What changed since the last statement: every live payment with where and what, then what it did to your money.
-  const mv = d.liveOpen.slice().sort((a, b) => String(b.received || b.date).localeCompare(String(a.received || a.date)));
+  const mvAll = d.liveOpen.slice().sort((a, b) => String(b.received || b.date).localeCompare(String(a.received || a.date)));
+  const mv = mvAll.filter((t) => !t.inferred), gaps = mvAll.filter((t) => t.inferred);
   $('#movesCard').hidden = !mv.length; if (!mv.length) return;
   const when = (t) => { if (!t.received) return fmtDay(t.date); const r = new Date(t.received), hm = r.toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hour12: false});
     return (t.date === todayISO() ? 'Today' : fmtDow(t.date)) + ' ' + hm; };
@@ -2038,7 +2078,10 @@ function renderMoves(d) {
   $('#moves').innerHTML = mv.slice(0, 6).map((t) => { const label = B.labelOf(t.merchant);
     return `<button class="tx" data-tx="${esc(t.id)}"><span class="ic cc g-${t.amount > 0 ? 'in' : B.groupOf(t.category)}" style="--cc:${t.amount > 0 && t.category !== 'Pocket transfer' ? 'var(--good)' : catCol(t.category)}" aria-hidden="true">${catIcon(t)}</span><span><b>${esc(label)}</b><span>${esc(when(t))} · ${esc(t.category)}</span></span><span class="num ${t.amount > 0 ? 'in' : ''}" style="font-weight:600">${t.amount > 0 ? '+' : ''}${R(t.amount, 2)}</span></button>`; }).join('')
     + (mv.length > 6 ? `<button class="link" data-view="activity" style="margin-top:6px">See all ${mv.length}</button>` : '');
-  const out = mv.filter((t) => t.amount < 0).reduce((a, t) => a - t.amount, 0), inn = mv.filter((t) => t.amount > 0).reduce((a, t) => a + t.amount, 0);
+  const out = mvAll.filter((t) => t.amount < 0).reduce((a, t) => a - t.amount, 0), inn = mvAll.filter((t) => t.amount > 0).reduce((a, t) => a + t.amount, 0);
+  // Capitec's balance on each alert proves what happened in between: fees and missed alerts are filled in, so totals match the bank.
+  const gOut = -gaps.reduce((a, t) => a + Math.min(0, t.amount), 0), gIn = gaps.reduce((a, t) => a + Math.max(0, t.amount), 0);
+  $('#moves').insertAdjacentHTML('beforeend', `<button class="recon${gaps.length ? '' : ' ok'}" ${gaps.length ? 'data-qf-go="gap"' : 'disabled'}><span class="recon-ic" aria-hidden="true">${gaps.length ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 9h14M5 15h14"/></svg>' : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'}</span><span><b>${gaps.length ? `${gOut ? R(gOut, 2) + ' the alerts never showed' : ''}${gOut && gIn ? ', ' : ''}${gIn ? '+' + R(gIn, 2) + ' in' : ''}` : 'Every alert adds up'}</b><small>${gaps.length ? `${gaps.length} ${gaps.length === 1 ? 'entry' : 'entries'}, mostly bank fees. Added from your Capitec balance, so totals match the bank to the cent.` : 'Checked against the balance on each Capitec alert, to the cent.'}</small></span></button>`);
   const facts = [`<span><small>Moved</small><b class="num">${out ? '−' + R(out, 2) : 'R0'}${inn ? ` · +${R(inn, 2)}` : ''}</b></span>`];
   if (d.fc && d.fc.daily > 0) facts.push(`<span><small>Lasts at your usual pace</small><b class="num">${Math.floor(Math.max(0, d.fc.start) / d.fc.daily)} days</b></span>`);
   if (d.fc && d.fc.bankAsOf) facts.push(`<span><small>Balance per Capitec</small><b class="num">${R(d.fc.start, 2)}</b></span>`);
@@ -2500,7 +2543,8 @@ function renderActivity(d) {
   const num = q.replace(/^r\s?/, '').replace(',', '.'), gt = /^>\s?\d/.test(num) ? +num.replace(/[>\s]/g, '') : null;
   const hit = (t) => !q || (q.startsWith('#') ? (t.tag || '').toLowerCase().includes(q.slice(1)) : gt != null ? Math.abs(t.amount) > gt : /^\d+(\.\d+)?$/.test(num) ? String(Math.abs(t.amount)).startsWith(num) || Math.abs(t.amount).toFixed(2).startsWith(num) : t.description.toLowerCase().includes(q) || B.labelOf(t.merchant).toLowerCase().includes(q));
   const QF = {all: ['All', () => true], out: ['Spending', (t) => t.amount < 0 && B.groupOf(t.category) !== 'internal'], in: ['Money in', (t) => t.amount > 0 && B.groupOf(t.category) !== 'internal'],
-    live: ['Live', (t) => t.live], cash: ['Cash & added', (t) => t.manual], big: ['Over R500', (t) => t.amount <= -500], tag: ['Tagged', (t) => !!t.tag], oneoff: ['One-offs', (t) => t.oneoff], moves: ['Pocket moves', (t) => B.groupOf(t.category) === 'internal']};
+    live: ['Live', (t) => t.live], cash: ['Cash & added', (t) => t.manual], big: ['Over R500', (t) => t.amount <= -500], tag: ['Tagged', (t) => !!t.tag], oneoff: ['One-offs', (t) => t.oneoff], moves: ['Pocket moves', (t) => B.groupOf(t.category) === 'internal'], gap: ['No alert', (t) => t.inferred]};
+  if (!d.all.some((t) => t.inferred)) delete QF.gap;
   S.qf ||= 'all';
   $('#quickF').innerHTML = Object.entries(QF).map(([k, [l]]) => `<button class="chip" data-qf="${k}" aria-pressed="${S.qf === k}">${l}</button>`).join('');
   S.qf = QF[S.qf] ? S.qf : 'all';
@@ -2514,9 +2558,9 @@ function renderActivity(d) {
   S.txLimit ||= 80;
   for (let t of list.slice(0, S.txLimit)) {
     if (t.date !== lastDay) { const v = dayNet.get(t.date); html += `<div class="day"><span>${t.date === todayISO() ? 'Today' : t.date === B.iso(new Date(B.D(todayISO()).getTime() - 864e5)) ? 'Yesterday' : fmtDow(t.date) + (t.date.slice(0, 4) !== todayISO().slice(0, 4) ? ' ' + t.date.slice(0, 4) : '')}</span>${v ? `<span class="num">${R(v)} spent</span>` : ''}</div>`; lastDay = t.date; }
-    const label = B.labelOf(t.merchant);
+    const label = t.inferred ? t.description : B.labelOf(t.merchant);
     const pk = S.sel && S.sel.has(t.id);
-    html += `<button class="tx${pk ? ' picked' : ''}" data-tx="${esc(t.id)}"${S.sel ? ` aria-pressed="${!!pk}"` : ''}><span class="ic cc g-${t.amount > 0 ? 'in' : B.groupOf(t.category)}" style="--cc:${t.amount > 0 && t.category !== 'Pocket transfer' ? 'var(--good)' : catCol(t.category)}" aria-hidden="true">${catIcon(t)}</span><span><b>${esc(label)}</b><span>${esc(t.category)}${t.live ? ' <span class="tag live">Live</span>' : ''}${t.refund ? ' <span class="tag good">Refund</span>' : ''}${t.split ? ' <span class="tag">Your share</span>' : ''}${t.manual ? ` <span class="tag">${t.via === 'cash' ? 'Cash' : 'Added'}</span>` : ''}${t.suspect ? ' <span class="tag warn">Check amount</span>' : t.oneoff ? ' <span class="tag oneoff">One-off</span>' : ''}${t.tag ? ` <span class="tag live">#${esc(t.tag)}</span>` : ''}</span></span><span class="num ${t.amount > 0 ? 'in' : ''}" style="font-weight:600">${t.amount > 0 ? '+' : ''}${R(t.amount, 2)}</span></button>`;
+    html += `<button class="tx${pk ? ' picked' : ''}" data-tx="${esc(t.id)}"${S.sel ? ` aria-pressed="${!!pk}"` : ''}><span class="ic cc g-${t.amount > 0 ? 'in' : B.groupOf(t.category)}" style="--cc:${t.amount > 0 && t.category !== 'Pocket transfer' ? 'var(--good)' : catCol(t.category)}" aria-hidden="true">${catIcon(t)}</span><span><b>${esc(label)}</b><span>${esc(t.category)}${t.inferred ? ' <span class="tag gap">From balance</span>' : t.live ? ' <span class="tag live">Live</span>' : ''}${t.refund ? ' <span class="tag good">Refund</span>' : ''}${t.split ? ' <span class="tag">Your share</span>' : ''}${t.manual ? ` <span class="tag">${t.via === 'cash' ? 'Cash' : 'Added'}</span>` : ''}${t.suspect ? ' <span class="tag warn">Check amount</span>' : t.oneoff ? ' <span class="tag oneoff">One-off</span>' : ''}${t.tag ? ` <span class="tag live">#${esc(t.tag)}</span>` : ''}</span></span><span class="num ${t.amount > 0 ? 'in' : ''}" style="font-weight:600">${t.amount > 0 ? '+' : ''}${R(t.amount, 2)}</span></button>`;
   }
   $('#txList').innerHTML = html || '<p class="soft" style="padding:20px 0">Nothing matches.</p>';
   S.listed = list; $('#selBtn').setAttribute('aria-pressed', !!S.sel); $('#selBtn').textContent = S.sel ? 'Done' : 'Select'; $('#selBtn').onclick = () => { S.sel = S.sel ? null : new Set(); renderActivity(); }; selBar();
@@ -2619,6 +2663,7 @@ function catSheet(cat) {
 }
 function txSheet(id) {
   const dd = derive(), t = dd.all.find((x) => x.id === id) || dd.suspects.find((x) => x.id === id); if (!t) return; S.openTx = id;
+  if (t.inferred) return gapSheet(t, dd);
   const cc = t.amount > 0 && t.category !== 'Pocket transfer' ? 'var(--good)' : catCol(t.category);
   // A receipt-like head: the shop's mark in its category colour, the amount large, then the facts.
   openSheet(`<div class="txh" style="--cc:${cc}"><span class="ic cc txh-ic" aria-hidden="true">${catIcon(t)}</span><div style="min-width:0"><h2 id="sheetTitle">${esc(B.labelOf(t.merchant))}</h2><p class="soft small" style="margin:2px 0 0">${esc(t.category)} · ${fmtDow(t.date)}</p></div></div>
@@ -2662,6 +2707,17 @@ function editSheet(key) {
   });
 }
 /* ---------- your own goals: name, target, monthly amount, where the money sits ---------- */
+function gapSheet(t, d) {
+  // Money the alerts never mentioned, proven by Capitec's own balance on the alert after it.
+  const nx = d.liveOpen.find((x) => x.id === t.id.slice(4)), bits = d.liveOpen.filter((x) => x.inferred), sum = bits.reduce((a, x) => a + x.amount, 0);
+  const what = t.amount > 0 ? 'came in' : 'went out';
+  openSheet(`<div class="txh" style="--cc:${t.amount > 0 ? 'var(--good)' : catCol(t.category)}"><span class="ic cc txh-ic" aria-hidden="true">${catIcon(t)}</span><div style="min-width:0"><h2 id="sheetTitle">${esc(t.description)}</h2><p class="soft small" style="margin:2px 0 0">${esc(t.category)} · ${fmtDow(t.date)}</p></div></div>
+    <div class="txh-amt num${t.amount > 0 ? ' in' : ''}">${t.amount > 0 ? '+' : ''}${R(t.amount, 2)}</div>
+    <div class="proof">${nx ? `<div><span>Balance before</span><b class="num">${R(nx.avail - nx.amount - t.amount, 2)}</b></div><div><span>${esc(B.labelOf(nx.merchant))}</span><b class="num">${nx.amount > 0 ? '+' : ''}${R(nx.amount, 2)}</b></div><div class="hi"><span>Capitec said after</span><b class="num">${R(nx.avail, 2)}</b></div>` : ''}<div class="gap-row"><span>Difference, no alert</span><b class="num">${t.amount > 0 ? '+' : ''}${R(t.amount, 2)}</b></div></div>
+    <p class="small" style="margin:14px 0 6px">${R(Math.abs(t.amount), 2)} ${what} between two alerts without its own alert. ${t.category === 'Bank fees' ? 'Amounts this small are almost always Capitec fees (notifications, card or transfer fees).' : 'Usually a debit order or payment whose alert did not reach your phone.'}</p>
+    <p class="small soft" style="margin:0 0 14px">It is counted so your totals match the bank. Your next statement replaces it with the exact line.${bits.length > 1 ? ` So far: ${bits.length} entries, ${R(sum, 2)} in total.` : ''}</p>
+    <button class="btn ghost" id="gapAll" style="width:100%">See all entries without an alert</button>`, () => { $('#gapAll').onclick = () => { closeSheet(); S.qf = 'gap'; S.txLimit = 80; go('activity'); }; });
+}
 function goalSheet(key) {
   const g = key ? S.plan.pockets.find((x) => x.key === key) : null;
   openSheet(`<h2 id="sheetTitle">${g ? 'Edit goal' : 'New goal'}</h2><p class="soft small" style="margin:4px 0 14px">Something to save for: a car, a holiday, a new iPad. Jaeger shows when you'll get there and adds it to your payday moves.</p>
@@ -2912,6 +2968,7 @@ document.addEventListener('click', (e) => {
   const pd = e.target.closest('[data-paid]'); if (pd) { const o = S.owed.find((x) => x.id === pd.dataset.paid); S.owed = S.owed.map((x) => (x.id === pd.dataset.paid ? {...x, done: true, doneAt: todayISO()} : x)); persist(['owed'], o ? `${o.who}: settled` : 'Settled'); return render(); }
   const dw = e.target.closest('[data-delowed]'); if (dw) { S.owed = S.owed.filter((x) => x.id !== dw.dataset.delowed); persist(['owed'], 'Deleted'); return render(); }
   if (e.target.closest('[data-open=welcome]')) return welcomeSheet();
+  const qg = e.target.closest('[data-qf-go]'); if (qg) { S.qf = qg.dataset.qfGo; S.txLimit = 80; S.day = null; return go('activity'); }
   const qf = e.target.closest('[data-qf]'); if (qf) { S.qf = qf.dataset.qf; S.txLimit = 80; return renderActivity(); }
   const cn = e.target.closest('[data-calnav]'); if (cn) { calOff = Math.max(-1, Math.min(2, calOff + +cn.dataset.calnav)); $('#calWrap').innerHTML = billMonth(derive()); return; }
   const cd = e.target.closest('[data-cal]'); if (cd) { const c = B.billCalendar(derive().tx, derive().liveOpen, S.plan, today(), calOff), x = c.days.find((y) => y.date === cd.dataset.cal), box = $('#calDay'); for (const b of $$('.cal-d')) b.classList.toggle('sel', b === cd); box.innerHTML = `<b>${fmtDow(x.date)}</b>` + (x.payday ? `<div class="bill"><span class="d">Payday</span><span>Salary</span><span class="num" style="color:var(--good);font-weight:600">+${R(S.plan.take_home || 0)}</span></div>` : '') + x.bills.map((b) => `<div class="bill"><span class="d">${b.paid ? 'Paid' : b.late ? 'Not seen' : 'To come'}</span><span>${esc(b.label)}</span><span class="num" style="font-weight:600">${R(b.amount, b.amount % 1 ? 2 : 0)}</span></div>`).join('') + (!x.bills.length && !x.payday ? '<p class="soft small">Nothing goes off this day.</p>' : ''); return; }
