@@ -83,6 +83,7 @@ main{padding:22px clamp(16px,3vw,40px) 56px 4px;max-width:1180px;width:100%}
 .tag{display:inline-block;font:600 11px/1.6 var(--mono);padding:1px 7px;border-radius:6px;white-space:nowrap;background:color-mix(in oklab,var(--soft) 14%,transparent);color:var(--soft);vertical-align:1px}
 .tag.good{background:color-mix(in oklab,var(--good) 15%,transparent);color:var(--good)}
 .tag.bad{background:color-mix(in oklab,var(--bad) 14%,transparent);color:var(--bad)}
+.tag.warn{background:color-mix(in oklab,var(--warn,#e8a33d) 20%,transparent);color:var(--warn,#e8a33d)}
 .tag.live{background:color-mix(in oklab,var(--sig) 15%,transparent);color:var(--sig)}
 .track{position:relative;height:8px;border-radius:99px;background:color-mix(in oklab,var(--ink) 8%,transparent);overflow:hidden}
 .fill{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--acc);transform-origin:left;animation:grow var(--d3) var(--e-out) both}
@@ -1171,7 +1172,9 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     const core = av ? t.replace(av[0], ' ') : t;
     const m = core.match(new RegExp('([+-]?)\\s?R\\s?' + NUM.replace('(-?', '(')));
     if (!m) return null;
-    const amount = amountOf(m[2]);
+    // "R50 100 Main Rd": a space-grouped number without cents is ambiguous, so keep only the first group.
+    const raw = / \d{3}/.test(m[2]) && !/[.,]\d{2}$/.test(m[2]) ? m[2].split(' ')[0] : m[2];
+    const amount = amountOf(raw);
     const direction = m[1] === '-' ? 'out' : m[1] === '+' ? 'in'
       : /money in|received|deposit|credited|paid (you|into)|payment from|salary|refund|reversal/i.test(core) ? 'in' : 'out';
     const OWN = /^(main|savings?|save|my|your)\b|\baccount$|pocket/i;
@@ -1213,6 +1216,19 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     });
   }
   // A live entry is covered by the statement when the same amount appears 0-4 days later.
+  // A live amount that is far outside anything you normally pay is probably misread (a lost comma makes R89,99 into
+  // R8,999). Flag it: it stays out of your budget until a statement confirms the real amount.
+  function flagSuspect(liveTx, history) {
+    const outs = history.filter((t) => t.amount < 0 && t.category !== 'Pocket transfer').map((t) => -t.amount).sort((a, b) => a - b);
+    const p95 = outs.length >= 20 ? outs[Math.floor(outs.length * 0.95)] : 3000, big = Math.max(5000, p95 * 4);
+    return liveTx.map((t) => {
+      if (t.amount >= 0 || t.fixed || t.category === 'Pocket transfer' || t.between) return t;
+      const a = -t.amount, fromBank = t.raw && readNotification('', t.raw);
+      // Capitec's own text is trusted unless the balance it reports doesn't fit the amount either.
+      if (fromBank) return t;
+      return a > big ? {...t, suspect: true, oneoff: true, why: `R${Math.round(a).toLocaleString('en-US')} is far above anything you usually pay. Probably misread (R${(a / 100).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}?). Not counted until your statement confirms it.`} : t;
+    });
+  }
   function reconcile(tx, live) {
     const lastStmt = tx.length ? tx[tx.length - 1].date : '';
     const used = new Set(), matched = [], open = [];
@@ -1261,7 +1277,8 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     const steadyDay = Math.floor(budget / Math.max(1, c.length) * (wk > 1 ? wOf(today) * c.length / Array.from({length: c.length}, (_, i) => wOf(new Date(D(c.start).getTime() + i * 864e5))).reduce((a, b) => a + b, 0) : 1));
     const elapsed = Math.max(0, c.length - c.days), ahead = Math.round(budget * elapsed / Math.max(1, c.length) - spent.everyday - spent.wants);
     const steady = plan.daily === 'steady';
-    return {cycle: c, spent, budget, left: Math.round(left), perDay: steady ? Math.max(0, Math.min(steadyDay, Math.floor(left / days) * 3)) : flexible, days, over: budget > 0 && left < 0, unset: !(budget > 0), ahead, mode: steady ? 'steady' : 'rollover'};  // no budget yet: never "over"
+    const income = +plan.take_home || 0, suspect = budget > 0 && (spent.everyday + spent.wants) > Math.max(budget * 4, income * 1.5, 20000);
+    return {suspect, cycle: c, spent, budget, left: Math.round(left), perDay: steady ? Math.max(0, Math.min(steadyDay, Math.floor(left / days) * 3)) : flexible, days, over: budget > 0 && left < 0, unset: !(budget > 0), ahead, mode: steady ? 'steady' : 'rollover'};  // no budget yet: never "over"
   }
 
   // Main account balance from today to payday: known bills on their dates plus your usual daily spending.
@@ -1466,7 +1483,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     return rows.filter((r) => (r.group === 'wants' || r.group === 'everyday') && r.category !== 'Cash withdrawal' && !(+have[r.category] > 0) && r.avg >= 100)
       .slice(0, max).map((r) => ({cat: r.category, limit: Math.max(50, Math.round(r.avg / 50) * 50), avg: r.avg}));
   }
-  const api = {pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
+  const api = {flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
     nextPayday, project, checklist, monthsOf, fullMonths, categoryAverages, recurring, funSpend, budgetStatus, nudges,
     toTransactions, merge, monthName, MONTHS, iso, D,
     cycle, liveToTx, reconcile, allTx, spentBetween, upcoming, safeToSpend, forecast, newCharges, goalDates, weekSummary, paydayOn};
@@ -1563,14 +1580,15 @@ function derive() {
   const sp = S.plan.splits || {};
   const oo = S.plan.oneoff || {}, tg = S.plan.tags || {}, mark = (x) => (oo[x.id] || tg[x.id] ? {...x, ...(oo[x.id] ? {oneoff: true} : {}), ...(tg[x.id] ? {tag: tg[x.id]} : {})} : x), rules = S.plan.rules || [];
   const tx = B.refunds(B.applyRules(S.tx.map((x) => (S.overrides[x.merchant] ? {...x, category: S.overrides[x.merchant]} : x)), rules, S.overrides)).map(mark).map((x) => (sp[x.id] != null && x.amount < 0 ? {...x, full: x.amount, amount: -sp[x.id], split: true} : x));
-  let liveTx = B.applyRules(B.liveToTx(S.live, S.overrides, tx), rules, S.overrides).map(mark).map(livePocket);
+  const fx = S.plan.fix || {}, fixAmt = (x) => (fx[x.id] != null ? {...x, amount: Math.sign(x.amount) * fx[x.id], fixed: true} : x);
+  let liveTx = B.flagSuspect(B.applyRules(B.liveToTx(S.live, S.overrides, tx), rules, S.overrides).map(mark).map(livePocket).map(fixAmt), tx);
   // Moves to and from your savings pockets are your own money changing place: never spending, never income.
   const pid = B.pocketFlows([...tx, ...liveTx], S.plan.pockets, t).ids, pmv = (x) => (pid.has(x.id) && x.category !== 'Pocket transfer' ? {...x, category: 'Pocket transfer', pocket: pid.get(x.id)} : pid.has(x.id) ? {...x, pocket: pid.get(x.id)} : x);
   for (let i = 0; i < tx.length; i++) tx[i] = pmv(tx[i]); liveTx = liveTx.map(pmv);
-  const rc = B.reconcile(tx, liveTx), manual = B.manualTx(S.cash).map(mark), all = B.allTx(tx, [...rc.open, ...manual]);
+  const rc = B.reconcile(tx, liveTx), manual = B.manualTx(S.cash).map(mark), all = B.allTx(tx, [...rc.open.filter((x) => !x.suspect), ...manual]), suspects = rc.open.filter((x) => x.suspect);  // misread amounts stay out of every total
   const pf = syncPockets(all, t);
   const safe = B.safeToSpend(all, S.plan, t), fc = B.forecast(tx, rc.open, S.plan, t);
-  const d = {t, tx, all, pf, liveOpen: rc.open, liveMatched: rc.matched, months: B.monthsOf(all), cur: all.length ? all[all.length - 1].date.slice(0, 7) : null,
+  const d = {t, tx, all, suspects, pf, liveOpen: rc.open, liveMatched: rc.matched, months: B.monthsOf(all), cur: all.length ? all[all.length - 1].date.slice(0, 7) : null,
     cl: B.checklist(S.plan, t, new Set(S.ticks)), proj: B.project(S.plan, t, 14), safe, fc,
     bc: tx.length ? B.billsCycle(tx, rc.open, safe.cycle.start, t, safe.cycle.end) : null,
     stored: S.plan.pockets.filter((p) => p.kind !== 'spend').reduce((a, p) => a + +p.balance, 0)};
@@ -1614,6 +1632,13 @@ function livePocket(t) {
   if (mv.to === 'main') return {...t, description: `Transfer Received from ${nm(mv.from)}`, merchant: `TRANSFER FROM ${nm(mv.from).toUpperCase()}`, category: 'Pocket transfer', amount: v, avail: null, pocketAvail: pa};
   return {...t, description: `${nm(mv.from)} → ${nm(mv.to)}`, merchant: `POCKET MOVE`, category: 'Pocket transfer', between: [mv.from, mv.to], amount: -v, avail: null, pocketAvail: pa};
 }
+document.addEventListener('click', (e) => {
+  const f = e.target.closest('#fixAmt, #keepAmt'); if (!f) return;
+  const id = $('#sheetBody [data-cat-tx]')?.dataset.catTx || S.openTx; if (!id) return;
+  const dd = derive(), t = dd.all.find((x) => x.id === id) || dd.suspects.find((x) => x.id === id); if (!t) return;
+  S.plan.fix = {...(S.plan.fix || {}), [id]: f.id === 'fixAmt' ? Math.round(-t.amount) / 100 : -t.amount};
+  persist(['plan'], f.id === 'fixAmt' ? `Fixed to ${R(-t.amount / 100, 2)}` : 'Kept the amount'); closeSheet(); render();
+});
 // Pocket balances keep themselves up to date: last sure balance + every transfer since (see engine pocketFlows).
 let pocketSaveTimer;
 function syncPockets(all, t) {
@@ -1907,6 +1932,11 @@ function renderToday(d) {
       $('#safeLabel').textContent = 'Your plan starts on payday'; countUp($('#safe'), next, (v) => R(v) + '<small>a day</small>');
       $('#safeSub').innerHTML = `From <b>${fmtDow(S.plan.start)}</b> you'll have ${R(S.plan.budget.everyday + S.plan.budget.wants)} for everyday and wants each pay cycle.`;
     }
+  } else if (s.suspect) {
+    // A number this far out is almost always a misread amount, not real spending. Say so instead of shouting it.
+    const big = d.all.filter((t) => t.date >= s.cycle.start && t.amount < 0 && ['everyday', 'wants'].includes(B.groupOf(t.category)) && !t.oneoff).sort((a, b) => a.amount - b.amount)[0];
+    $('#safeLabel').textContent = 'These numbers look wrong'; $('#safe').innerHTML = '<small style="font-size:.42em">Check one payment</small>';
+    $('#safeSub').innerHTML = `Spending this cycle adds up to ${R(s.spent.everyday + s.spent.wants)}, which can't be right on your income.${big ? ` The biggest is <b>${R(-big.amount, 2)}</b> at ${esc(big.merchant)} on ${fmtDay(big.date)}. <button class="link" data-tx="${esc(big.id)}">Check it</button> and mark it as one-off or fix the category.` : ''}`;
   } else if (s.over) {
     $('#safeLabel').textContent = 'Over budget this pay cycle'; countUp($('#safe'), -s.left);
     $('#safeSub').innerHTML = `Everyday and wants have used ${R(s.spent.everyday + s.spent.wants)} of ${R(s.budget)}. Payday on <b>${payDate}</b> starts a fresh cycle.`;
@@ -1914,6 +1944,8 @@ function renderToday(d) {
     $('#safeLabel').textContent = s.mode === 'steady' ? 'Your allowance today' : 'Safe to spend today'; countUp($('#safe'), s.perDay, (v) => R(v) + '<small>a day</small>');
     $('#safeSub').innerHTML = `<b>${R(s.left)}</b> left for everyday and wants until payday on <b>${payDate}</b>.` + (s.mode === 'steady' ? `<span class="nextplan">${s.ahead >= 0 ? `${R(s.ahead)} unspent so far: move it to Goals on payday` : `${R(-s.ahead)} over your daily pace so far`}</span>` : '') + (+S.plan.weekend > 1 ? `<span class="nextplan">${[0, 5, 6].includes(d.t.getUTCDay()) ? 'Weekend: a bigger share today' : 'Weekday: a smaller share today, weekends get more'}</span>` : '');
   }
+  if (d.suspects.length && !s.suspect) { const x = d.suspects[d.suspects.length - 1];
+    $('#safeSub').insertAdjacentHTML('beforeend', `<span class="nextplan" style="color:var(--warn,#e8a33d)">${d.suspects.length === 1 ? `A payment of ${R(-x.amount, 2)} at ${esc(B.labelOf(x.merchant))} looks misread and isn't counted.` : `${d.suspects.length} payments look misread and aren't counted.`} <button class="link" data-tx="${esc(x.id)}">Check it</button></span>`); }
   const bal = d.fc ? d.fc.start : null;
   $('#minis').innerHTML = `<div class="mini"><span>Saved</span><b class="num" data-to="${Math.round(d.stored)}">${R(d.stored)}</b><span>in ${S.plan.pockets.filter((p) => p.kind !== 'spend' && p.balance > 0).length} pockets</span></div>
     <div class="mini"><span>Main account</span><b class="num" ${bal == null ? '' : `data-to="${Math.round(bal)}"`}>${bal == null ? '—' : R(bal)}</b><span>${d.fc && d.fc.bankAsOf ? 'per Capitec ' + (String(d.fc.bankAsOf).length > 10 ? new Date(d.fc.bankAsOf).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hour12: false}) : fmtDay(d.fc.bankAsOf)) : d.liveOpen.length ? `incl. ${d.liveOpen.length} live` : d.fc ? fmtDay(d.fc.asOf) : ''}</span></div>
@@ -2304,19 +2336,19 @@ function renderActivity(d) {
   S.qf ||= 'all';
   $('#quickF').innerHTML = Object.entries(QF).map(([k, [l]]) => `<button class="chip" data-qf="${k}" aria-pressed="${S.qf === k}">${l}</button>`).join('');
   S.qf = QF[S.qf] ? S.qf : 'all';
-  const list = d.all.filter((t) => QF[S.qf][1](t) && (!fc.value || t.category === fc.value) && (!fmo.value || t.date.startsWith(fmo.value)) && (!S.day || t.date === S.day) && hit(t)).slice().reverse();
-  const dayNet = new Map(); for (const t of list) dayNet.set(t.date, (dayNet.get(t.date) || 0) + (t.amount < 0 && B.groupOf(t.category) !== 'internal' ? -t.amount : 0));
+  const list = B.allTx(d.all, d.suspects).filter((t) => QF[S.qf][1](t) && (!fc.value || t.category === fc.value) && (!fmo.value || t.date.startsWith(fmo.value)) && (!S.day || t.date === S.day) && hit(t)).slice().reverse();
+  const dayNet = new Map(); for (const t of list) dayNet.set(t.date, (dayNet.get(t.date) || 0) + (t.amount < 0 && !t.suspect && B.groupOf(t.category) !== 'internal' ? -t.amount : 0));
   $('#dayChip').hidden = !S.day; if (S.day) $('#dayChip').innerHTML = `${fmtDow(S.day)} <span aria-hidden="true">✕</span>`;
-  const outSum = -list.reduce((a, t) => a + (t.amount < 0 && B.groupOf(t.category) !== 'internal' ? t.amount : 0), 0), inSum = list.reduce((a, t) => a + (t.amount > 0 && B.groupOf(t.category) !== 'internal' ? t.amount : 0), 0);
+  const outSum = -list.reduce((a, t) => a + (t.amount < 0 && !t.suspect && B.groupOf(t.category) !== 'internal' ? t.amount : 0), 0), inSum = list.reduce((a, t) => a + (t.amount > 0 && B.groupOf(t.category) !== 'internal' ? t.amount : 0), 0);
   $('#exportBtn').onclick = () => exportCSV(list);
   $('#txCount').textContent = `${list.length} ${q.startsWith('#') ? 'tagged' : list.length === 1 ? 'transaction' : 'transactions'}${outSum ? ' · ' + R(outSum) + ' out' : ''}${inSum ? ' · ' + R(inSum) + ' in' : ''}`;
   let html = '', lastDay = '';
   S.txLimit ||= 80;
-  for (const t of list.slice(0, S.txLimit)) {
+  for (let t of list.slice(0, S.txLimit)) {
     if (t.date !== lastDay) { const v = dayNet.get(t.date); html += `<div class="day"><span>${t.date === todayISO() ? 'Today' : fmtDow(t.date) + ' ' + t.date.slice(0, 4)}</span>${v ? `<span class="num">${R(v)} spent</span>` : ''}</div>`; lastDay = t.date; }
     const label = B.labelOf(t.merchant);
     const pk = S.sel && S.sel.has(t.id);
-    html += `<button class="tx${pk ? ' picked' : ''}" data-tx="${esc(t.id)}"${S.sel ? ` aria-pressed="${!!pk}"` : ''}><span class="ic g-${t.amount > 0 ? 'in' : B.groupOf(t.category)}" aria-hidden="true">${esc(label.slice(0, 2))}</span><span><b>${esc(label)}</b><span>${esc(t.category)}${t.live ? ' <span class="tag live">Live</span>' : ''}${t.refund ? ' <span class="tag good">Refund</span>' : ''}${t.split ? ' <span class="tag">Your share</span>' : ''}${t.manual ? ` <span class="tag">${t.via === 'cash' ? 'Cash' : 'Added'}</span>` : ''}${t.oneoff ? ' <span class="tag oneoff">One-off</span>' : ''}${t.tag ? ` <span class="tag live">#${esc(t.tag)}</span>` : ''}</span></span><span class="num ${t.amount > 0 ? 'in' : ''}" style="font-weight:600">${t.amount > 0 ? '+' : ''}${R(t.amount, 2)}</span></button>`;
+    html += `<button class="tx${pk ? ' picked' : ''}" data-tx="${esc(t.id)}"${S.sel ? ` aria-pressed="${!!pk}"` : ''}><span class="ic g-${t.amount > 0 ? 'in' : B.groupOf(t.category)}" aria-hidden="true">${esc(label.slice(0, 2))}</span><span><b>${esc(label)}</b><span>${esc(t.category)}${t.live ? ' <span class="tag live">Live</span>' : ''}${t.refund ? ' <span class="tag good">Refund</span>' : ''}${t.split ? ' <span class="tag">Your share</span>' : ''}${t.manual ? ` <span class="tag">${t.via === 'cash' ? 'Cash' : 'Added'}</span>` : ''}${t.suspect ? ' <span class="tag warn">Check amount</span>' : t.oneoff ? ' <span class="tag oneoff">One-off</span>' : ''}${t.tag ? ` <span class="tag live">#${esc(t.tag)}</span>` : ''}</span></span><span class="num ${t.amount > 0 ? 'in' : ''}" style="font-weight:600">${t.amount > 0 ? '+' : ''}${R(t.amount, 2)}</span></button>`;
   }
   $('#txList').innerHTML = html || '<p class="soft" style="padding:20px 0">Nothing matches.</p>';
   S.listed = list; $('#selBtn').setAttribute('aria-pressed', !!S.sel); $('#selBtn').textContent = S.sel ? 'Done' : 'Select'; $('#selBtn').onclick = () => { S.sel = S.sel ? null : new Set(); renderActivity(); }; selBar();
@@ -2418,9 +2450,10 @@ function catSheet(cat) {
     <h3 style="margin:18px 0 4px">Payments</h3>${tx.slice(0, 40).map((t) => `<div class="meter-top" style="padding:6px 0"><span class="soft">${fmtDay(t.date)} · ${esc(B.labelOf(t.merchant))}</span><span class="num">${R(t.amount, 2)}</span></div>`).join('')}`);
 }
 function txSheet(id) {
-  const t = derive().all.find((x) => x.id === id); if (!t) return;
+  const dd = derive(), t = dd.all.find((x) => x.id === id) || dd.suspects.find((x) => x.id === id); if (!t) return; S.openTx = id;
   openSheet(`<h2 id="sheetTitle">${esc(B.labelOf(t.merchant))}</h2><p class="soft small" style="margin:4px 0 14px">${fmtDow(t.date)} · ${esc(t.description)}${t.live ? ' · <span class="tag live">Live</span> until your statement confirms it' : ''}</p>
     <div class="fig" style="font-size:34px;font-weight:700;margin-bottom:10px">${R(t.amount, 2)}</div>
+    ${t.suspect ? `<div class="note warn" style="margin:0 0 14px"><p class="small" style="margin:0 0 10px">${esc(t.why)}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="fixAmt">It was ${R(-t.amount / 100, 2)}</button><button class="btn ghost sm" id="keepAmt">The amount is right</button></div></div>` : ''}
     ${((past) => `<div class="moves-foot" style="margin:0 0 16px;padding:12px 0 0">${t.received ? `<span><small>Time</small><b>${new Date(t.received).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hour12: false})}</b></span>` : ''}${t.avail != null ? `<span><small>Balance after</small><b class="num">${R(t.avail, 2)}</b></span>` : ''}${past.length ? `<span><small>Visits on statements</small><b>${past.length}× · ${R(past.reduce((a, x) => a - x.amount, 0) / past.length)} avg</b></span>` : `<span><small>Visits on statements</small><b>First time</b></span>`}</div>`)(derive().tx.filter((x) => x.merchant === t.merchant && x.amount < 0 && x.id !== t.id))}
     <p class="small soft" style="margin-bottom:6px">Tap a category</p><div class="qcats">${(() => { const use = new Map(); for (const x of S.tx) use.set(x.category, (use.get(x.category) || 0) + 1); return [...use].filter(([c]) => B.CATEGORIES.includes(c) && c !== 'Pocket transfer').sort((a, b) => b[1] - a[1]).slice(0, 8).map(([c]) => `<button class="chip qc" data-qc="${esc(c)}" aria-pressed="${c === t.category}">${esc(c)}</button>`).join(''); })()}</div>
     ${t.amount < 0 && !t.live ? `<p class="small soft" style="margin-bottom:6px">Shared bill? Only your share counts${t.split ? ` (full bill ${R(-t.full, 2)})` : ''}</p><div class="qcats">${[1, 2, 3, 4].map((n) => `<button class="chip" data-split="${n}" aria-pressed="${n === 1 ? !t.split : t.split && Math.abs(-t.full / n + t.amount) < 0.01}">${n === 1 ? 'All mine' : 'Split ' + n + ' ways'}</button>`).join('')}</div>` : ''}
