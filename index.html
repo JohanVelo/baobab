@@ -105,6 +105,7 @@ main{padding:22px clamp(16px,3vw,40px) 56px 4px;max-width:1180px;width:100%}
 .minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:auto;padding-top:24px;border-top:1px solid var(--bandline)}
 .minis{margin-top:auto}
 .mini{padding:14px 12px 0 0}
+button.mini{background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;display:block}button.mini:active{opacity:.7}
 .mini+.mini{padding-left:14px;border-left:1px solid var(--bandline)}
 .mini span{display:block;font:11px/1.5 var(--mono);color:var(--bandsoft);letter-spacing:.03em}
 .mini b{display:block;font:800 25px/1.15 var(--disp);letter-spacing:.01em;margin:2px 0}
@@ -869,7 +870,19 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     const cashW = cat('Cash withdrawal'); if (cashW > 1000) leaks.push({title: 'Cash you can\'t see', yearly: Math.round(cashW * 12), tip: 'Cash spending is invisible to the app. Log it with + or pay by card where you can.'});
     leaks.forEach((l) => { if (l.save == null) l.save = l.title === 'Small spends under R60' ? Math.round(l.yearly / 2) : l.yearly; });
     leaks.sort((a, b) => b.save - a.save);
-    return {income, bills, everyday, wantsAvg, emTarget, steps, keep: Math.round(income * 0.05) + Math.max(0, Math.round(left)), leaks, saveable: sum(leaks, (l) => l.save), months: fm.length};
+    // A bigger pay than usual (December, a bonus): a plan for the extra, so it doesn't disappear into everyday spending.
+    const pay = (plan.nextPay && plan.nextPay.date >= iso(new Date(today)) && +plan.nextPay.amount) || +plan.payAmount || 0, extra = income && pay > income * 1.3 ? Math.round(pay - income) : 0;
+    let bonus = null;
+    if (extra) {
+      const b = [], add = (p, share, why) => { if (p && share > 0) b.push({key: p.key, name: p.name, amount: r50(extra * share), why}); };
+      const emGap = em ? Math.max(0, emTarget - (+em.balance || 0)) : 0;
+      if (emGap) add(em, Math.min(0.4, emGap / extra), 'Top up first: it\'s below 3 months of essentials');
+      add(yr, 0.2, 'Christmas, January bills and the long wait to the next payday');
+      add(gl, emGap ? 0.4 : 0.6, gl && gl.goal ? `A big step toward ${gl.goal}` : 'Your next big purchase');
+      add(wn, 0.1, 'Enjoy some of it, guilt-free');
+      bonus = {pay: Math.round(pay), extra, steps: b, keep: Math.max(0, extra - sum(b, (x) => x.amount))};
+    }
+    return {bonus, income, bills, everyday, wantsAvg, emTarget, steps, keep: Math.round(income * 0.05) + Math.max(0, Math.round(left)), leaks, saveable: sum(leaks, (l) => l.save), months: fm.length};
   }
   /* ---------------- plan ---------------- */
   /* A blank plan: no personal numbers. Your own plan lives on your device (or your server). */
@@ -1150,6 +1163,14 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     let next = nextPayday(today, plan.payday), start;
     if (iso(next) === iso(today)) { start = today; next = paydayOn(today.getUTCFullYear(), today.getUTCMonth() + 1, plan.payday); }
     else { start = paydayOn(today.getUTCFullYear(), today.getUTCMonth(), plan.payday); if (start > today) start = paydayOn(today.getUTCFullYear(), today.getUTCMonth() - 1, plan.payday); }
+    // Salary doesn't always land on payday (December!). An early salary starts the new cycle the day it lands,
+    // and a salary you've told the app to expect early ends this cycle that day.
+    const lp = plan.lastPay ? D(plan.lastPay) : null, np = plan.nextPay && plan.nextPay.date ? D(plan.nextPay.date) : null, day = 864e5;
+    if (lp && lp <= today) {
+      if (lp < next && lp > start && (next - lp) / day <= 14) { start = lp; next = paydayOn(next.getUTCFullYear(), next.getUTCMonth() + 1, plan.payday); }
+      else if (lp < start && (start - lp) / day <= 14) start = lp;
+    }
+    if (np && np > today && np < next) next = np;
     return {start: iso(start), end: iso(next), days: Math.max(0, Math.round((next - today) / 864e5)), length: Math.round((next - start) / 864e5),
       planStarted: !plan.start || iso(today) >= plan.start};
   }
@@ -1266,7 +1287,8 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
   // How much you can spend per day until payday and stay on plan (Everyday + Wants budgets for this cycle).
   function safeToSpend(txAll, plan, today) {
     const c = cycle(plan, today), spent = spentBetween(txAll, c.start, c.end);
-    const budget = (plan.budget.everyday || 0) + (plan.budget.wants || 0);
+    // A long cycle (early December salary to late January) needs more than one month's budget.
+    const budget = Math.round(((plan.budget.everyday || 0) + (plan.budget.wants || 0)) * (c.length > 33 ? c.length / 30.4 : 1));
     const left = budget - spent.everyday - spent.wants;
     const days = Math.max(1, c.days);
     // Weekend weighting: Friday to Sunday get more (plan.weekend, e.g. 1.5), Monday to Thursday less, same total.
@@ -1587,6 +1609,7 @@ function derive() {
   for (let i = 0; i < tx.length; i++) tx[i] = pmv(tx[i]); liveTx = liveTx.map(pmv);
   const rc = B.reconcile(tx, liveTx), manual = B.manualTx(S.cash).map(mark), all = B.allTx(tx, [...rc.open.filter((x) => !x.suspect), ...manual]), suspects = rc.open.filter((x) => x.suspect);  // misread amounts stay out of every total
   const pf = syncPockets(all, t);
+  detectPay(all, t);
   const safe = B.safeToSpend(all, S.plan, t), fc = B.forecast(tx, rc.open, S.plan, t);
   const d = {t, tx, all, suspects, pf, liveOpen: rc.open, liveMatched: rc.matched, months: B.monthsOf(all), cur: all.length ? all[all.length - 1].date.slice(0, 7) : null,
     cl: B.checklist(S.plan, t, new Set(S.ticks)), proj: B.project(S.plan, t, 14), safe, fc,
@@ -1618,6 +1641,9 @@ function renderCoach(d) {
     ${c.steps.length ? `<p class="small soft" style="margin:0 0 10px">On payday (${pay}), after ${R(c.bills)} of bills and about ${R(c.everyday)} for groceries and transport, move:</p>
     <ol class="co-steps">${c.steps.map((x) => `<li style="--c:${COL[x.key] || 'var(--acc)'}"><i></i><div><b>${esc(x.name)}</b><span>${esc(x.why)}</span></div><em class="num">${x.amount ? R(x.amount) : '—'}</em></li>`).join('')}</ol>
     <p class="small co-keep">Moves ${R(tot)} to your pockets and keeps ${R(c.keep)} in your main account as a cushion.</p>` : '<p class="soft small">Your payday plan appears once a full month of salary is in.</p>'}
+    ${c.bonus ? `<h3 class="sheet-sec" style="margin-top:18px">Your ${R(c.bonus.pay)} pay: ${R(c.bonus.extra)} more than usual</h3><p class="small soft" style="margin:0 0 6px">Split the extra the day it lands:</p>
+    <ol class="co-steps">${c.bonus.steps.map((x) => `<li style="--c:${COL[x.key] || 'var(--acc)'}"><i></i><div><b>${esc(x.name)}</b><span>${esc(x.why)}</span></div><em class="num">${R(x.amount)}</em></li>`).join('')}</ol>
+    <p class="small co-keep">Keeps ${R(c.bonus.keep)} extra in your main account. This cycle runs longer than usual, so your daily amount already allows for it.</p>` : ''}
     ${c.leaks.length ? `<h3 class="sheet-sec" style="margin-top:18px">Money leaking away</h3><ul class="co-leaks">${c.leaks.slice(0, 4).map((l) => `<li><div><b>${esc(l.title)}</b><span>${esc(l.tip)}</span></div><em class="num">${R(l.yearly)}<small>a year</small></em></li>`).join('')}</ul>
     <p class="small co-save">Fixing these could keep about <b class="num">${R(c.saveable)}</b> a year in your pocket.</p>` : '<p class="small soft" style="margin-top:14px">No money leaks found. Nicely done.</p>'}`;
 }
@@ -1639,6 +1665,28 @@ document.addEventListener('click', (e) => {
   S.plan.fix = {...(S.plan.fix || {}), [id]: f.id === 'fixAmt' ? Math.round(-t.amount) / 100 : -t.amount};
   persist(['plan'], f.id === 'fixAmt' ? `Fixed to ${R(-t.amount / 100, 2)}` : 'Kept the amount'); closeSheet(); render();
 });
+// When did your salary actually land? Your employer's payment (or anything big from the same payer) in the last
+// 45 days. The pay cycle starts from that day, so an early December salary starts the new cycle early.
+function detectPay(all, t) {
+  const payers = new Set(S.tx.filter((x) => x.category === 'Salary' && x.amount > 0).map((x) => x.merchant.split(' ')[0])), since = B.iso(new Date(t - 45 * 864e5));
+  const usual = +S.plan.take_home || 0, hit = all.filter((x) => x.amount >= Math.max(5000, usual * 0.6) && x.date >= since && (x.category === 'Salary' || payers.has(x.merchant.split(' ')[0]))).pop();
+  S.plan.lastPay = hit ? hit.date : null;
+  S.plan.payAmount = hit ? hit.amount : 0;  // your latest salary: a much bigger one gets a plan in Spend wisely
+}
+// Tell the app when your next salary lands, and how much, if it's not the usual.
+function paySheet() {
+  const np = S.plan.nextPay || {};
+  openSheet(`<h2 id="sheetTitle">Next salary</h2><p class="soft small" style="margin:4px 0 14px">Usually the ${S.plan.payday}th. Salary coming early or bigger (December, a bonus)? Set it here: the pay cycle, daily amount and Spend wisely all follow it.</p>
+    <label class="field-l">Lands on<input class="field" type="date" id="npDate" value="${esc(np.date || '')}" min="${todayISO()}"></label>
+    <label class="field-l" style="margin-top:10px">Amount (optional)<input class="field" inputmode="decimal" id="npAmt" value="${+np.amount || ''}" placeholder="${S.plan.take_home ? R(S.plan.take_home) : 'R'}"></label>
+    <div style="display:flex;gap:10px;margin-top:16px"><button class="btn" id="npSave" style="flex:1">Save</button>${np.date ? '<button class="btn ghost" id="npClear">Back to normal</button>' : ''}</div>`, () => {
+    $('#npSave').onclick = () => { const d = $('#npDate').value, a = +String($('#npAmt').value).replace(/[^\d.]/g, '') || 0;
+      if (!/^\d{4}-\d\d-\d\d$/.test(d)) return toast('Pick the date first.');
+      S.plan.nextPay = {date: d, amount: a}; persist(['plan'], `Next salary: ${fmtDow(d)}${a ? `, ${R(a)}` : ''}`); closeSheet(); render(); };
+    if ($('#npClear')) $('#npClear').onclick = () => { delete S.plan.nextPay; persist(['plan'], 'Payday back to normal'); closeSheet(); render(); };
+  });
+}
+document.addEventListener('click', (e) => { if (e.target.closest('#payMini')) paySheet(); });
 // Pocket balances keep themselves up to date: last sure balance + every transfer since (see engine pocketFlows).
 let pocketSaveTimer;
 function syncPockets(all, t) {
@@ -1949,7 +1997,7 @@ function renderToday(d) {
   const bal = d.fc ? d.fc.start : null;
   $('#minis').innerHTML = `<div class="mini"><span>Saved</span><b class="num" data-to="${Math.round(d.stored)}">${R(d.stored)}</b><span>in ${S.plan.pockets.filter((p) => p.kind !== 'spend' && p.balance > 0).length} pockets</span></div>
     <div class="mini"><span>Main account</span><b class="num" ${bal == null ? '' : `data-to="${Math.round(bal)}"`}>${bal == null ? '—' : R(bal)}</b><span>${d.fc && d.fc.bankAsOf ? 'per Capitec ' + (String(d.fc.bankAsOf).length > 10 ? new Date(d.fc.bankAsOf).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hour12: false}) : fmtDay(d.fc.bankAsOf)) : d.liveOpen.length ? `incl. ${d.liveOpen.length} live` : d.fc ? fmtDay(d.fc.asOf) : ''}</span></div>
-    <div class="mini"><span>Payday</span><b>${c.days <= 0 ? 'Today' : c.days === 1 ? 'Tomorrow' : c.days + ' days'}</b><span>${payDate}</span></div>`;
+    <button class="mini" id="payMini" aria-label="Payday: change when your salary lands"><span>Payday</span><b>${c.days <= 0 ? 'Today' : c.days === 1 ? 'Tomorrow' : c.days + ' days'}</b><span>${payDate}${S.plan.nextPay && S.plan.nextPay.date === c.end && +S.plan.nextPay.amount ? ` · ${R(+S.plan.nextPay.amount)}` : ''}</span></button>`;
   drawTree(d);
   renderMoney(d);
   renderInbox(d);
