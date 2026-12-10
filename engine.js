@@ -664,7 +664,7 @@
       let category = categorise(desc, '', amount, overrides);
       if (category === 'Other' && !overrides[merchant]) category = known.get(merchant) || known.get(merchant.split(' ').slice(0, 2).join(' ')) || known.get('w:' + merchant.split(' ')[0]) || category;
       return {id: 'live:' + l.id, liveId: l.id, date: d, description: desc, merchant, bankCategory: '', category, amount, balance: null,
-        live: true, raw: l.raw || '', source: l.source || 'live', received: l.received || '', avail: n && n.avail != null ? n.avail : null};
+        live: true, raw: l.raw || '', source: l.source || 'live', received: l.received || '', avail: n && n.avail != null ? n.avail : null, ...(HOLD.test(l.raw || '') ? {hold: true} : {})};
     });
   }
   // A live entry is covered by the statement when the same amount appears 0-4 days later.
@@ -993,6 +993,14 @@
   // Everything the app and the server reason with, built the same way in both: your statements with your own fixes,
   // live alerts (pocket moves, misreads held back), cash you logged, and money you only passed on.
   // st: {tx, live, plan, overrides, cash}. Side-effect free.
+  // A card hold (Capitec "Pre Authorisation") that the shop let go comes back with no alert. Matched to its hold, it cancels that spend
+  // instead of looking like income.
+  const HOLD = /pre[- ]?auth/i;
+  function released(g, liveTx) {
+    if (!(g.amount > 0) || g.dbl) return g;
+    const h = liveTx.slice().reverse().find((t) => t.amount < 0 && HOLD.test(t.raw || '') && Math.abs(t.amount + g.amount) < 0.011 && t.received < g.received && (new Date(g.received) - new Date(t.received)) / 864e5 <= 14);
+    return h ? {...g, description: 'Hold released', merchant: h.merchant, category: h.category, refund: true, releases: h.id} : g;
+  }
   // Charged twice: the same shop and the same amount close together, or a monthly bill twice within 20 days.
   // A refund of that amount from the same shop afterwards settles it. 'seen' holds pairs you said were fine.
   const MONTHLY = ['Subscriptions', 'Internet & phone', 'Medical aid', 'Gym', 'Memberships & donations'];
@@ -1030,7 +1038,7 @@
     liveTx = liveTx.map(pmv);
     // Fill what the alerts missed (fees, a lost alert), only after the last statement: statements already hold everything.
     const lastStmt = tx.length ? tx[tx.length - 1].date : '';
-    const gaps = balanceGaps(liveTx).filter((g) => g.date > lastStmt), gapIds = new Map(gaps.map((g) => [g.before, gapTx(g)]));
+    const gaps = balanceGaps(liveTx).filter((g) => g.date > lastStmt), gapIds = new Map(gaps.map((g) => [g.before, released(gapTx(g), liveTx)]));
     if (gapIds.size) liveTx = liveTx.flatMap((t) => (gapIds.has(t.id) ? [mark(gapIds.get(t.id)), t] : [t]));
     const rc = reconcile(tx, liveTx), manual = manualTx(st.cash).map(mark);
     const all = passOn(allTx(tx, [...rc.open.filter((x) => !x.suspect), ...manual]));

@@ -289,8 +289,8 @@ details.grp{margin-top:22px;border:1px solid var(--line);border-radius:14px;padd
 .dbl{border:1px solid color-mix(in oklab,var(--warn,#e8a33d) 45%,transparent);background:linear-gradient(180deg,color-mix(in oklab,var(--warn,#e8a33d) 9%,var(--raise)),var(--raise) 70%)}
 .dbl-when{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.84rem;margin:-2px 0 10px;font-variant-numeric:tabular-nums}.dbl-when small{color:var(--soft);flex-basis:100%;font-size:.78rem}
 .dbl-dot{width:7px;height:7px;border-radius:50%;background:var(--warn,#e8a33d)}.dbl-line{flex:0 1 46px;height:2px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--warn,#e8a33d) 0 4px,transparent 4px 7px)}
-.steps{margin:14px 0 4px;padding:0;list-style:none;counter-reset:st;display:grid;gap:14px;font-size:.92rem;line-height:1.45}
-.steps li{counter-increment:st;position:relative;padding-left:38px}.steps li::before{content:counter(st);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;color:var(--warn,#e8a33d);background:color-mix(in oklab,var(--warn,#e8a33d) 16%,transparent)}.steps b{display:block}
+.howto{margin:14px 0 4px;padding:0;list-style:none;counter-reset:st;display:grid;gap:14px;font-size:.92rem;line-height:1.45}
+.howto li{counter-increment:st;position:relative;padding-left:38px}.howto li::before{content:counter(st);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;color:var(--warn,#e8a33d);background:color-mix(in oklab,var(--warn,#e8a33d) 16%,transparent)}.howto b{display:block}
 .ib{padding:12px 0;border-top:1px solid var(--line);transition:opacity .35s var(--e-out),transform .35s var(--e-out)}.ib:first-child{border-top:0;padding-top:0}
 .ib.done{opacity:0;transform:translateX(30px)}.ib-top{display:flex;justify-content:space-between;margin-bottom:8px}.ib .qcats{margin:0}
 /* month review */
@@ -340,6 +340,7 @@ input[type=range]{accent-color:var(--sig);height:28px}
 .steps{list-style:none;margin:0;padding:0}
 .step{display:grid;grid-template-columns:44px 40px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .step:first-child{border-top:0;padding-top:0}
+.when.same{visibility:hidden}.step:has(.when.same){border-top-style:dashed}
 .when{font:800 22px/1 "Schibsted Grotesk",sans-serif;letter-spacing:-.03em}.when small{display:block;font:11px var(--mono);color:var(--soft);margin-top:4px;letter-spacing:.03em}
 .tick{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:none;display:grid;place-items:center;transition:background var(--d2) var(--e-out),border-color var(--d2)}
 .tick:hover{border-color:var(--soft)}
@@ -496,7 +497,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
  body.scrolled .topbar{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:8px;background:color-mix(in oklab,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 1px 0 var(--line)}
  body.scrolled .topbar .brand{font-size:17px}body.scrolled .topbar .brand svg{width:22px;height:22px}
 }
-@media(max-width:520px){.hero .big{margin:10px 0}.mini b{font-size:17px}.mini+.mini{padding-left:10px}.row{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 5.2em;gap:8px}.step{grid-template-columns:40px 40px minmax(0,1fr)}.step .amt{grid-column:3}}
+@media(max-width:520px){.hero .big{margin:10px 0}.mini b{font-size:17px}.mini+.mini{padding-left:10px}.row{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 5.2em;gap:8px}.step{grid-template-columns:34px 36px minmax(0,1fr) auto;gap:4px 10px}.step .tick{width:36px;height:36px;border-radius:11px}.step .amt{font-size:15.5px}.what span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.when{font-size:19px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -552,10 +553,10 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
         <div class="tree" id="tree" role="img" aria-label="This pay cycle, day by day"></div>
       </div>
       <div class="card whatsnew" id="whatsNew" hidden><div class="card-h"><h2>New in this update</h2><button class="link" id="wnOk">Got it</button></div>
-        <ul class="wn"><li><i style="--cc:oklch(.71 .17 335)"></i><span><b>Tap the spending ring</b> on Spending to see the purchases behind a slice.</span></li>
-        <li><i style="--cc:var(--ag)"></i><span><b>Drag along your balance chart</b> to read any day's balance.</span></li>
-        <li><i style="--cc:var(--sig)"></i><span><b>Pull down on Today</b> to refresh. You'll feel a tap when it's ready.</span></li>
-        <li><i style="--cc:oklch(.75 .12 205)"></i><span><b>Scroll down</b> and the tab bar tucks itself in; scroll up and it's back.</span></li></ul></div>
+        <ul class="wn"><li><i style="--cc:var(--warn,#e8a33d)"></i><span><b>Charged twice?</b> Same shop, same amount minutes apart, or a monthly bill twice: it shows on Today with how to get the money back, and your phone gets a warning.</span></li>
+        <li><i style="--cc:var(--good)"></i><span><b>Totals match Capitec to the cent.</b> Fees and payments that never sent an alert are filled in from the balance on each alert.</span></li>
+        <li><i style="--cc:var(--ag)"></i><span><b>Card holds.</b> Amounts the shop is holding say "On hold", and a hold that's let go cancels the spend.</span></li>
+        <li><i style="--cc:oklch(.75 .12 205)"></i><span><b>Clearer shop names:</b> Locomotive Coffee, Ster-Kinekor, Dis-Chem.</span></li></ul></div>
       <div class="card lockp" id="lockPrompt" hidden><div class="lockp-i" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.6 1 4.4 1 6 0"/></svg></div>
         <div style="flex:1;min-width:0"><b>Lock it with Face ID</b><p class="soft small">Only your face opens your money on this phone. Leave the app for 30 seconds and it locks again.</p>
         <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sm" id="lockPromptOn">Turn on Face ID</button><button class="btn ghost sm" id="lockPromptNo">Not now</button></div></div></div>
@@ -1302,7 +1303,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
       let category = categorise(desc, '', amount, overrides);
       if (category === 'Other' && !overrides[merchant]) category = known.get(merchant) || known.get(merchant.split(' ').slice(0, 2).join(' ')) || known.get('w:' + merchant.split(' ')[0]) || category;
       return {id: 'live:' + l.id, liveId: l.id, date: d, description: desc, merchant, bankCategory: '', category, amount, balance: null,
-        live: true, raw: l.raw || '', source: l.source || 'live', received: l.received || '', avail: n && n.avail != null ? n.avail : null};
+        live: true, raw: l.raw || '', source: l.source || 'live', received: l.received || '', avail: n && n.avail != null ? n.avail : null, ...(HOLD.test(l.raw || '') ? {hold: true} : {})};
     });
   }
   // A live entry is covered by the statement when the same amount appears 0-4 days later.
@@ -1631,6 +1632,14 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
   // Everything the app and the server reason with, built the same way in both: your statements with your own fixes,
   // live alerts (pocket moves, misreads held back), cash you logged, and money you only passed on.
   // st: {tx, live, plan, overrides, cash}. Side-effect free.
+  // A card hold (Capitec "Pre Authorisation") that the shop let go comes back with no alert. Matched to its hold, it cancels that spend
+  // instead of looking like income.
+  const HOLD = /pre[- ]?auth/i;
+  function released(g, liveTx) {
+    if (!(g.amount > 0) || g.dbl) return g;
+    const h = liveTx.slice().reverse().find((t) => t.amount < 0 && HOLD.test(t.raw || '') && Math.abs(t.amount + g.amount) < 0.011 && t.received < g.received && (new Date(g.received) - new Date(t.received)) / 864e5 <= 14);
+    return h ? {...g, description: 'Hold released', merchant: h.merchant, category: h.category, refund: true, releases: h.id} : g;
+  }
   // Charged twice: the same shop and the same amount close together, or a monthly bill twice within 20 days.
   // A refund of that amount from the same shop afterwards settles it. 'seen' holds pairs you said were fine.
   const MONTHLY = ['Subscriptions', 'Internet & phone', 'Medical aid', 'Gym', 'Memberships & donations'];
@@ -1668,7 +1677,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     liveTx = liveTx.map(pmv);
     // Fill what the alerts missed (fees, a lost alert), only after the last statement: statements already hold everything.
     const lastStmt = tx.length ? tx[tx.length - 1].date : '';
-    const gaps = balanceGaps(liveTx).filter((g) => g.date > lastStmt), gapIds = new Map(gaps.map((g) => [g.before, gapTx(g)]));
+    const gaps = balanceGaps(liveTx).filter((g) => g.date > lastStmt), gapIds = new Map(gaps.map((g) => [g.before, released(gapTx(g), liveTx)]));
     if (gapIds.size) liveTx = liveTx.flatMap((t) => (gapIds.has(t.id) ? [mark(gapIds.get(t.id)), t] : [t]));
     const rc = reconcile(tx, liveTx), manual = manualTx(st.cash).map(mark);
     const all = passOn(allTx(tx, [...rc.open.filter((x) => !x.suspect), ...manual]));
@@ -2110,7 +2119,7 @@ function renderDoubles(d) {
     persist(['plan'], 1); toast('Marked as two real payments'); setTimeout(render, 380); };
   for (const b of $$('#dbl [data-dbl-help]')) b.onclick = () => { const x = xs.find((y) => y.key === b.closest('.ib').dataset.k), shop = esc(B.labelOf(x.merchant));
     openSheet(`<h2 id="sheetTitle">Get ${R(x.amount, 2)} back from ${shop}</h2>
-      <ol class="steps"><li><b>Check it's not two real buys.</b> Look at your slips or order emails for ${shop} around ${esc(at(x.a))} and ${esc(at(x.b))}.</li>
+      <ol class="howto"><li><b>Check it's not two real buys.</b> Look at your slips or order emails for ${shop} around ${esc(at(x.a))} and ${esc(at(x.b))}.</li>
       <li><b>Ask ${shop} first.</b> Shops can reverse a double card charge quickest. Give them the amount and both times.</li>
       <li><b>Still not fixed? Dispute it with Capitec</b> in the app or at a branch. Card disputes have time limits, so don't wait weeks.</li>
       ${x.bill ? '<li><b>Subscriptions:</b> two charges close together often means two accounts or a plan change. Check your account page with them.</li>' : ''}
@@ -2220,9 +2229,9 @@ function renderToday(d) {
   $('#payTitle').textContent = `Payday, ${DAY[d.cl.pay.getUTCDay()]} ${d.cl.pay.getUTCDate()} ${MON[d.cl.pay.getUTCMonth()]}`;
   $('#payLeft').textContent = !d.cl.steps.length ? '' : todo ? `${todo} to do` : 'All done';
   const pn = (k) => (k === 'main' ? 'Main account' : (S.plan.pockets.find((p) => p.key === k) || {name: k}).name);
-  $('#steps').innerHTML = d.cl.steps.map((x) => `<li class="step ${x.done ? 'done' : ''}" data-id="${esc(x.id)}"><div class="when">${B.D(x.date).getUTCDate()}<small>${MON[B.D(x.date).getUTCMonth()]}</small></div>
+  $('#steps').innerHTML = d.cl.steps.map((x, i, a) => `<li class="step ${x.done ? 'done' : ''}" data-id="${esc(x.id)}"><div class="when${i && a[i - 1].date === x.date ? ' same' : ''}">${B.D(x.date).getUTCDate()}<small>${MON[B.D(x.date).getUTCMonth()]}</small></div>
     <button class="tick" aria-pressed="${x.done}" aria-label="Mark done: ${esc(x.label)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-    <div class="what"><b>${esc(x.label)}</b><span>${esc(pn(x.from))} → ${esc(pn(x.to))}${x.auto ? ' · monthly' : ''}</span></div><div class="amt num">${R(x.amount)}</div></li>`).join('') || '<li class="soft">No moves yet. Add how much goes into each pocket in your plan.</li>';
+    <div class="what"><b>${esc(x.label)}</b><span>${esc(pn(x.from))} → ${esc(pn(x.to))}</span></div><div class="amt num">${R(x.amount)}</div></li>`).join('') || '<li class="soft">No moves yet. Add how much goes into each pocket in your plan.</li>';
   // cycle meters with pace marker
   const k = c.length ? Math.min(1, (c.length - c.days) / c.length) : 0;
   $('#cycleNote').textContent = c.planStarted ? `${fmtDay(c.start)} to ${fmtDay(c.end)}` : `${fmtDay(c.start)} to ${fmtDay(c.end)}, before your plan starts`;
@@ -2625,7 +2634,7 @@ function renderActivity(d) {
     if (t.date !== lastDay) { const v = dayNet.get(t.date); html += `<div class="day"><span>${t.date === todayISO() ? 'Today' : t.date === B.iso(new Date(B.D(todayISO()).getTime() - 864e5)) ? 'Yesterday' : fmtDow(t.date) + (t.date.slice(0, 4) !== todayISO().slice(0, 4) ? ' ' + t.date.slice(0, 4) : '')}</span>${v ? `<span class="num">${R(v)} spent</span>` : ''}</div>`; lastDay = t.date; }
     const label = t.inferred ? t.description : B.labelOf(t.merchant);
     const pk = S.sel && S.sel.has(t.id);
-    html += `<button class="tx${pk ? ' picked' : ''}" data-tx="${esc(t.id)}"${S.sel ? ` aria-pressed="${!!pk}"` : ''}><span class="ic cc g-${t.amount > 0 ? 'in' : B.groupOf(t.category)}" style="--cc:${t.amount > 0 && t.category !== 'Pocket transfer' ? 'var(--good)' : catCol(t.category)}" aria-hidden="true">${catIcon(t)}</span><span><b>${esc(label)}</b><span>${esc(t.category)}${t.inferred ? ' <span class="tag gap">From balance</span>' : t.live ? ' <span class="tag live">Live</span>' : ''}${t.refund ? ' <span class="tag good">Refund</span>' : ''}${t.split ? ' <span class="tag">Your share</span>' : ''}${t.manual ? ` <span class="tag">${t.via === 'cash' ? 'Cash' : 'Added'}</span>` : ''}${t.suspect ? ' <span class="tag warn">Check amount</span>' : t.oneoff ? ' <span class="tag oneoff">One-off</span>' : ''}${t.tag ? ` <span class="tag live">#${esc(t.tag)}</span>` : ''}</span></span><span class="num ${t.amount > 0 ? 'in' : ''}" style="font-weight:600">${t.amount > 0 ? '+' : ''}${R(t.amount, 2)}</span></button>`;
+    html += `<button class="tx${pk ? ' picked' : ''}" data-tx="${esc(t.id)}"${S.sel ? ` aria-pressed="${!!pk}"` : ''}><span class="ic cc g-${t.amount > 0 ? 'in' : B.groupOf(t.category)}" style="--cc:${t.amount > 0 && t.category !== 'Pocket transfer' ? 'var(--good)' : catCol(t.category)}" aria-hidden="true">${catIcon(t)}</span><span><b>${esc(label)}</b><span>${esc(t.category)}${t.inferred ? ' <span class="tag gap">From balance</span>' : t.hold ? ' <span class="tag gap" title="The shop is holding this. The final amount can still change.">On hold</span>' : t.live ? ' <span class="tag live">Live</span>' : ''}${t.refund ? ' <span class="tag good">Refund</span>' : ''}${t.split ? ' <span class="tag">Your share</span>' : ''}${t.manual ? ` <span class="tag">${t.via === 'cash' ? 'Cash' : 'Added'}</span>` : ''}${t.suspect ? ' <span class="tag warn">Check amount</span>' : t.oneoff ? ' <span class="tag oneoff">One-off</span>' : ''}${t.tag ? ` <span class="tag live">#${esc(t.tag)}</span>` : ''}</span></span><span class="num ${t.amount > 0 ? 'in' : ''}" style="font-weight:600">${t.amount > 0 ? '+' : ''}${R(t.amount, 2)}</span></button>`;
   }
   $('#txList').innerHTML = html || '<p class="soft" style="padding:20px 0">Nothing matches.</p>';
   S.listed = list; $('#selBtn').setAttribute('aria-pressed', !!S.sel); $('#selBtn').textContent = S.sel ? 'Done' : 'Select'; $('#selBtn').onclick = () => { S.sel = S.sel ? null : new Set(); renderActivity(); }; selBar();
@@ -2779,7 +2788,7 @@ function gapSheet(t, d) {
   openSheet(`<div class="txh" style="--cc:${t.amount > 0 ? 'var(--good)' : catCol(t.category)}"><span class="ic cc txh-ic" aria-hidden="true">${catIcon(t)}</span><div style="min-width:0"><h2 id="sheetTitle">${esc(t.description)}</h2><p class="soft small" style="margin:2px 0 0">${esc(t.category)} · ${fmtDow(t.date)}</p></div></div>
     <div class="txh-amt num${t.amount > 0 ? ' in' : ''}">${t.amount > 0 ? '+' : ''}${R(t.amount, 2)}</div>
     <div class="proof">${nx ? `<div><span>Balance before</span><b class="num">${R(nx.avail - nx.amount - t.amount, 2)}</b></div><div><span>${esc(B.labelOf(nx.merchant))}</span><b class="num">${nx.amount > 0 ? '+' : ''}${R(nx.amount, 2)}</b></div><div class="hi"><span>Capitec said after</span><b class="num">${R(nx.avail, 2)}</b></div>` : ''}<div class="gap-row"><span>Difference, no alert</span><b class="num">${t.amount > 0 ? '+' : ''}${R(t.amount, 2)}</b></div></div>
-    <p class="small" style="margin:14px 0 6px">${R(Math.abs(t.amount), 2)} ${what} between two alerts without its own alert. ${t.category === 'Bank fees' ? 'Amounts this small are almost always Capitec fees (notifications, card or transfer fees).' : 'Usually a debit order or payment whose alert did not reach your phone.'}</p>
+    <p class="small" style="margin:14px 0 6px">${R(Math.abs(t.amount), 2)} ${what} between two alerts without its own alert. ${t.releases ? `${esc(B.labelOf(t.merchant))} held this amount on your card and then let it go. It cancels that hold, so it isn't counted as spending.` : t.dbl ? 'Exactly the same amount as the payment right after it, so it looks like a second charge. Check it on Today.' : t.category === 'Bank fees' ? 'Amounts this small are almost always Capitec fees (notifications, card or transfer fees).' : 'Usually a debit order or payment whose alert did not reach your phone.'}</p>
     <p class="small soft" style="margin:0 0 14px">It is counted so your totals match the bank. Your next statement replaces it with the exact line.${bits.length > 1 ? ` So far: ${bits.length} entries, ${R(sum, 2)} in total.` : ''}</p>
     <button class="btn ghost" id="gapAll" style="width:100%">See all entries without an alert</button>`, () => { $('#gapAll').onclick = () => { closeSheet(); S.qf = 'gap'; S.txLimit = 80; go('activity'); }; });
 }
@@ -2984,7 +2993,7 @@ async function lockPrompt() {
 }
 setTimeout(lockPrompt, 1200);
 // What's new: shown once per update, on every device, until you tap Got it.
-{ const W = 'baobab:new', V = '2026-12-09'; try { if (localStorage.getItem(W) !== V && REMOTE) { $('#whatsNew').hidden = false; $('#wnOk').onclick = () => { localStorage.setItem(W, V); const c = $('#whatsNew'); c.style.transition = 'opacity .25s, transform .25s'; c.style.opacity = 0; c.style.transform = 'scale(.97)'; setTimeout(() => { c.hidden = true; }, 260); haptic(); }; } } catch {} }
+{ const W = 'baobab:new', V = '2026-12-10'; try { if (localStorage.getItem(W) !== V && REMOTE) { $('#whatsNew').hidden = false; $('#wnOk').onclick = () => { localStorage.setItem(W, V); const c = $('#whatsNew'); c.style.transition = 'opacity .25s, transform .25s'; c.style.opacity = 0; c.style.transform = 'scale(.97)'; setTimeout(() => { c.hidden = true; }, 260); haptic(); }; } } catch {} }
 { const f = $('#moreFold'); try { if (localStorage.getItem('baobab:fold') === '1') f.open = true; } catch {}
   f.addEventListener('toggle', () => { try { localStorage.setItem('baobab:fold', f.open ? '1' : '0'); } catch {} haptic(); if (f.open) requestAnimationFrame(() => render()); }); }
 // Leaving the app: your money is covered at once, so the iPhone app switcher never shows it. With the lock on, being
