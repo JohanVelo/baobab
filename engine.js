@@ -134,16 +134,23 @@
     let d = description.trim().replace(PREFIXES, '').replace(NOISE, ' ').toLowerCase().replace(/[^a-z0-9&.' ]+/g, ' ');
     return d.split(/\s+/).filter(Boolean).slice(0, 3).join(' ') || low.slice(0, 30);
   }
-  const JUNK = new Set('cape town somerset wes west london dublin amsterdam stockholm cork seattle san francisco milnerton parktown durban johannesburg sandton stellenbosch paarl strand gb'.split(' '));
+  const JUNK = new Set('cape town somerset wes west london dublin amsterdam stockholm cork seattle san francisco milnerton parktown durban johannesburg sandton stellenbosch paarl strand gb mall ss w za wc western gauteng'.split(' '));
+  const VIA = new Set('yoco payfast dl zapper snapscan sq ikhokha pp'.split(' ')), NICE = {sterkinekor: 'Ster-Kinekor', dischem: 'Dis-Chem', mcdonalds: "McDonald's", spur: 'Spur', woolies: 'Woolworths', bk: 'Burger King'};
   // Names you gave a shop yourself win over the cleaned-up bank text.
   let NAMES = {};
   function setNames(map) { NAMES = map && typeof map === 'object' ? map : {}; }
+  const CUT = {coff: 'coffee', cof: 'coffee', restau: 'restaurant', restaur: 'restaurant', rest: 'restaurant', supermar: 'supermarket', supermkt: 'supermarket', phar: 'pharmacy', pharm: 'pharmacy', pharma: 'pharmacy',
+    hypermar: 'hypermarket', bakry: 'bakery', btlstr: 'bottle store', liq: 'liquor', grill: 'grill', kitc: 'kitchen', kitch: 'kitchen', boo: 'books', bks: 'books', intl: 'international', svc: 'service', stn: 'station'};
   function labelOf(m) {
     if (NAMES[m]) return NAMES[m];
     if (m === 'uber one') return 'Uber One';
     for (const [k, v] of Object.entries(BRANDS)) if (k.replace(/[ (]+$/, '') === m) return v;
-    const w = m.split(' '), keep = w.filter((x) => !JUNK.has(x) && !/\d/.test(x));
-    return (keep.length ? keep : w.slice(0, 1)).join(' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    let w = m.split(' ');
+    while (w.length > 1 && VIA.has(w[0])) w = w.slice(1);  // Yoco, PayFast: the till, not the shop
+    const keep = w.filter((x) => !JUNK.has(x) && !/\d/.test(x));
+    // Card machines cut names short: put the common words back together. BP, KFC, H&M stay capitals.
+    return (keep.length ? keep : w.slice(0, 1)).map((x) => NICE[x] || CUT[x] || x).join(' ').replace(/\b\w/g, (c) => c.toUpperCase())
+      .split(' ').map((x) => (x.length <= 4 && !/^(mr|mrs|ms|dr|st|mt)$/i.test(x) && !/[aeiouy]/i.test(x) && /[a-z]/i.test(x) ? x.toUpperCase() : x)).join(' ');
   }
 
   const RULES = [
@@ -508,7 +515,7 @@
   // Price creep: a repeating charge whose latest amount is higher than the one before.
   function priceRises(tx) {
     const by = new Map();
-    for (const t of tx) if (t.amount < 0 && ['Subscriptions', 'Insurance', 'Phone & internet', 'Medical aid', 'Gym', 'Bank fees'].includes(t.category)) {
+    for (const t of tx) if (t.amount < 0 && ['Subscriptions', 'Internet & phone', 'Medical aid', 'Gym', 'Memberships & donations', 'Bank fees'].includes(t.category)) {
       const m = by.get(t.merchant) || new Map(); m.set(t.date.slice(0, 7), (m.get(t.date.slice(0, 7)) || 0) - t.amount); by.set(t.merchant, m);
     }
     const out = [];
@@ -967,13 +974,17 @@
         && Math.abs(new Date(n.received) - new Date(t.received)) < 36e5) { xs[i] = n; xs[i + 1] = t; t = n; }
       if (bal != null) bal += t.amount;
       if (t.avail != null) {
-        if (bal != null && !near(t.avail, bal)) out.push({before: t.id, amount: Math.round((t.avail - bal) * 100) / 100, date: t.date, received: t.received});
+        if (bal != null && !near(t.avail, bal)) out.push({before: t.id, amount: Math.round((t.avail - bal) * 100) / 100, date: t.date, received: t.received, by: {merchant: t.merchant, category: t.category, amount: t.amount}});
         bal = t.avail;
       }
     }
     return out;
   }
   function gapTx(g) {
+    // The bank took exactly that payment's amount once more, with no alert: almost always a second charge.
+    if (g.by && g.amount < -5 && Math.abs(g.amount - g.by.amount) < 0.011)
+      return {id: 'gap:' + g.before, date: g.date, description: 'Second charge, no alert', merchant: g.by.merchant, bankCategory: '', category: g.by.category, amount: g.amount, balance: null,
+        live: true, inferred: true, dbl: true, received: new Date(new Date(g.received).getTime() - 1).toISOString(), avail: null, raw: ''};
     const fee = g.amount < 0 && -g.amount <= 5, bit = g.amount > 0 && g.amount <= 20;
     return {id: 'gap:' + g.before, date: g.date, description: fee ? 'Bank fee (no alert for it)' : bit ? 'Small credit, likely interest' : g.amount < 0 ? 'Money out (no alert for it)' : 'Money in (no alert for it)',
       merchant: fee ? 'capitec fees' : 'no alert', bankCategory: '', category: fee ? 'Bank fees' : g.amount < 0 ? 'Other' : 'Other income', amount: g.amount, balance: null,
@@ -982,6 +993,32 @@
   // Everything the app and the server reason with, built the same way in both: your statements with your own fixes,
   // live alerts (pocket moves, misreads held back), cash you logged, and money you only passed on.
   // st: {tx, live, plan, overrides, cash}. Side-effect free.
+  // Charged twice: the same shop and the same amount close together, or a monthly bill twice within 20 days.
+  // A refund of that amount from the same shop afterwards settles it. 'seen' holds pairs you said were fine.
+  const MONTHLY = ['Subscriptions', 'Internet & phone', 'Medical aid', 'Gym', 'Memberships & donations'];
+  function doubles(all, today, seen = []) {
+    const since = iso(new Date(today.getTime() - 60 * 864e5)), skip = new Set(seen), used = new Set(), out = [];
+    const xs = all.filter((t) => t.amount <= -20 && t.date >= since && (!t.inferred || t.dbl) && !t.manual && !t.between && groupOf(t.category) !== 'internal');
+    const back = all.filter((t) => t.amount > 0 && t.date >= since);
+    for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) {
+      const a = xs[i], b = xs[j];
+      if (used.has(a.id) || used.has(b.id) || a.merchant !== b.merchant || Math.abs(a.amount - b.amount) > 0.005) continue;
+      const days = Math.abs(D(b.date) - D(a.date)) / 864e5, timed = a.received && b.received;
+      const close = timed ? Math.abs(new Date(b.received) - new Date(a.received)) <= 15 * 6e4 : days === 0 && -a.amount >= 50;
+      const bill = MONTHLY.includes(a.category) && days > 0 && days <= 20;
+      if (!close && !bill) continue;
+      const key = [a.id, b.id].sort().join('|'), later = a.date > b.date ? a.date : b.date;
+      if (skip.has(key) || back.some((r) => r.merchant === a.merchant && Math.abs(r.amount + a.amount) < 0.011 && r.date >= later)) continue;
+      // Two subscriptions at the same price (Apple does this) repeat every month: that pattern is normal, not a mistake.
+      const first = a.date < b.date ? a.date : b.date, lo = iso(new Date(D(first).getTime() - 50 * 864e5)), hi = iso(new Date(D(first).getTime() - 10 * 864e5));
+      const same = (f, t2) => all.filter((t) => t.merchant === a.merchant && Math.abs(t.amount - a.amount) < 0.005 && t.date >= f && t.date <= t2).length >= 2;
+      const lo2 = iso(new Date(D(later).getTime() + 10 * 864e5)), hi2 = iso(new Date(D(later).getTime() + 50 * 864e5));
+      if (!(timed && close) && (same(lo, hi) || same(lo2, hi2))) continue;
+      used.add(a.id); used.add(b.id);
+      out.push({key, a, b, amount: -a.amount, merchant: a.merchant, bill, date: later, minutes: timed ? Math.floor(Math.abs(new Date(b.received) - new Date(a.received)) / 6e4) : null});
+    }
+    return out.sort((x, y) => (x.date < y.date ? 1 : -1));
+  }
   function view(st, today) {
     const plan = st.plan || DEFAULT_PLAN, ov = st.overrides || {}, sp = plan.splits || {}, oo = plan.oneoff || {}, tg = plan.tags || {}, rules = plan.rules || [];
     const mark = (x) => (oo[x.id] || tg[x.id] ? {...x, ...(oo[x.id] ? {oneoff: true} : {}), ...(tg[x.id] ? {tag: tg[x.id]} : {})} : x);
@@ -999,7 +1036,7 @@
     const all = passOn(allTx(tx, [...rc.open.filter((x) => !x.suspect), ...manual]));
     return {tx, liveTx, rc, manual, all, gaps, suspects: rc.open.filter((x) => x.suspect)};
   }
-  const api = {view, livePocket, passOn, balanceGaps, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
+  const api = {view, doubles, livePocket, passOn, balanceGaps, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
     nextPayday, project, checklist, monthsOf, fullMonths, categoryAverages, recurring, funSpend, budgetStatus, nudges,
     toTransactions, merge, monthName, MONTHS, iso, D,
     cycle, liveToTx, reconcile, allTx, spentBetween, upcoming, safeToSpend, forecast, newCharges, goalDates, weekSummary, paydayOn};

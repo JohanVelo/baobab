@@ -286,6 +286,11 @@ details.grp{margin-top:22px;border:1px solid var(--line);border-radius:14px;padd
 .ci-n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font:600 13px var(--mono)}.ci h3{margin-bottom:4px}
 /* review inbox */
 .inbox{border:1px solid color-mix(in oklab,var(--sig) 35%,transparent)}
+.dbl{border:1px solid color-mix(in oklab,var(--warn,#e8a33d) 45%,transparent);background:linear-gradient(180deg,color-mix(in oklab,var(--warn,#e8a33d) 9%,var(--raise)),var(--raise) 70%)}
+.dbl-when{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.84rem;margin:-2px 0 10px;font-variant-numeric:tabular-nums}.dbl-when small{color:var(--soft);flex-basis:100%;font-size:.78rem}
+.dbl-dot{width:7px;height:7px;border-radius:50%;background:var(--warn,#e8a33d)}.dbl-line{flex:0 1 46px;height:2px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--warn,#e8a33d) 0 4px,transparent 4px 7px)}
+.steps{margin:14px 0 4px;padding:0;list-style:none;counter-reset:st;display:grid;gap:14px;font-size:.92rem;line-height:1.45}
+.steps li{counter-increment:st;position:relative;padding-left:38px}.steps li::before{content:counter(st);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;color:var(--warn,#e8a33d);background:color-mix(in oklab,var(--warn,#e8a33d) 16%,transparent)}.steps b{display:block}
 .ib{padding:12px 0;border-top:1px solid var(--line);transition:opacity .35s var(--e-out),transform .35s var(--e-out)}.ib:first-child{border-top:0;padding-top:0}
 .ib.done{opacity:0;transform:translateX(30px)}.ib-top{display:flex;justify-content:space-between;margin-bottom:8px}.ib .qcats{margin:0}
 /* month review */
@@ -554,6 +559,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
       <div class="card lockp" id="lockPrompt" hidden><div class="lockp-i" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.6 1 4.4 1 6 0"/></svg></div>
         <div style="flex:1;min-width:0"><b>Lock it with Face ID</b><p class="soft small">Only your face opens your money on this phone. Leave the app for 30 seconds and it locks again.</p>
         <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sm" id="lockPromptOn">Turn on Face ID</button><button class="btn ghost sm" id="lockPromptNo">Not now</button></div></div></div>
+      <div class="card dbl" id="dblCard" hidden role="region" aria-labelledby="dblTitle"><div class="card-h"><h2 id="dblTitle">Charged twice?</h2><span class="soft small" id="dblNote"></span></div><div id="dbl"></div></div>
       <div class="card inbox" id="inboxCard" hidden><div class="card-h"><h2>To review</h2><span class="soft small" id="inboxNote"></span></div><div id="inbox"></div></div>
       <div class="card" id="movesCard" hidden><div class="card-h"><h2>Latest money moves</h2><span class="soft small" id="movesNote"></span></div><div id="moves"></div><div class="moves-foot" id="movesFoot"></div></div>
       <div class="cols">
@@ -766,16 +772,23 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     let d = description.trim().replace(PREFIXES, '').replace(NOISE, ' ').toLowerCase().replace(/[^a-z0-9&.' ]+/g, ' ');
     return d.split(/\s+/).filter(Boolean).slice(0, 3).join(' ') || low.slice(0, 30);
   }
-  const JUNK = new Set('cape town somerset wes west london dublin amsterdam stockholm cork seattle san francisco milnerton parktown durban johannesburg sandton stellenbosch paarl strand gb'.split(' '));
+  const JUNK = new Set('cape town somerset wes west london dublin amsterdam stockholm cork seattle san francisco milnerton parktown durban johannesburg sandton stellenbosch paarl strand gb mall ss w za wc western gauteng'.split(' '));
+  const VIA = new Set('yoco payfast dl zapper snapscan sq ikhokha pp'.split(' ')), NICE = {sterkinekor: 'Ster-Kinekor', dischem: 'Dis-Chem', mcdonalds: "McDonald's", spur: 'Spur', woolies: 'Woolworths', bk: 'Burger King'};
   // Names you gave a shop yourself win over the cleaned-up bank text.
   let NAMES = {};
   function setNames(map) { NAMES = map && typeof map === 'object' ? map : {}; }
+  const CUT = {coff: 'coffee', cof: 'coffee', restau: 'restaurant', restaur: 'restaurant', rest: 'restaurant', supermar: 'supermarket', supermkt: 'supermarket', phar: 'pharmacy', pharm: 'pharmacy', pharma: 'pharmacy',
+    hypermar: 'hypermarket', bakry: 'bakery', btlstr: 'bottle store', liq: 'liquor', grill: 'grill', kitc: 'kitchen', kitch: 'kitchen', boo: 'books', bks: 'books', intl: 'international', svc: 'service', stn: 'station'};
   function labelOf(m) {
     if (NAMES[m]) return NAMES[m];
     if (m === 'uber one') return 'Uber One';
     for (const [k, v] of Object.entries(BRANDS)) if (k.replace(/[ (]+$/, '') === m) return v;
-    const w = m.split(' '), keep = w.filter((x) => !JUNK.has(x) && !/\d/.test(x));
-    return (keep.length ? keep : w.slice(0, 1)).join(' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    let w = m.split(' ');
+    while (w.length > 1 && VIA.has(w[0])) w = w.slice(1);  // Yoco, PayFast: the till, not the shop
+    const keep = w.filter((x) => !JUNK.has(x) && !/\d/.test(x));
+    // Card machines cut names short: put the common words back together. BP, KFC, H&M stay capitals.
+    return (keep.length ? keep : w.slice(0, 1)).map((x) => NICE[x] || CUT[x] || x).join(' ').replace(/\b\w/g, (c) => c.toUpperCase())
+      .split(' ').map((x) => (x.length <= 4 && !/^(mr|mrs|ms|dr|st|mt)$/i.test(x) && !/[aeiouy]/i.test(x) && /[a-z]/i.test(x) ? x.toUpperCase() : x)).join(' ');
   }
 
   const RULES = [
@@ -1140,7 +1153,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
   // Price creep: a repeating charge whose latest amount is higher than the one before.
   function priceRises(tx) {
     const by = new Map();
-    for (const t of tx) if (t.amount < 0 && ['Subscriptions', 'Insurance', 'Phone & internet', 'Medical aid', 'Gym', 'Bank fees'].includes(t.category)) {
+    for (const t of tx) if (t.amount < 0 && ['Subscriptions', 'Internet & phone', 'Medical aid', 'Gym', 'Memberships & donations', 'Bank fees'].includes(t.category)) {
       const m = by.get(t.merchant) || new Map(); m.set(t.date.slice(0, 7), (m.get(t.date.slice(0, 7)) || 0) - t.amount); by.set(t.merchant, m);
     }
     const out = [];
@@ -1599,13 +1612,17 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
         && Math.abs(new Date(n.received) - new Date(t.received)) < 36e5) { xs[i] = n; xs[i + 1] = t; t = n; }
       if (bal != null) bal += t.amount;
       if (t.avail != null) {
-        if (bal != null && !near(t.avail, bal)) out.push({before: t.id, amount: Math.round((t.avail - bal) * 100) / 100, date: t.date, received: t.received});
+        if (bal != null && !near(t.avail, bal)) out.push({before: t.id, amount: Math.round((t.avail - bal) * 100) / 100, date: t.date, received: t.received, by: {merchant: t.merchant, category: t.category, amount: t.amount}});
         bal = t.avail;
       }
     }
     return out;
   }
   function gapTx(g) {
+    // The bank took exactly that payment's amount once more, with no alert: almost always a second charge.
+    if (g.by && g.amount < -5 && Math.abs(g.amount - g.by.amount) < 0.011)
+      return {id: 'gap:' + g.before, date: g.date, description: 'Second charge, no alert', merchant: g.by.merchant, bankCategory: '', category: g.by.category, amount: g.amount, balance: null,
+        live: true, inferred: true, dbl: true, received: new Date(new Date(g.received).getTime() - 1).toISOString(), avail: null, raw: ''};
     const fee = g.amount < 0 && -g.amount <= 5, bit = g.amount > 0 && g.amount <= 20;
     return {id: 'gap:' + g.before, date: g.date, description: fee ? 'Bank fee (no alert for it)' : bit ? 'Small credit, likely interest' : g.amount < 0 ? 'Money out (no alert for it)' : 'Money in (no alert for it)',
       merchant: fee ? 'capitec fees' : 'no alert', bankCategory: '', category: fee ? 'Bank fees' : g.amount < 0 ? 'Other' : 'Other income', amount: g.amount, balance: null,
@@ -1614,6 +1631,32 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
   // Everything the app and the server reason with, built the same way in both: your statements with your own fixes,
   // live alerts (pocket moves, misreads held back), cash you logged, and money you only passed on.
   // st: {tx, live, plan, overrides, cash}. Side-effect free.
+  // Charged twice: the same shop and the same amount close together, or a monthly bill twice within 20 days.
+  // A refund of that amount from the same shop afterwards settles it. 'seen' holds pairs you said were fine.
+  const MONTHLY = ['Subscriptions', 'Internet & phone', 'Medical aid', 'Gym', 'Memberships & donations'];
+  function doubles(all, today, seen = []) {
+    const since = iso(new Date(today.getTime() - 60 * 864e5)), skip = new Set(seen), used = new Set(), out = [];
+    const xs = all.filter((t) => t.amount <= -20 && t.date >= since && (!t.inferred || t.dbl) && !t.manual && !t.between && groupOf(t.category) !== 'internal');
+    const back = all.filter((t) => t.amount > 0 && t.date >= since);
+    for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) {
+      const a = xs[i], b = xs[j];
+      if (used.has(a.id) || used.has(b.id) || a.merchant !== b.merchant || Math.abs(a.amount - b.amount) > 0.005) continue;
+      const days = Math.abs(D(b.date) - D(a.date)) / 864e5, timed = a.received && b.received;
+      const close = timed ? Math.abs(new Date(b.received) - new Date(a.received)) <= 15 * 6e4 : days === 0 && -a.amount >= 50;
+      const bill = MONTHLY.includes(a.category) && days > 0 && days <= 20;
+      if (!close && !bill) continue;
+      const key = [a.id, b.id].sort().join('|'), later = a.date > b.date ? a.date : b.date;
+      if (skip.has(key) || back.some((r) => r.merchant === a.merchant && Math.abs(r.amount + a.amount) < 0.011 && r.date >= later)) continue;
+      // Two subscriptions at the same price (Apple does this) repeat every month: that pattern is normal, not a mistake.
+      const first = a.date < b.date ? a.date : b.date, lo = iso(new Date(D(first).getTime() - 50 * 864e5)), hi = iso(new Date(D(first).getTime() - 10 * 864e5));
+      const same = (f, t2) => all.filter((t) => t.merchant === a.merchant && Math.abs(t.amount - a.amount) < 0.005 && t.date >= f && t.date <= t2).length >= 2;
+      const lo2 = iso(new Date(D(later).getTime() + 10 * 864e5)), hi2 = iso(new Date(D(later).getTime() + 50 * 864e5));
+      if (!(timed && close) && (same(lo, hi) || same(lo2, hi2))) continue;
+      used.add(a.id); used.add(b.id);
+      out.push({key, a, b, amount: -a.amount, merchant: a.merchant, bill, date: later, minutes: timed ? Math.floor(Math.abs(new Date(b.received) - new Date(a.received)) / 6e4) : null});
+    }
+    return out.sort((x, y) => (x.date < y.date ? 1 : -1));
+  }
   function view(st, today) {
     const plan = st.plan || DEFAULT_PLAN, ov = st.overrides || {}, sp = plan.splits || {}, oo = plan.oneoff || {}, tg = plan.tags || {}, rules = plan.rules || [];
     const mark = (x) => (oo[x.id] || tg[x.id] ? {...x, ...(oo[x.id] ? {oneoff: true} : {}), ...(tg[x.id] ? {tag: tg[x.id]} : {})} : x);
@@ -1631,7 +1674,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     const all = passOn(allTx(tx, [...rc.open.filter((x) => !x.suspect), ...manual]));
     return {tx, liveTx, rc, manual, all, gaps, suspects: rc.open.filter((x) => x.suspect)};
   }
-  const api = {view, livePocket, passOn, balanceGaps, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
+  const api = {view, doubles, livePocket, passOn, balanceGaps, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
     nextPayday, project, checklist, monthsOf, fullMonths, categoryAverages, recurring, funSpend, budgetStatus, nudges,
     toTransactions, merge, monthName, MONTHS, iso, D,
     cycle, liveToTx, reconcile, allTx, spentBetween, upcoming, safeToSpend, forecast, newCharges, goalDates, weekSummary, paydayOn};
@@ -2052,6 +2095,27 @@ function checkinSheet() {
     $('#ciDone').onclick = () => { S.plan.checkin = weekKey(d.t); persist(['plan']); closeSheet(); render(); toast('Check-in done. See you next week.'); };
   });
 }
+function renderDoubles(d) {
+  // Same shop, same amount, minutes apart (or a monthly bill twice): worth a look before the money is gone for good.
+  const xs = B.doubles(d.all, d.t, S.plan.notDouble || []);
+  $('#dblCard').hidden = !xs.length; if (!xs.length) return;
+  $('#dblNote').textContent = xs.length === 1 ? R(xs[0].amount, 2) + ' to check' : `${xs.length} to check · ${R(xs.reduce((a, x) => a + x.amount, 0), 2)}`;
+  const when = (x) => x.minutes != null ? (x.minutes < 1 ? 'seconds apart' : `${x.minutes} min apart`) : x.bill ? `${Math.round(Math.abs(B.D(x.b.date) - B.D(x.a.date)) / 864e5)} days apart, usually monthly` : 'on the same day';
+  const at = (t) => t.received ? new Date(t.received).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Johannesburg'}) : fmtDow(t.date);
+  $('#dbl').innerHTML = xs.slice(0, 3).map((x) => `<div class="ib" data-k="${esc(x.key)}">
+    <div class="ib-top"><b>${esc(B.labelOf(x.merchant))}</b><span class="num">2 × ${R(x.amount, 2)}</span></div>
+    <div class="dbl-when"><span class="dbl-dot"></span>${esc(at(x.a))}<span class="dbl-line"></span>${esc(at(x.b))}<span class="dbl-dot"></span><small>${esc(when(x))}${x.b.dbl || x.a.dbl ? ' · second one had no alert' : ''}</small></div>
+    <div class="qcats"><button class="chip" data-dbl-help>How to get it back</button><button class="chip" data-dbl-ok>Both were real</button></div></div>`).join('');
+  for (const b of $$('#dbl [data-dbl-ok]')) b.onclick = () => { const box = b.closest('.ib'); haptic(); S.plan.notDouble = [...(S.plan.notDouble || []), box.dataset.k].slice(-100); box.classList.add('done');
+    persist(['plan'], 1); toast('Marked as two real payments'); setTimeout(render, 380); };
+  for (const b of $$('#dbl [data-dbl-help]')) b.onclick = () => { const x = xs.find((y) => y.key === b.closest('.ib').dataset.k), shop = esc(B.labelOf(x.merchant));
+    openSheet(`<h2 id="sheetTitle">Get ${R(x.amount, 2)} back from ${shop}</h2>
+      <ol class="steps"><li><b>Check it's not two real buys.</b> Look at your slips or order emails for ${shop} around ${esc(at(x.a))} and ${esc(at(x.b))}.</li>
+      <li><b>Ask ${shop} first.</b> Shops can reverse a double card charge quickest. Give them the amount and both times.</li>
+      <li><b>Still not fixed? Dispute it with Capitec</b> in the app or at a branch. Card disputes have time limits, so don't wait weeks.</li>
+      ${x.bill ? '<li><b>Subscriptions:</b> two charges close together often means two accounts or a plan change. Check your account page with them.</li>' : ''}
+      <li><b>When the refund lands,</b> it shows here as money in from ${shop} and this check clears by itself.</li></ol>`); };
+}
 function renderInbox(d) {
   // New payments Jaeger couldn't place: one tap files the shop for good (Copilot-style review queue).
   const seen = new Set(S.plan.reviewed || []), since = new Date(d.t.getTime() - 45 * 864e5).toISOString().slice(0, 10);
@@ -2136,6 +2200,7 @@ function renderToday(d) {
     <button class="mini" id="payMini" aria-label="Payday: change when your salary lands"><span>Payday</span><b>${c.days <= 0 ? 'Today' : c.days === 1 ? 'Tomorrow' : c.days + ' days'}</b><span>${payDate}${S.plan.nextPay && S.plan.nextPay.date === c.end && +S.plan.nextPay.amount ? ` · ${R(+S.plan.nextPay.amount)}` : ''}</span></button>`;
   drawTree(d);
   renderMoney(d);
+  renderDoubles(d);
   renderInbox(d);
   $('#checkinBtn').hidden = !([0, 1, 6].includes(d.t.getUTCDay()) && S.plan.checkin !== weekKey(d.t));
   renderMoves(d);
