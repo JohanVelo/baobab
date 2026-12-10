@@ -335,6 +335,7 @@ input[type=range]{accent-color:var(--sig);height:28px}
 .chart .lab{fill:var(--ink);font-weight:600}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font:12px/1.5 var(--mono);padding:8px 10px;border-radius:8px;white-space:nowrap;opacity:0;transition:opacity var(--d1);z-index:3}
 .bill{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+#review .bill{grid-template-columns:16px minmax(0,1fr) auto}.bill.wi{grid-template-columns:minmax(0,1fr) auto}.wi-bar{display:block;height:4px;border-radius:4px;margin-top:7px;background:color-mix(in oklab,var(--ink) 9%,transparent);overflow:hidden}.wi-bar i{display:block;height:100%;border-radius:4px}#review .bill .soft{white-space:nowrap}
 .bill .d{font:12px var(--mono);color:var(--soft)}
 /* steps */
 .steps{list-style:none;margin:0;padding:0}
@@ -1179,14 +1180,17 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
   }
 
   // A month in review: in, out, against the month before, and what moved most.
-  function monthReview(txAll, month) {
+  // A month still running is compared with the same days of the month before (1-10 Dec against 1-10 Nov), never a whole month.
+  function monthReview(txAll, month, today) {
     const ms = monthsOf(txAll), i = ms.findIndex((m) => m.month === month), cur = ms[i], prev = i > 0 ? ms[i - 1] : null;
     if (!cur) return null;
-    const cats = (mo) => { const by = new Map(); for (const t of txAll) if (t.date.startsWith(mo) && t.amount < 0 && ['bills', 'everyday', 'wants'].includes(groupOf(t.category))) by.set(t.category, (by.get(t.category) || 0) - t.amount); return by; };
+    const upto = today && iso(today).slice(0, 7) === month ? +iso(today).slice(8, 10) : 31, inDays = (t) => +t.date.slice(8, 10) <= upto;
+    const cats = (mo) => { const by = new Map(); for (const t of txAll) if (t.date.startsWith(mo) && inDays(t) && t.amount < 0 && ['bills', 'everyday', 'wants'].includes(groupOf(t.category))) by.set(t.category, (by.get(t.category) || 0) - t.amount); return by; };
+    const prevPart = prev && upto < 31 ? monthsOf(txAll.filter((t) => t.date.startsWith(prev.month) && inDays(t)))[0] : prev;
     const a = cats(month), b = prev ? cats(prev.month) : new Map(), all = new Set([...a.keys(), ...b.keys()]);
     const moves = [...all].map((c) => ({category: c, now: Math.round(a.get(c) || 0), before: Math.round(b.get(c) || 0)})).map((x) => ({...x, diff: x.now - x.before})).sort((x, y) => y.diff - x.diff);
     const shops = new Map(); for (const t of txAll) if (t.date.startsWith(month) && t.amount < 0 && ['everyday', 'wants'].includes(groupOf(t.category))) shops.set(t.merchant, (shops.get(t.merchant) || 0) - t.amount);
-    return {month, income: Math.round(cur.income), spent: Math.round(cur.spent), prevSpent: prev ? Math.round(prev.spent) : null, prevMonth: prev ? prev.month : null,
+    return {month, income: Math.round(cur.income), spent: Math.round(cur.spent), prevSpent: prev ? Math.round(prevPart ? prevPart.spent : 0) : null, prevMonth: prev ? prev.month : null, upto: upto < 31 ? upto : null,
       up: moves.filter((x) => x.diff > 0).slice(0, 3), down: moves.filter((x) => x.diff < 0).slice(-3).reverse(),
       top: [...shops].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([m, v]) => ({label: labelOf(m), amount: Math.round(v)}))};
   }
@@ -1632,6 +1636,16 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
   // Everything the app and the server reason with, built the same way in both: your statements with your own fixes,
   // live alerts (pocket moves, misreads held back), cash you logged, and money you only passed on.
   // st: {tx, live, plan, overrides, cash}. Side-effect free.
+  // Tax-free savings: SARS counts what you put in from 1 March to end February (R46,000 from March 2026), never growth.
+  // Counted from debit orders and transfers into the tax-free pocket that the app can see.
+  const TFSA_YEAR = 46000;
+  function tfsaUsed(all, plan, today, key = 'allangray') {
+    const y = today.getUTCMonth() >= 2 ? today.getUTCFullYear() : today.getUTCFullYear() - 1, from = `${y}-03-01`, to = `${y + 1}-02-29`;
+    let used = 0;
+    for (const t of all) if (t.date >= from && t.date <= to && t.amount < 0 && (/allan ?gray|tax ?free/i.test(t.description + ' ' + t.merchant) || (t.between && t.between[1] === key))) used -= t.amount;
+    for (const m of plan.moves || []) if (m.to === key && (plan.done_moves || []).includes(m.id) && m.date >= from && m.date <= to && !all.some((t) => t.between && t.between[1] === key && t.date === m.date)) used += +m.amount;
+    return {used: Math.round(used), limit: TFSA_YEAR, left: Math.max(0, TFSA_YEAR - Math.round(used)), from, ends: `${y + 1}-02-28`};
+  }
   // A card hold (Capitec "Pre Authorisation") that the shop let go comes back with no alert. Matched to its hold, it cancels that spend
   // instead of looking like income.
   const HOLD = /pre[- ]?auth/i;
@@ -1683,7 +1697,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     const all = passOn(allTx(tx, [...rc.open.filter((x) => !x.suspect), ...manual]));
     return {tx, liveTx, rc, manual, all, gaps, suspects: rc.open.filter((x) => x.suspect)};
   }
-  const api = {view, doubles, livePocket, passOn, balanceGaps, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
+  const api = {view, doubles, tfsaUsed, TFSA_YEAR, livePocket, passOn, balanceGaps, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
     nextPayday, project, checklist, monthsOf, fullMonths, categoryAverages, recurring, funSpend, budgetStatus, nudges,
     toTransactions, merge, monthName, MONTHS, iso, D,
     cycle, liveToTx, reconcile, allTx, spentBetween, upcoming, safeToSpend, forecast, newCharges, goalDates, weekSummary, paydayOn};
@@ -2384,7 +2398,7 @@ function drawFlow(d) {
   const spent = outs.reduce((a, o) => a + o[1], 0), left = inc - spent;
   if (left > 0.5) outs.push(['Left over', left, 'color-mix(in oklab,var(--good) 55%,transparent)']);
   // Spending beyond this month's income came out of money you already had: last month's balance, not your savings pockets.
-  const ins = inc > 0.5 ? [['Money in', inc, 'var(--ink)']] : []; if (left < -0.5) ins.push([inc > 0.5 ? 'From your balance' : 'From last month', -left, 'var(--bad)']);
+  const ins = inc > 0.5 ? [['Money in', inc, 'var(--ink)']] : []; if (left < -0.5) ins.push([inc > 0.5 ? 'From your balance' : 'From your balance', -left, 'var(--bad)']);
   const total = Math.max(1, ins.reduce((a, i) => a + i[1], 0)), el = $('#flow'), W = el.clientWidth || 600, H = 300, gap = 10, nw = 12;
   const lx = 0, rx = W - (W < 520 ? 118 : 170), sc = (H - gap * (outs.length - 1)) / total;
   let y = 0; const L = ins.map(([n, v, c]) => { const o = {n, v, c, y, h: v * sc}; y += o.h + gap; return o; });
@@ -2411,8 +2425,11 @@ function drawBalance(d) {
   // The real balance after every statement day, then Capitec's live figure: the line draws itself in.
   const pts = []; const seen = new Map();
   for (const t of d.tx) if (t.balance != null) seen.set(t.date, t.balance);
-  for (const [date, bal] of seen) pts.push({date, bal});
-  if (d.fc && d.fc.bankAsOf) pts.push({date: todayISO(), bal: d.fc.start});
+  // After the statement, each alert carries Capitec's balance: plot those days too instead of a straight line to today.
+  const lastSt = d.tx.length ? d.tx[d.tx.length - 1].date : '';
+  for (const t of d.liveOpen.filter((x) => x.avail != null && x.date > lastSt).sort((a, b) => String(a.received).localeCompare(String(b.received)))) seen.set(t.date, t.avail);
+  for (const [date, bal] of [...seen].sort((a, b) => a[0].localeCompare(b[0]))) pts.push({date, bal});
+  if (d.fc && d.fc.bankAsOf) { if (pts.length && pts[pts.length - 1].date === todayISO()) pts.pop(); pts.push({date: todayISO(), bal: d.fc.start}); }
   const since = new Date(B.D(todayISO()).getTime() - 183 * 864e5).toISOString().slice(0, 10), p = pts.filter((x) => x.date >= since);
   const el = $('#balChart'); if (p.length < 2) { el.innerHTML = '<p class="soft small">Add a statement to see your balance over time.</p>'; return; }
   const W = el.clientWidth || 600, H = 220, m = {t: 16, r: 8, b: 24, l: 8}, t0 = B.D(p[0].date).getTime(), t1 = B.D(p[p.length - 1].date).getTime();
@@ -2466,12 +2483,12 @@ function renderYear(d) {
   for (const el of $$('#year [data-to]')) countUp(el, +el.dataset.to);
 }
 function renderReview(d) {
-  const r = B.monthReview(d.all, S.month); if (!r) { $('#reviewCard').hidden = true; return; } $('#reviewCard').hidden = false;
+  const r = B.monthReview(d.all, S.month, d.t); if (!r) { $('#reviewCard').hidden = true; return; } $('#reviewCard').hidden = false;
   const pct = r.prevSpent ? Math.round((r.spent - r.prevSpent) / r.prevSpent * 100) : null, pm = r.prevMonth ? longMonth(r.prevMonth) : '';
   $('#revHead').textContent = `${longMonth(r.month)} in review`; $('#revNote').textContent = r.month === d.cur ? 'so far' : '';
   const row = (x, good) => `<div class="bill"><span class="d" style="color:var(--${good ? 'good' : 'bad'})">${good ? '▼' : '▲'}</span><span>${esc(x.category)} <span class="soft small">${R(x.before)} → ${R(x.now)}</span></span><span class="num" style="font-weight:600;color:var(--${good ? 'good' : 'bad'})">${good ? '−' : '+'}${R(Math.abs(x.diff))}</span></div>`;
   $('#review').innerHTML = `<div class="rv-figs"><div><small>Money in</small><b class="num" data-to="${r.income}">${R(r.income)}</b></div><div><small>Spent</small><b class="num" data-to="${r.spent}">${R(r.spent)}</b></div>
-    ${pct != null ? `<div><small>Against ${esc(pm)}</small><b class="num" style="color:var(--${pct > 0 ? 'bad' : 'good'})">${pct > 0 ? '+' : ''}${pct}%</b></div>` : ''}</div>
+    ${pct != null ? `<div><small>Against ${r.upto ? `1–${r.upto} ${esc(pm.split(' ')[0].slice(0, 3))}` : esc(pm)}</small><b class="num" style="color:var(--${pct > 0 ? 'bad' : 'good'})">${pct > 0 ? '+' : ''}${pct}%</b></div>` : ''}</div>
     <div class="rv-cols"><div><h4>Went up most</h4>${r.up.map((x) => row(x, false)).join('') || '<p class="soft small">Nothing went up.</p>'}</div>
     <div><h4>Went down most</h4>${r.down.map((x) => row(x, true)).join('') || '<p class="soft small">Nothing went down.</p>'}</div></div>
     ${r.top.length ? `<h4 style="margin-top:12px">Top places</h4><div class="podium">${r.top.map((x, i) => `<div class="pod p${i + 1}"><b class="num">${R(x.amount)}</b><span>${esc(x.label)}</span><i style="height:${Math.round(x.amount / r.top[0].amount * 100)}%"></i></div>`).join('')}</div>` : ''}`;
@@ -2483,7 +2500,8 @@ function renderWhatIf(d) {
   const base = B.goalDates(S.plan, d.t), next = B.whatIf(S.plan, d.t, extra), mo = (m) => (m ? `${MON[+m.slice(5) - 1]} ${m.slice(0, 4)}` : '5+ years');
   $('#wiVal').textContent = extra ? `+${R(extra)} a month to Goals` : 'Drag to save more each month';
   $('#wiList').innerHTML = base.filter((g) => !g.done).map((g) => { const n = next.find((x) => x.key === g.key) || g, sooner = g.month && n.month && n.month < g.month;
-    return `<div class="bill"><span class="d">${esc(g.name.split(' ')[0])}</span><span>${esc(g.goal || g.name)}</span><span class="num" style="font-weight:600">${mo(g.month)}${extra && sooner ? ` → <span style="color:var(--good)">${mo(n.month)}</span>` : ''}</span></div>`; }).join('') || '<p class="soft small">Every goal is already reached.</p>';
+    const pk = S.plan.pockets.find((x) => x.key === g.key) || {}, when = g.month ? mo(g.month) : +pk.monthly > 0 ? '5+ years' : 'No top-up set';
+    return `<div class="bill wi"><span>${esc(g.goal || g.name)}${g.goal && g.goal !== g.name ? ` <span class="soft small">${esc(g.name)}</span>` : ''}<span class="wi-bar"><i style="width:${Math.min(100, g.balance / g.target * 100).toFixed(1)}%;background:${COL[g.key] || 'var(--acc)'}"></i></span></span><span class="num" style="font-weight:600">${when}${extra && sooner ? ` → <span style="color:var(--good)">${mo(n.month)}</span>` : ''}</span></div>`; }).join('') || '<p class="soft small">Every goal is already reached.</p>';
 }
 let spendGen = 0;
 // Where the month's money went: one ring, a colour per category (the same colours as the icons everywhere else).
@@ -2569,10 +2587,11 @@ function renderPockets(d) {
   $('#pocketList').innerHTML = S.plan.pockets.map((p) => {
     const pct = p.target ? Math.min(100, p.balance / p.target * 100) : null;
     // The ring beside the balance already shows how far along it is; underneath, say what's left in plain words.
-    const extra = p.key === 'allangray' ? `<span class="soft small">${R(p.balance)} of the R46,000 yearly tax-free limit · ${R(Math.max(0, 46000 - p.balance))} still to use</span>`
+    const tf = p.key === 'allangray' ? B.tfsaUsed(d.all, S.plan, d.t) : null;
+    const extra = tf ? `<span class="soft small">${tf.used ? `${R(tf.used)} put in since 1 March of your R46,000 tax-free limit · ${R(tf.left)} still to use by end February.` : 'No payments in seen since 1 March. You can put in up to R46,000 by end February.'} Growth doesn't count towards it.</span>`
       : pct != null ? `<span class="soft small">${p.kind === 'spend' ? R(p.target) + ' a year' : p.balance >= p.target ? `Reached ${R(p.target)}${p.goal ? ' · ' + esc(p.goal) : ''}` : `${R(p.target - p.balance)} to go to ${R(p.target)}${p.goal ? ' · ' + esc(p.goal) : ''}`}</span>` : `<span class="soft small">Topped up every payday, spent by the next</span>`;
     return `<div class="card pocket" style="--c:${COL[p.key] || 'var(--line)'}"><div class="card-h" style="margin:0"><h3>${esc(p.name)}</h3><span class="tag">${esc(p.where)}</span></div>
-      <div class="pk-top"><div class="bal num">${R(p.balance)}</div>${(() => { const v = p.key === 'allangray' ? Math.min(100, p.balance / 46000 * 100) : pct; if (v == null) return ''; const c = 2 * Math.PI * 22;
+      <div class="pk-top"><div class="bal num">${R(p.balance)}</div>${(() => { const v = tf ? Math.min(100, tf.used / tf.limit * 100) : pct; if (v == null) return ''; const c = 2 * Math.PI * 22;
         return `<svg class="ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="none" stroke="color-mix(in oklab,var(--ink) 9%,transparent)" stroke-width="6"/><circle class="ring-v" cx="28" cy="28" r="22" fill="none" stroke="${COL[p.key] || 'var(--acc)'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c}" style="--to:${c * (1 - v / 100)}" transform="rotate(-90 28 28)"/><text x="28" y="32" text-anchor="middle">${Math.round(v)}%</text></svg>`; })()}</div>
       <p class="job">${esc(p.job)}</p>${extra}${(() => { const mv = (d.pf.flows.get(p.key) || []).slice(-3).reverse();
         const st = p.est ? `<span class="pk-auto est">Estimated from your transfers. It becomes exact when a pocket statement arrives, or tap Update once.</span>` : p.at && (p.where === 'Capitec' || d.pf.flows.has(p.key)) ? `<span class="pk-auto">Tracks itself from your transfers${p.at ? ` since ${fmtDay(p.at)}` : ''}</span>` : '';

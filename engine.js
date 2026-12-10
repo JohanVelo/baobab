@@ -540,14 +540,17 @@
   }
 
   // A month in review: in, out, against the month before, and what moved most.
-  function monthReview(txAll, month) {
+  // A month still running is compared with the same days of the month before (1-10 Dec against 1-10 Nov), never a whole month.
+  function monthReview(txAll, month, today) {
     const ms = monthsOf(txAll), i = ms.findIndex((m) => m.month === month), cur = ms[i], prev = i > 0 ? ms[i - 1] : null;
     if (!cur) return null;
-    const cats = (mo) => { const by = new Map(); for (const t of txAll) if (t.date.startsWith(mo) && t.amount < 0 && ['bills', 'everyday', 'wants'].includes(groupOf(t.category))) by.set(t.category, (by.get(t.category) || 0) - t.amount); return by; };
+    const upto = today && iso(today).slice(0, 7) === month ? +iso(today).slice(8, 10) : 31, inDays = (t) => +t.date.slice(8, 10) <= upto;
+    const cats = (mo) => { const by = new Map(); for (const t of txAll) if (t.date.startsWith(mo) && inDays(t) && t.amount < 0 && ['bills', 'everyday', 'wants'].includes(groupOf(t.category))) by.set(t.category, (by.get(t.category) || 0) - t.amount); return by; };
+    const prevPart = prev && upto < 31 ? monthsOf(txAll.filter((t) => t.date.startsWith(prev.month) && inDays(t)))[0] : prev;
     const a = cats(month), b = prev ? cats(prev.month) : new Map(), all = new Set([...a.keys(), ...b.keys()]);
     const moves = [...all].map((c) => ({category: c, now: Math.round(a.get(c) || 0), before: Math.round(b.get(c) || 0)})).map((x) => ({...x, diff: x.now - x.before})).sort((x, y) => y.diff - x.diff);
     const shops = new Map(); for (const t of txAll) if (t.date.startsWith(month) && t.amount < 0 && ['everyday', 'wants'].includes(groupOf(t.category))) shops.set(t.merchant, (shops.get(t.merchant) || 0) - t.amount);
-    return {month, income: Math.round(cur.income), spent: Math.round(cur.spent), prevSpent: prev ? Math.round(prev.spent) : null, prevMonth: prev ? prev.month : null,
+    return {month, income: Math.round(cur.income), spent: Math.round(cur.spent), prevSpent: prev ? Math.round(prevPart ? prevPart.spent : 0) : null, prevMonth: prev ? prev.month : null, upto: upto < 31 ? upto : null,
       up: moves.filter((x) => x.diff > 0).slice(0, 3), down: moves.filter((x) => x.diff < 0).slice(-3).reverse(),
       top: [...shops].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([m, v]) => ({label: labelOf(m), amount: Math.round(v)}))};
   }
@@ -993,6 +996,16 @@
   // Everything the app and the server reason with, built the same way in both: your statements with your own fixes,
   // live alerts (pocket moves, misreads held back), cash you logged, and money you only passed on.
   // st: {tx, live, plan, overrides, cash}. Side-effect free.
+  // Tax-free savings: SARS counts what you put in from 1 March to end February (R46,000 from March 2026), never growth.
+  // Counted from debit orders and transfers into the tax-free pocket that the app can see.
+  const TFSA_YEAR = 46000;
+  function tfsaUsed(all, plan, today, key = 'allangray') {
+    const y = today.getUTCMonth() >= 2 ? today.getUTCFullYear() : today.getUTCFullYear() - 1, from = `${y}-03-01`, to = `${y + 1}-02-29`;
+    let used = 0;
+    for (const t of all) if (t.date >= from && t.date <= to && t.amount < 0 && (/allan ?gray|tax ?free/i.test(t.description + ' ' + t.merchant) || (t.between && t.between[1] === key))) used -= t.amount;
+    for (const m of plan.moves || []) if (m.to === key && (plan.done_moves || []).includes(m.id) && m.date >= from && m.date <= to && !all.some((t) => t.between && t.between[1] === key && t.date === m.date)) used += +m.amount;
+    return {used: Math.round(used), limit: TFSA_YEAR, left: Math.max(0, TFSA_YEAR - Math.round(used)), from, ends: `${y + 1}-02-28`};
+  }
   // A card hold (Capitec "Pre Authorisation") that the shop let go comes back with no alert. Matched to its hold, it cancels that spend
   // instead of looking like income.
   const HOLD = /pre[- ]?auth/i;
@@ -1044,7 +1057,7 @@
     const all = passOn(allTx(tx, [...rc.open.filter((x) => !x.suspect), ...manual]));
     return {tx, liveTx, rc, manual, all, gaps, suspects: rc.open.filter((x) => x.suspect)};
   }
-  const api = {view, doubles, livePocket, passOn, balanceGaps, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
+  const api = {view, doubles, tfsaUsed, TFSA_YEAR, livePocket, passOn, balanceGaps, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
     nextPayday, project, checklist, monthsOf, fullMonths, categoryAverages, recurring, funSpend, budgetStatus, nudges,
     toTransactions, merge, monthName, MONTHS, iso, D,
     cycle, liveToTx, reconcile, allTx, spentBetween, upcoming, safeToSpend, forecast, newCharges, goalDates, weekSummary, paydayOn};
