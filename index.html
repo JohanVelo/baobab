@@ -223,6 +223,12 @@ body:has(#selBar) .fab{opacity:0;pointer-events:none;transform:scale(.8) transla
 .co-leaks{list-style:none;margin:0;padding:0;display:grid}.co-leaks li{display:flex;gap:14px;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .co-leaks em{display:grid;flex:none;white-space:nowrap;color:var(--warn,#e8a33d)}.co-leaks li>div{flex:1}.co-leaks em small{font-size:11px;font-weight:500;color:var(--soft)}
 .co-save{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in oklab,var(--good) 12%,transparent)}
+.hero .nextplan.due{border-bottom:0;padding-bottom:10px}.hero .nextplan.due b{color:var(--good)}
+.bonus .co-steps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.bonus{border:1px solid color-mix(in oklab,var(--good) 32%,transparent);background:linear-gradient(180deg,color-mix(in oklab,var(--good) 8%,var(--raise)),var(--raise) 65%)}.bn-sub{margin:-2px 0 8px}
+.co-steps li.ok{opacity:.62}.co-steps li.ok em{color:var(--good)}.co-steps u{display:block;height:4px;border-radius:4px;margin-top:4px;text-decoration:none;background:linear-gradient(90deg,var(--c) var(--w),color-mix(in oklab,var(--ink) 10%,transparent) 0)}
+.ib-top small{display:block;font-size:13px;font-weight:400;color:var(--soft);margin-top:2px}.ib-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.ib-grid .chip{display:flex;align-items:center;gap:9px;justify-content:flex-start;min-height:44px;white-space:nowrap}.ib-grid .chip i{flex:none;width:9px;height:9px;border-radius:3px;background:var(--cc)}
+.ib-foot{display:flex;justify-content:space-between;margin-top:14px}@media(min-width:700px){.ib-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #lock{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(120% 80% at 50% 110%,color-mix(in oklab,var(--sig) 22%,var(--bg)),var(--bg) 60%);animation:lockIn .25s var(--e-out) both}html.locked #lock[hidden]{display:grid}@keyframes lockIn{from{opacity:0}}
 html.cover body>*:not(#lock){filter:blur(24px);opacity:.15}
 #lock[hidden]{display:none}#lock .lk{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:24px}#lock .lk img{width:72px;height:72px;border-radius:18px;box-shadow:0 20px 50px -20px #000}
@@ -564,13 +570,14 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
         <div class="tree" id="tree" role="img" aria-label="This pay cycle, day by day"></div>
       </div>
       <div class="card whatsnew" id="whatsNew" hidden><div class="card-h"><h2>New in this update</h2><button class="link" id="wnOk">Got it</button></div>
-        <ul class="wn"><li><i style="--cc:var(--warn,#e8a33d)"></i><span><b>Charged twice?</b> Same shop, same amount minutes apart, or a monthly bill twice: it shows on Today with how to get the money back, and your phone gets a warning.</span></li>
-        <li><i style="--cc:var(--good)"></i><span><b>Totals match Capitec to the cent.</b> Fees and payments that never sent an alert are filled in from the balance on each alert.</span></li>
-        <li><i style="--cc:var(--ag)"></i><span><b>Card holds.</b> Amounts the shop is holding say "On hold", and a hold that's let go cancels the spend.</span></li>
-        <li><i style="--cc:oklch(.75 .12 205)"></i><span><b>Clearer shop names:</b> Locomotive Coffee, Ster-Kinekor, Dis-Chem.</span></li></ul></div>
+        <ul class="wn"><li><i style="--cc:var(--good)"></i><span><b>Right again after your December salary.</b> Pay that lands early or through another bank now starts your new pay cycle.</span></li>
+        <li><i style="--cc:var(--warn,#e8a33d)"></i><span><b>Declined, refunded, paid from a pocket.</b> Each is read for what it is. A refund shows as on its way until it lands.</span></li>
+        <li><i style="--cc:var(--ag)"></i><span><b>Moves tick themselves off.</b> Transfer to a pocket in Capitec and the payday step is done here too.</span></li>
+        <li><i style="--cc:oklch(.75 .12 205)"></i><span><b>Statements find themselves again,</b> every morning and when you open the app.</span></li></ul></div>
       <div class="card lockp" id="lockPrompt" hidden><div class="lockp-i" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.6 1 4.4 1 6 0"/></svg></div>
         <div style="flex:1;min-width:0"><b>Lock it with Face ID</b><p class="soft small">Only your face opens your money on this phone. Leave the app for 30 seconds and it locks again.</p>
         <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sm" id="lockPromptOn">Turn on Face ID</button><button class="btn ghost sm" id="lockPromptNo">Not now</button></div></div></div>
+      <div class="card bonus" id="bonusCard" hidden role="region" aria-labelledby="bonusTitle"></div>
       <div class="card dbl" id="dblCard" hidden role="region" aria-labelledby="dblTitle"><div class="card-h"><h2 id="dblTitle">Charged twice?</h2><span class="soft small" id="dblNote"></span></div><div id="dbl"></div></div>
       <div class="card inbox" id="inboxCard" hidden><div class="card-h"><h2>To review</h2><span class="soft small" id="inboxNote"></span></div><div id="inbox"></div></div>
       <div class="card" id="movesCard" hidden><div class="card-h"><h2>Latest money moves</h2><span class="soft small" id="movesNote"></span></div><div id="moves"></div><div class="moves-foot" id="movesFoot"></div></div>
@@ -770,13 +777,13 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
   const BRANDS = {'steam': 'Steam', 'playstation': 'PlayStation', 'psn': 'PlayStation', 'ster kinekor': 'Ster-Kinekor',
     'chess.com': 'Chess.com', 'hollywoodbets': 'Hollywoodbets', 'yesplay': 'YesPlay', 'oculus': 'Oculus',
     'apple.com': 'Apple (Claude, iCloud+, apps)', 'uber eats': 'Uber Eats', 'netflix': 'Netflix', 'spotify': 'Spotify',
-    'takealot': 'Takealot', 'disc prem': 'Discovery medical aid', 'ceyboxx': 'Ceyboxx CrossFit', 'wispr': 'Wispr',
+    'takealot': 'Takealot', 'sixty60': 'Checkers Sixty60', 'disc prem': 'Discovery medical aid', 'ceyboxx': 'Ceyboxx CrossFit', 'wispr': 'Wispr',
     'microsoft': 'Microsoft', 'afriforum': 'AfriForum', 'amazon prime': 'Amazon Prime', 'lego': 'Lego', 'wow (': 'Wow internet'};
   const PREFIXES = /^(recurring card purchase|online purchase|eft debit order|debit order|banking app( external)?( payshap)?( immediate)?( payment| transfer)?( to)?|payshap payment( received)?|card purchase|pos purchase|international online purchase|apple pay purchase)\s*(\(\d+\))?\s*:?\s*/i;
   const NOISE = /\(card \d+\)|\([^)]*\d{4,}[^)]*\)|\bdigital\b$|\b(?=\w*\d)\w{6,}\b|\d{6,}|\brtc\b|[_*#]+/gi;
 
   function merchantOf(description) {
-    const low = description.toLowerCase();
+    const low = description.toLowerCase().replace(/sterkinekor/g, 'ster kinekor');
     if (!low.includes('fee')) {
       if (low.includes('recurring') && low.includes('uber') && !low.includes('eats')) return 'uber one';
       for (const k of Object.keys(BRANDS)) if (low.includes(k)) return k.replace(/[ (]+$/, '');
@@ -809,16 +816,16 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     ['Medical aid', ['disc prem', 'discovery health', 'momentum health', 'bonitas', 'medshield'], ['medical aid']],
     ['Gym', ['ceyboxx', 'crossfit', 'virgin active', 'planet fitness'], []],
     ['Betting', ['hollywoodbets', 'yesplay', 'betway', 'supabets', 'lottostar', 'sportingbet'], ['betting']],
-    ['Games & fun', ['steam', 'playstation', 'psn', 'oculus', 'meta quest', 'xbox', 'nintendo', 'epic games', 'chess.com', 'riot', 'ster-kinekor', 'nu metro'],
+    ['Games & fun', ['mr vinyl', 'steam', 'playstation', 'psn', 'oculus', 'meta quest', 'xbox', 'nintendo', 'epic games', 'chess.com', 'riot', 'ster-kinekor', 'ster kinekor', 'sterkinekor', 'nu metro'],
       ['software/games', 'movies', 'sport & hobbies', 'entertainment', 'activities', 'going out']],
     ['Subscriptions', ['netflix', 'spotify', 'apple.com', 'icloud', 'wispr', 'amazon prime', 'microsoft', 'youtube', 'disney', 'showmax', 'dstv', 'uber one', 'claude', 'openai', 'google one'],
       ['subscriptions', 'digital subscriptions']],
     ['Internet & phone', ['wow', 'vodacom', 'mtn', 'telkom', 'cell c', 'rain ', 'afrihost', 'webafrica'], ['cellphone', 'internet']],
     ['Memberships & donations', ['afriforum', 'solidariteit'], ['donations']],
     ['Bank fees', ['notification fee', 'admin fee', 'monthly fee', 'service fee'], ['fees']],
-    ['Eating out', ['uber eats', 'mr d', 'kfc', 'mcdonald', 'nando', 'spur', 'steers', 'debonairs', 'wimpy', 'ocean basket', 'vida e', 'caffe', ' cafe', 'coffee', ' coff ', 'restaurant', 'pizza', 'burger', 'sushi', 'grill', 'roman', 'mugg', 'bean', 'wine estate', 'vergelegen', 'tapas', 'bistro', 'kitchen', 'bakery', 'col\'cacchio', 'rocomamas', 'hussar', 'tasha', 'seattle coffee', 'bootlegger', 'pizza hut', 'burger king', 'chicken licken', 'galito', 'fishaways', 'mochachos', 'bar ', 'pub', 'tavern', 'brewery'], ['restaurants', 'takeaways', 'alcohol']],
-    ['Groceries', ['checkers', 'pick n pay', 'pnp ', 'woolworths', 'spar', 'shoprite', 'usave', 'food lover', 'boxer', 'makro', 'ok foods', 'superspar', 'kwikspar', 'fruit & veg', 'bottle store', 'tops'], ['groceries']],
-    ['Fuel & transport', ['engen', 'shell', 'bp ', 'sasol', 'caltex', 'total ', 'uber trip', 'bolt', 'gautrain', 'astron', 'puma ', 'myciti', 'golden arrow', 'parking', 'sanral', 'toll', 'tyre', 'midas', 'autozone'], ['fuel', 'transport', 'parking', 'toll', 'vehicle']],
+    ['Eating out', ['uber eats', 'mr d', 'kfc', 'mcdonald', 'nando', 'spur', 'steers', 'debonairs', 'wimpy', 'ocean basket', 'vida e', 'caffe', ' cafe', 'coffee', ' coff ', 'restaurant', 'pizza', 'burger', 'sushi', 'grill', 'roman', 'mugg', 'bean', 'wine estate', 'vergelegen', 'blaauwklippen', 'fancy franks', 'tapas', 'bistro', 'kitchen', 'bakery', 'col\'cacchio', 'rocomamas', 'hussar', 'tasha', 'seattle coffee', 'bootlegger', 'pizza hut', 'burger king', 'chicken licken', 'galito', 'fishaways', 'mochachos', 'bar ', 'pub', 'tavern', 'brewery'], ['restaurants', 'takeaways', 'alcohol']],
+    ['Groceries', ['checkers', 'sixty60', 'pick n pay', 'pnp ', 'woolworths', 'spar', 'shoprite', 'usave', 'food lover', 'boxer', 'makro', 'ok foods', 'superspar', 'kwikspar', 'fruit & veg', 'bottle store', 'tops'], ['groceries']],
+    ['Fuel & transport', ['rtmc', 'natis', 'engen', 'shell', 'bp ', 'sasol', 'caltex', 'total ', 'uber trip', 'bolt', 'gautrain', 'astron', 'puma ', 'myciti', 'golden arrow', 'parking', 'sanral', 'toll', 'tyre', 'midas', 'autozone'], ['fuel', 'transport', 'parking', 'toll', 'vehicle']],
     ['Health & care', ['clicks', 'dis-chem', 'dischem', 'pharmacy'], ['pharmacy', 'personal care', 'doctors']],
     ['Home', ['builders', 'leroy merlin', 'game stores', 'mr price home'], ['home', 'furniture', 'garden', 'electricity']],
     ['Clothing', ['h&m', 'cotton on', 'mr price', 'superbalist', 'sportscene', 'totalsports'], ['clothing']],
@@ -885,6 +892,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
       if (t.between) { const [a, b] = t.between, v = Math.abs(t.amount); ids.set(t.id, a);
         for (const [k, amt] of [[a, -v], [b, v]]) { if (!flows.has(k)) flows.set(k, []); flows.get(k).push({date: t.date, amount: amt, id: t.id, other: k === a ? b : a, time: t.received || ''}); }
         continue; }
+      if (t.acct) { if (!flows.has(t.acct)) flows.set(t.acct, []); flows.get(t.acct).push({date: t.date, amount: t.amount, id: t.id, other: 'out', shop: t.merchant, time: t.received || ''}); continue; }
       const name = transferTarget(t); if (!name) continue;
       const p = pocketFor(name, pockets);
       if (p) { ids.set(t.id, p.key); if (!flows.has(p.key)) flows.set(p.key, []); flows.get(p.key).push({date: t.date, amount: -t.amount, id: t.id, time: t.received || ''}); continue; }
@@ -1016,7 +1024,10 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
   }
 
   function checklist(plan, today, ticks = new Set()) {
-    const pay = nextPayday(today, plan.payday), ym = iso(pay).slice(0, 7), skip = (plan.skip_monthly || {})[ym] || [], horizon = iso(addMonths(pay, 1));
+    let pay = nextPayday(today, plan.payday);
+    const lp = plan.lastPay ? D(plan.lastPay) : null, ym = iso(pay).slice(0, 7);
+    if (lp && lp <= today && lp < pay && (pay - lp) / 864e5 <= 14) pay = lp;  // this month's salary is already in: the moves are due now
+    const skip = (plan.skip_monthly || {})[ym] || [], horizon = iso(addMonths(pay, 1));
     const steps = plan.moves.filter((m) => m.date <= horizon && (m.date >= iso(today) || !plan.done_moves.includes(m.id)))
       .map((m) => ({id: m.id, date: m.date, from: m.from, to: m.to, amount: m.amount, label: m.note, auto: false, done: plan.done_moves.includes(m.id)}));
     for (const p of plan.pockets) {
@@ -1027,7 +1038,16 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     }
     steps.sort((a, b) => a.date.localeCompare(b.date) || b.amount - a.amount);
     const left = plan.take_home - steps.filter((s) => s.from === 'main' && (s.auto || s.date <= iso(pay))).reduce((a, s) => a + s.amount, 0);
-    return {pay, days: Math.round((pay - today) / 864e5), steps, left};
+    return {pay, days: Math.max(0, Math.round((pay - today) / 864e5)), steps, left};
+  }
+
+  // Money moved from your main account into each pocket since a day, and payday steps ticked off by those transfers.
+  function movedIn(flows, since) {
+    const m = {}; for (const [k, l] of flows) for (const f of l) if (f.amount > 0 && f.date >= since && (!f.other || f.other === 'main')) m[k] = (m[k] || 0) + f.amount; return m;
+  }
+  function tickMoves(cl, flows) {
+    const from = iso(new Date(cl.pay.getTime() - 2 * 864e5)), m = movedIn(flows, from);
+    return {...cl, steps: cl.steps.map((s) => (!s.done && s.auto && s.from === 'main' && s.amount > 0 && (m[s.to] || 0) >= s.amount * 0.95 ? {...s, done: true, seen: true} : s))};
   }
 
   /* ---------------- insights ---------------- */
@@ -1037,7 +1057,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
   function monthsOf(tx) {
     const by = new Map();
     for (const t of tx) {
-      const g = groupOf(t.category); if (g === 'internal') continue;
+      const g = groupOf(t.category); if (g === 'internal' || t.passOn) continue;  // money you only passed on was never income or spending
       const k = t.date.slice(0, 7); if (!by.has(k)) by.set(k, {month: k, income: 0, salary: 0, spent: 0, bills: 0, everyday: 0, wants: 0});
       const m = by.get(k);
       if (g === 'income') { m.income += t.amount; if (t.category === 'Salary') m.salary += t.amount; }
@@ -1157,6 +1177,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
   function refunds(tx) {
     const cat = new Map();
     return tx.map((t) => {
+      if (t.inferred) return t;
       if (t.amount < 0) { cat.set(t.merchant, t.category); return t; }
       if (t.category === 'Other income' && cat.has(t.merchant) && !['internal', 'income'].includes(groupOf(cat.get(t.merchant)))) return {...t, category: cat.get(t.merchant), refund: true};
       return t;
@@ -1195,7 +1216,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     const ms = monthsOf(txAll), i = ms.findIndex((m) => m.month === month), cur = ms[i], prev = i > 0 ? ms[i - 1] : null;
     if (!cur) return null;
     const upto = today && iso(today).slice(0, 7) === month ? +iso(today).slice(8, 10) : 31, inDays = (t) => +t.date.slice(8, 10) <= upto;
-    const cats = (mo) => { const by = new Map(); for (const t of txAll) if (t.date.startsWith(mo) && inDays(t) && t.amount < 0 && ['bills', 'everyday', 'wants'].includes(groupOf(t.category))) by.set(t.category, (by.get(t.category) || 0) - t.amount); return by; };
+    const cats = (mo) => { const by = new Map(); for (const t of txAll) if (t.date.startsWith(mo) && inDays(t) && !t.passOn && t.amount < 0 && ['bills', 'everyday', 'wants'].includes(groupOf(t.category))) by.set(t.category, (by.get(t.category) || 0) - t.amount); return by; };
     const prevPart = prev && upto < 31 ? monthsOf(txAll.filter((t) => t.date.startsWith(prev.month) && inDays(t)))[0] : prev;
     const a = cats(month), b = prev ? cats(prev.month) : new Map(), all = new Set([...a.keys(), ...b.keys()]);
     const moves = [...all].map((c) => ({category: c, now: Math.round(a.get(c) || 0), before: Math.round(b.get(c) || 0)})).map((x) => ({...x, diff: x.now - x.before})).sort((x, y) => y.diff - x.diff);
@@ -1264,8 +1285,24 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
   // Read a bank notification. Capitec writes e.g. "Purchase -R612.00 from MAIN ACCOUNT; Ref BEX VERGELEGEN Cape Town ZA;
   // Avail R2 870.11; 20-Nov." The shop is the Ref, "from MAIN ACCOUNT" is your own account, Avail is your balance after.
   // Returns null for anything without an amount (OTPs, logins, promotions).
+  // Not every Capitec alert is money that moved. declined: nothing left the account. refund: promised, not here yet.
+  // confirm: the proof of a payment that has its own alert. prompt: a card purchase waiting for your approval.
+  function alertKind(text) {
+    const t = String(text || '');
+    if (/\b(was|were|been|is) (declined|unsuccessful|rejected|not (approved|successful))\b|declined transaction/i.test(t)) return 'declined';
+    if (/pending refund|refund is pending/i.test(t)) return 'refund';
+    if (/\bhas made a payment of\b.*\bto account\b/i.test(t)) return 'confirm';
+    if (/\babout to make a purchase\b/i.test(t)) return 'prompt';
+    return 'money';
+  }
+  // The amount and shop in a declined, promised-refund or approval alert.
+  function alertFacts(raw) {
+    const t = String(raw || '').replace(/\s+/g, ' '), a = t.match(/R\s?(\d+(?:[ ,\u00a0]\d{3})*(?:[.,]\d{2})?)/i), w = t.match(/\b(?:requested from|purchase of R[\s\d.,]+ at|at)\s+(.+?)(?=\s+(?:was|on|for)\b|[;,]|\. |$)/i);
+    return a ? {amount: amountOf(a[1]), merchant: merchantOf(w ? w[1] : 'capitec')} : null;
+  }
   function readNotification(title, body) {
     const t = (String(title || '') + ' ' + String(body || '')).replace(/\s+/g, ' ').trim();
+    if (/declined|refund/.test(alertKind(t))) return null;
     if (/\b(OTP|one[- ]time pin|log ?in|sign(ed)? in|password|verification code)\b/i.test(t)) return null;
     const NUM = '(-?\\d+(?:[ ,\\u00a0]\\d{3})*(?:[.,]\\d{2})?)(?!\\d)';
     const av = t.match(new RegExp('\\b(?:avail(?:able)?|bal(?:ance)?)\\b[^R\\d;-]{0,14}(-?)\\s?R\\s?' + NUM, 'i'));
@@ -1296,13 +1333,21 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
 
   // Live entries (Apple Pay taps, notifications) become provisional transactions until a statement covers them.
   // The shop is re-read from the original notification, and the category is learnt from your statement history.
-  function liveToTx(live, overrides = {}, history = []) {
+  function liveToTx(live, overrides = {}, history = [], employer = '') {
     const known = new Map();
     for (const t of history) if (t.amount < 0 && t.category && t.category !== 'Other') {
       const k = merchantOf(t.description || ''); known.set(k, t.category); known.set(k.split(' ').slice(0, 2).join(' '), t.category); if (k.split(' ')[0].length > 3) known.set('w:' + k.split(' ')[0], t.category);
     }
     // The Apple Pay Shortcut can hand over "R89,99" as 8999 (the comma lost). When the same purchase also came in
     // as a Capitec alert, that copy is exactly 100x one of them: drop it rather than count R8,999 of spending.
+    const at = (l) => new Date(l.received || 0).getTime(), kinds = new Map(live.map((l) => [l.id, l.raw ? alertKind(l.raw) : 'money']));
+    live = live.filter((l) => {
+      const k = kinds.get(l.id);
+      if (l.raw && l.source === 'capitec' && !readNotification('', l.raw)) return false;  // declined, promised refunds, adverts
+      if (k !== 'confirm' && k !== 'prompt') return true;
+      // The real alert for the same amount came too: that one counts, this one doesn't.
+      return !live.some((x) => x !== l && kinds.get(x.id) === 'money' && (x.direction || 'out') === (l.direction || 'out') && Math.abs(+x.amount - +l.amount) < 0.011 && Math.abs(at(x) - at(l)) <= 30 * 6e4);
+    });
     const caps = live.filter((l) => l.raw && readNotification('', l.raw));
     live = live.filter((l) => {
       if (l.raw && readNotification('', l.raw)) return true;
@@ -1314,10 +1359,10 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
       // Capitec's own words beat whatever number the phone passed along.
       const amount = (l.direction === 'in' ? 1 : -1) * Math.abs(n && n.amount > 0 ? n.amount : +l.amount), d = (l.date || '').slice(0, 10);
       const desc = String((n && n.merchant !== 'Capitec' && n.merchant) || l.merchant || 'Card purchase'), merchant = merchantOf(desc);
-      let category = categorise(desc, '', amount, overrides);
+      let category = categorise(desc, '', amount, overrides, employer);
       if (category === 'Other' && !overrides[merchant]) category = known.get(merchant) || known.get(merchant.split(' ').slice(0, 2).join(' ')) || known.get('w:' + merchant.split(' ')[0]) || category;
       return {id: 'live:' + l.id, liveId: l.id, date: d, description: desc, merchant, bankCategory: '', category, amount, balance: null,
-        live: true, raw: l.raw || '', source: l.source || 'live', received: l.received || '', avail: n && n.avail != null ? n.avail : null, ...(HOLD.test(l.raw || '') ? {hold: true} : {})};
+        live: true, raw: l.raw || '', source: l.source || 'live', received: l.received || '', avail: n && n.avail != null ? n.avail : null, ...(/pre[- ]?auth/i.test(l.raw || '') ? {hold: true} : {})};
     });
   }
   // A live entry is covered by the statement when the same amount appears 0-4 days later.
@@ -1338,12 +1383,24 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     const lastStmt = tx.length ? tx[tx.length - 1].date : '';
     const used = new Set(), matched = [], open = [];
     for (const l of live) {
+      // Pocket-only money is never on your main account statement, so a statement can't confirm or replace it.
+      if (l.between || l.acct) { open.push(l); continue; }
       const hit = tx.findIndex((t, i) => !used.has(i) && Math.abs(t.amount - l.amount) < 0.011 && t.date >= l.date && (D(t.date) - D(l.date)) / 864e5 <= 4);
       if (hit >= 0) { used.add(hit); matched.push(l); }
       else if (!lastStmt || l.date >= lastStmt) open.push(l);
       else matched.push(l); // older than the statement and never matched: the statement is the truth
     }
     return {open, matched};
+  }
+  // The live entries a statement now covers (safe to drop once it is saved).
+  function covered(tx, live, overrides, plan) {
+    return reconcile(tx, liveToTx(live, overrides, [], (plan || {}).employer).map((x) => livePocket(x, (plan || {}).pockets || []))).matched.map((l) => l.liveId);
+  }
+  // The day your salary landed: your employer's latest payment in the last 45 days. An early December salary starts the new pay cycle early.
+  function salaryLanded(all, plan, today) {
+    const since = iso(new Date(today.getTime() - 45 * 864e5)), usual = +plan.take_home || 0;
+    const hit = all.filter((x) => x.category === 'Salary' && x.date >= since && x.date <= iso(today) && x.amount >= Math.max(3000, usual * 0.6)).pop();
+    return hit ? {date: hit.date, amount: hit.amount} : null;
   }
   const allTx = (tx, liveOpen) => [...tx, ...liveOpen].sort((a, b) => a.date.localeCompare(b.date));
 
@@ -1393,7 +1450,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     if (!last) return null;
     const c = cycle(plan, today);
     // Capitec's own "Avail" figure in the newest notification beats statement + live arithmetic.
-    liveOpen = liveOpen.filter((l) => !l.between);  // pocket → pocket moves never touch the main account
+    liveOpen = liveOpen.filter((l) => !l.between && !l.acct);  // pocket → pocket moves never touch the main account
     let k = -1; liveOpen.forEach((l, i) => { if (l.avail != null) k = i; });
     let bal = k >= 0 ? liveOpen[k].avail + liveOpen.slice(k + 1).reduce((a, l) => a + l.amount, 0) : last.balance + liveOpen.reduce((a, l) => a + l.amount, 0);
     const start = Math.round(bal * 100) / 100, bankAsOf = k >= 0 ? liveOpen[k].received || liveOpen[k].date : null;
@@ -1591,7 +1648,18 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
   }
   // Capitec also alerts you when money moves between your own accounts. Those are pocket moves, never spending:
   // main → pocket, pocket → main, or pocket → pocket (which never touches your main account or its balance).
+  // "Payment -R250.00 from Emergency": paid straight out of a savings pocket. Real spending, but your main account and its
+  // balance never moved, and "Avail" is that pocket's balance. Also interest or deposits "into Emergency".
+  function pocketPay(raw, pockets) {
+    const t = String(raw || '').replace(/\s+/g, ' ');
+    if (/\btransfer\b\s*R/i.test(t)) return null;
+    const m = t.match(/\b(?:from|into)\s+([^;]+?)\s*;\s*(?:Ref|Avail)\b/i); if (!m) return null;
+    const n = m[1].replace(/\b(savings?|pocket|plan)\b/gi, ' ').trim(), p = pocketFor(n, pockets) || pocketFor(m[1], pockets);
+    return p ? p.key : null;
+  }
   function livePocket(t, pockets) {
+    const pk = t.raw ? pocketPay(t.raw, pockets) : null;
+    if (pk) return {...t, acct: pk, avail: null, pocketAvail: t.avail != null ? {key: pk, value: t.avail, time: t.received || '', date: t.date} : null, ...(pk !== 'wants' ? {oneoff: true} : {})};
     const mv = t.raw ? pocketMove(t.raw, pockets) : null; if (!mv) return t;
     const nm = (k) => (pockets.find((p) => p.key === k) || {}).name || k, v = Math.abs(t.amount);
     if (mv.from === 'main') return {...t, description: `Transfer to ${nm(mv.to)}`, merchant: `TRANSFER TO ${nm(mv.to).toUpperCase()}`, category: 'Pocket transfer', amount: -v};
@@ -1616,7 +1684,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
   // no alert covered: usually bank fees of R1-R3, sometimes a payment whose alert never reached the app.
   // liveTx: after pocket moves are worked out, in the order they arrived. Returns [{before, amount, date, received}].
   function balanceGaps(liveTx) {
-    const xs = liveTx.filter((t) => !t.between && t.received).slice().sort((a, b) => (a.received < b.received ? -1 : 1)), out = [];
+    const xs = liveTx.filter((t) => !t.between && !t.acct && t.received).slice().sort((a, b) => (a.received < b.received ? -1 : 1)), out = [];
     let bal = null;
     const near = (x, y) => Math.abs(x - y) < 0.5;
     for (let i = 0; i < xs.length; i++) {
@@ -1633,12 +1701,29 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     }
     return out;
   }
+  // What a gap is, given the declined attempts, approvals, card holds and promised refunds around it. Returns the entries to show.
+  function explainGap(g, liveTx, hints) {
+    const base = gapTx(g); if (base.dbl) return [base];
+    const when = new Date(g.received).getTime(), recent = (h, days) => { const d = when - new Date(h.received).getTime(); return d > 0 && d <= days * 864e5; };
+    const rest = (left) => (Math.abs(left) < 0.01 ? [] : [{...gapTx({...g, by: null, amount: Math.round(left * 100) / 100}), id: base.id + ':rest'}]);
+    if (g.amount < 0) {  // declined, then paid on a second try that never sent an alert
+      const h = hints.filter((x) => x.kind === 'declined' && recent(x, 4) && -g.amount - x.amount >= -0.01 && -g.amount - x.amount <= 15).pop();
+      if (h) return [{...base, date: h.date || base.date, description: 'Paid after it was declined first (no alert for it)', merchant: h.merchant, category: h.category, amount: -h.amount}, ...rest(g.amount + h.amount)];
+      return [base];
+    }
+    const fits = (a) => a - g.amount >= -0.01 && a - g.amount <= 15;  // a small fee may have gone off in the same stretch
+    const h = liveTx.slice().reverse().find((t) => t.amount < 0 && /pre[- ]?auth|about to make a purchase/i.test(t.raw || '') && fits(-t.amount) && recent(t, 14));
+    if (h) return [{...base, description: h.hold ? 'Hold released' : "Didn't go through", merchant: h.merchant, category: h.category, refund: true, releases: h.id, amount: -h.amount}, ...rest(g.amount + h.amount)];
+    const f = hints.filter((x) => x.kind === 'refund' && recent(x, 21) && fits(x.amount)).pop();
+    if (f) return [{...base, description: 'Refund', merchant: f.merchant, category: f.category, refund: true, amount: f.amount}, ...rest(g.amount - f.amount)];
+    return [base];
+  }
   function gapTx(g) {
     // The bank took exactly that payment's amount once more, with no alert: almost always a second charge.
     if (g.by && g.amount < -5 && Math.abs(g.amount - g.by.amount) < 0.011)
       return {id: 'gap:' + g.before, date: g.date, description: 'Second charge, no alert', merchant: g.by.merchant, bankCategory: '', category: g.by.category, amount: g.amount, balance: null,
         live: true, inferred: true, dbl: true, received: new Date(new Date(g.received).getTime() - 1).toISOString(), avail: null, raw: ''};
-    const fee = g.amount < 0 && -g.amount <= 5, bit = g.amount > 0 && g.amount <= 20;
+    const fee = g.amount < 0 && (-g.amount <= 5 || (-g.amount <= 15 && Number.isInteger(g.amount))), bit = g.amount > 0 && g.amount <= 20;
     return {id: 'gap:' + g.before, date: g.date, description: fee ? 'Bank fee (no alert for it)' : bit ? 'Small credit, likely interest' : g.amount < 0 ? 'Money out (no alert for it)' : 'Money in (no alert for it)',
       merchant: fee ? 'capitec fees' : 'no alert', bankCategory: '', category: fee ? 'Bank fees' : g.amount < 0 ? 'Other' : 'Other income', amount: g.amount, balance: null,
       live: true, inferred: true, received: new Date(new Date(g.received).getTime() - 1).toISOString(), avail: null, raw: ''};
@@ -1655,14 +1740,6 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     for (const t of all) if (t.date >= from && t.date <= to && t.amount < 0 && (/allan ?gray|tax ?free/i.test(t.description + ' ' + t.merchant) || (t.between && t.between[1] === key))) used -= t.amount;
     for (const m of plan.moves || []) if (m.to === key && (plan.done_moves || []).includes(m.id) && m.date >= from && m.date <= to && !all.some((t) => t.between && t.between[1] === key && t.date === m.date)) used += +m.amount;
     return {used: Math.round(used), limit: TFSA_YEAR, left: Math.max(0, TFSA_YEAR - Math.round(used)), from, ends: `${y + 1}-02-28`};
-  }
-  // A card hold (Capitec "Pre Authorisation") that the shop let go comes back with no alert. Matched to its hold, it cancels that spend
-  // instead of looking like income.
-  const HOLD = /pre[- ]?auth/i;
-  function released(g, liveTx) {
-    if (!(g.amount > 0) || g.dbl) return g;
-    const h = liveTx.slice().reverse().find((t) => t.amount < 0 && HOLD.test(t.raw || '') && Math.abs(t.amount + g.amount) < 0.011 && t.received < g.received && (new Date(g.received) - new Date(t.received)) / 864e5 <= 14);
-    return h ? {...g, description: 'Hold released', merchant: h.merchant, category: h.category, refund: true, releases: h.id} : g;
   }
   // Charged twice: the same shop and the same amount close together, or a monthly bill twice within 20 days.
   // A refund of that amount from the same shop afterwards settles it. 'seen' holds pairs you said were fine.
@@ -1695,19 +1772,24 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     const mark = (x) => (oo[x.id] || tg[x.id] ? {...x, ...(oo[x.id] ? {oneoff: true} : {}), ...(tg[x.id] ? {tag: tg[x.id]} : {})} : x);
     const tx = refunds(applyRules((st.tx || []).map((x) => (ov[x.merchant] ? {...x, category: ov[x.merchant]} : x)), rules, ov)).map(mark).map((x) => (sp[x.id] != null && x.amount < 0 ? {...x, full: x.amount, amount: -sp[x.id], split: true} : x));
     const fx = plan.fix || {}, fixAmt = (x) => (fx[x.id] != null ? {...x, amount: Math.sign(x.amount) * fx[x.id], fixed: true} : x);
-    let liveTx = flagSuspect(applyRules(liveToTx(st.live || [], ov, tx), rules, ov).map(mark).map((x) => livePocket(x, plan.pockets || [])).map(fixAmt), tx);
+    let liveTx = flagSuspect(applyRules(liveToTx(st.live || [], ov, tx, plan.employer), rules, ov).map(mark).map((x) => livePocket(x, plan.pockets || [])).map(fixAmt), tx);
     const pid = pocketFlows([...tx, ...liveTx], plan.pockets || [], today).ids, pmv = (x) => (pid.has(x.id) && x.category !== 'Pocket transfer' ? {...x, category: 'Pocket transfer', pocket: pid.get(x.id)} : pid.has(x.id) ? {...x, pocket: pid.get(x.id)} : x);
     for (let i = 0; i < tx.length; i++) tx[i] = pmv(tx[i]);
     liveTx = liveTx.map(pmv);
     // Fill what the alerts missed (fees, a lost alert), only after the last statement: statements already hold everything.
     const lastStmt = tx.length ? tx[tx.length - 1].date : '';
-    const gaps = balanceGaps(liveTx).filter((g) => g.date > lastStmt), gapIds = new Map(gaps.map((g) => [g.before, released(gapTx(g), liveTx)]));
-    if (gapIds.size) liveTx = liveTx.flatMap((t) => (gapIds.has(t.id) ? [mark(gapIds.get(t.id)), t] : [t]));
+    const hints = (st.live || []).map((l) => ({kind: alertKind(l.raw), received: l.received, date: String(l.date || '').slice(0, 10), ...(alertFacts(l.raw) || {})})).filter((h) => h.amount && (h.kind === 'declined' || h.kind === 'refund'))
+      .map((h) => ({...h, category: categorise(h.merchant, '', -h.amount, ov)})).sort((a, b) => (a.received < b.received ? -1 : 1));
+    const gaps = balanceGaps(liveTx).filter((g) => g.date > lastStmt), gapIds = new Map(gaps.map((g) => [g.before, explainGap(g, liveTx, hints)]));
+    if (gapIds.size) liveTx = liveTx.flatMap((t) => (gapIds.has(t.id) ? [...gapIds.get(t.id).map(mark), t] : [t]));
     const rc = reconcile(tx, liveTx), manual = manualTx(st.cash).map(mark);
-    const all = passOn(allTx(tx, [...rc.open.filter((x) => !x.suspect), ...manual]));
-    return {tx, liveTx, rc, manual, all, gaps, suspects: rc.open.filter((x) => x.suspect)};
+    const all = passOn(refunds(allTx(tx, [...rc.open.filter((x) => !x.suspect), ...manual])));
+    // Refunds a shop has promised that haven't landed yet (three weeks at most).
+    const from = iso(new Date(today.getTime() - 21 * 864e5));
+    const refundsDue = hints.filter((h) => h.kind === 'refund' && h.date >= from && !all.some((t) => t.amount > 0 && t.date >= h.date && Math.abs(t.amount - h.amount) < 0.011 && (t.refund || t.merchant === h.merchant)));
+    return {tx, liveTx, rc, manual, all, gaps, refundsDue, pay: salaryLanded(all, plan, today), suspects: rc.open.filter((x) => x.suspect)};
   }
-  const api = {view, doubles, tfsaUsed, TFSA_YEAR, livePocket, passOn, balanceGaps, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
+  const api = {movedIn, tickMoves, alertKind, alertFacts, covered, salaryLanded, view, doubles, tfsaUsed, TFSA_YEAR, livePocket, passOn, balanceGaps, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
     nextPayday, project, checklist, monthsOf, fullMonths, categoryAverages, recurring, funSpend, budgetStatus, nudges,
     toTransactions, merge, monthName, MONTHS, iso, D,
     cycle, liveToTx, reconcile, allTx, spentBetween, upcoming, safeToSpend, forecast, newCharges, goalDates, weekSummary, paydayOn};
@@ -1839,12 +1921,12 @@ function derive() {
   const t = today(); B.setNames(S.plan.names || {}); const W = S.plan.wallet || {}; B.setCashWallet(W.on);
   // Statements, live alerts, pocket moves, misreads held back, cash and money only passed on: built by the engine,
   // the same way the server builds it for your notifications.
-  const {tx, rc, all, suspects} = B.view({tx: S.tx, live: S.live, plan: S.plan, overrides: S.overrides, cash: S.cash}, t);
+  const {tx, rc, all, suspects, refundsDue, pay} = B.view({tx: S.tx, live: S.live, plan: S.plan, overrides: S.overrides, cash: S.cash}, t);
   const pf = syncPockets(all, t);
-  detectPay(all, t);
+  S.plan.lastPay = pay ? pay.date : null; S.plan.payAmount = pay ? pay.amount : 0;  // an early salary starts the new cycle early; a big one gets a plan in Spend wisely
   const safe = B.safeToSpend(all, S.plan, t), fc = B.forecast(tx, rc.open, S.plan, t);
-  const d = {t, tx, all, suspects, pf, liveOpen: rc.open, liveMatched: rc.matched, months: B.monthsOf(all), cur: all.length ? all[all.length - 1].date.slice(0, 7) : null,
-    cl: B.checklist(S.plan, t, new Set(S.ticks)), proj: B.project(S.plan, t, 14), safe, fc,
+  const d = {t, tx, all, suspects, refundsDue, pf, liveOpen: rc.open, liveMatched: rc.matched, months: B.monthsOf(all), cur: all.length ? all[all.length - 1].date.slice(0, 7) : null,
+    cl: B.tickMoves(B.checklist(S.plan, t, new Set(S.ticks)), pf.flows), proj: B.project(S.plan, t, 14), safe, fc,
     bc: tx.length ? B.billsCycle(tx, rc.open, safe.cycle.start, t, safe.cycle.end) : null,
     stored: S.plan.pockets.filter((p) => p.kind !== 'spend').reduce((a, p) => a + +p.balance, 0)};
   d.coach = B.coach(all, S.plan, t); autoPlan(d.coach);
@@ -1886,14 +1968,6 @@ document.addEventListener('click', (e) => {
   S.plan.fix = {...(S.plan.fix || {}), [id]: f.id === 'fixAmt' ? Math.round(-t.amount) / 100 : -t.amount};
   persist(['plan'], f.id === 'fixAmt' ? `Fixed to ${R(-t.amount / 100, 2)}` : 'Kept the amount'); closeSheet(); render();
 });
-// When did your salary actually land? Your employer's payment (or anything big from the same payer) in the last
-// 45 days. The pay cycle starts from that day, so an early December salary starts the new cycle early.
-function detectPay(all, t) {
-  const payers = new Set(S.tx.filter((x) => x.category === 'Salary' && x.amount > 0).map((x) => x.merchant.split(' ')[0])), since = B.iso(new Date(t - 45 * 864e5));
-  const usual = +S.plan.take_home || 0, hit = all.filter((x) => x.amount >= Math.max(5000, usual * 0.6) && x.date >= since && (x.category === 'Salary' || payers.has(x.merchant.split(' ')[0]))).pop();
-  S.plan.lastPay = hit ? hit.date : null;
-  S.plan.payAmount = hit ? hit.amount : 0;  // your latest salary: a much bigger one gets a plan in Spend wisely
-}
 // Tell the app when your next salary lands, and how much, if it's not the usual.
 function paySheet() {
   const np = S.plan.nextPay || {};
@@ -1976,7 +2050,7 @@ async function readStatement(buf, name) {
 async function addStatement(st, mail = {}) {
   if (S.sample) { S.sample = false; S.tx = []; S.live = []; S.plan = B.clonePlan(B.DEFAULT_PLAN); local.set({}); }
   const fresh = B.toTransactions(st, S.overrides, S.plan.employer);
-  const covered = B.reconcile(fresh, B.liveToTx(S.live, S.overrides)).matched.map((l) => l.liveId);
+  const covered = B.covered(fresh, S.live, S.overrides, S.plan);
   const r = await Store.importStatement({tx: fresh, liveIds: covered, messageId: mail.messageId, threadId: mail.threadId, name: mail.name, from: st.from, to: st.to});
   S.tx = B.merge(S.tx, fresh).tx; S.live = S.live.filter((l) => !covered.includes(l.id));
   return {...r, from: st.from, to: st.to};
@@ -2125,7 +2199,7 @@ function drawTree(d) {
   const tx = todayX == null ? x1 : todayX, anchor = tx > 330 ? 'end' : tx < 90 ? 'start' : 'middle';
   $('#tree').innerHTML = `<svg viewBox="0 0 420 236" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
     <text x="${x0}" y="16" class="hi">THIS PAY CYCLE</text>
-    <g transform="translate(${x1},16)"><rect x="-168" y="-8" width="8" height="8" rx="1.5" fill="#e9ebe8" opacity=".86"/><text x="-156" y="0">everyday</text><rect x="-92" y="-8" width="8" height="8" rx="1.5" fill="var(--go)"/><text x="-80" y="0" text-anchor="start">wants</text><line x1="-36" x2="-24" y1="-4" y2="-4" stroke="#ffffff70" stroke-dasharray="3 2"/><text x="0" y="0" text-anchor="end">plan</text></g>
+    <g transform="translate(${x1},16)"><rect x="-178" y="-8" width="8" height="8" rx="1.5" fill="#e9ebe8" opacity=".86"/><text x="-166" y="0">everyday</text><rect x="-102" y="-8" width="8" height="8" rx="1.5" fill="var(--go)"/><text x="-90" y="0" text-anchor="start">wants</text><line x1="-44" x2="-32" y1="-4" y2="-4" stroke="#ffffff70" stroke-dasharray="3 2"/><text x="0" y="0" text-anchor="end">plan</text></g>
     <line x1="${x0}" x2="${x1}" y1="${base + .5}" y2="${base + .5}" stroke="#ffffff26"/>${weeks}
     ${plan > 0 ? `<line x1="${x0}" x2="${x1}" y1="${py}" y2="${py}" stroke="#ffffff55" stroke-dasharray="3 3"/>` : ''}
     ${bars}${hits}
@@ -2133,7 +2207,7 @@ function drawTree(d) {
       <text x="${tx}" y="${top - 14}" text-anchor="${anchor}" class="sg">TODAY · ${c.days === 1 ? '1 DAY' : c.days + ' DAYS'} TO PAYDAY</text>` : ''}
     <text x="${x0}" y="${base + 26}">${fmtDay(c.start).toUpperCase()}</text>
     <text x="${x1}" y="${base + 26}" text-anchor="end" class="hi">PAYDAY ${fmtDay(c.end).toUpperCase()}</text>
-    ${plan > 0 ? `<text x="${x0}" y="${py - 6}" class="halo">${R(plan)}/day plan</text>` : ''}
+    ${plan > 0 ? `<text x="${x1}" y="${py - 6}" text-anchor="end" class="halo">${R(plan)}/day plan</text>` : ''}
   </svg>`;
   $('#tree').setAttribute('aria-label', `This pay cycle, ${fmtDay(c.start)} to payday ${fmtDay(c.end)}: ${R(s.spent.everyday + s.spent.wants)} spent on everyday and wants so far, ${c.days} days to go.`);
 }
@@ -2182,16 +2256,32 @@ function renderDoubles(d) {
       ${x.bill ? '<li><b>Subscriptions:</b> two charges close together often means two accounts or a plan change. Check your account page with them.</li>' : ''}
       <li><b>When the refund lands,</b> it shows here as money in from ${shop} and this check clears by itself.</li></ol>`); };
 }
+// A much bigger salary than usual (December, a bonus): what to do with the extra, ticked off by itself as your transfers come through.
+function renderBonus(d) {
+  const el = $('#bonusCard'), b = d.coach && d.coach.bonus, at = S.plan.lastPay, age = at ? (d.t - B.D(at)) / 864e5 : 99;
+  el.hidden = !(b && b.steps.length && at && age <= 21 && S.plan.bonusSeen !== at); if (el.hidden) return;
+  const inn = B.movedIn(d.pf.flows, at), usual = (k) => +(S.plan.pockets.find((p) => p.key === k) || {}).monthly || 0;
+  const rows = b.steps.map((x) => ({...x, got: Math.min(x.amount, Math.max(0, (inn[x.key] || 0) - usual(x.key)))})), done = rows.every((x) => x.got >= x.amount * .95);
+  el.innerHTML = `<div class="card-h"><h2 id="bonusTitle">${R(b.extra)} more than usual</h2><button class="link" id="bonusOk">${done ? 'Done' : 'Hide'}</button></div>
+    <p class="soft small bn-sub">Your ${R(b.pay)} salary landed ${fmtDow(at)}. ${done ? 'The extra is all where it should be.' : 'On top of your normal payday moves, send the extra here before it disappears into the month:'}</p>
+    <ol class="co-steps">${rows.map((x) => { const ok = x.got >= x.amount * .95; return `<li class="${ok ? 'ok' : ''}" style="--c:${COL[x.key] || 'var(--acc)'}"><i></i><div><b>${esc(x.name)}</b><span>${ok ? 'Moved' : x.got > 0 ? `${R(x.got)} moved, ${R(x.amount - x.got)} to go` : esc(x.why)}</span>${x.got > 0 && !ok ? `<u style="--w:${Math.round(x.got / x.amount * 100)}%"></u>` : ''}</div><em class="num">${ok ? '✓' : R(x.amount)}</em></li>`; }).join('')}</ol>
+    <p class="small co-keep">${R(b.keep)} of it stays in your main account. Transfers tick themselves off here.</p>`;
+  $('#bonusOk').onclick = () => { S.plan.bonusSeen = at; persist(['plan'], 1); el.hidden = true; };
+}
 function renderInbox(d) {
   // New payments Jaeger couldn't place: one tap files the shop for good (Copilot-style review queue).
   const seen = new Set(S.plan.reviewed || []), since = new Date(d.t.getTime() - 45 * 864e5).toISOString().slice(0, 10);
-  const items = d.all.filter((t) => t.date >= since && t.amount < 0 && t.category === 'Other' && !seen.has(t.merchant)).reverse();
+  const items = d.all.filter((t) => t.date >= since && t.amount < 0 && t.category === 'Other' && !t.inferred && !seen.has(t.merchant) && !(S.ibLater || []).includes(t.merchant)).reverse();
   const uniq = []; const got = new Set(); for (const t of items) if (!got.has(t.merchant)) { got.add(t.merchant); uniq.push(t); }
   $('#inboxCard').hidden = !uniq.length; if (!uniq.length) return;
-  $('#inboxNote').textContent = `${uniq.length} ${uniq.length === 1 ? 'shop' : 'shops'} to sort`;
+  $('#inboxNote').textContent = uniq.length === 1 ? 'last one' : `${uniq.length} to sort`;
   const picks = ['Eating out', 'Groceries', 'Fuel & transport', 'Online shopping', 'Gifts & people', 'Clothing', 'Home', 'Games & fun'];
-  $('#inbox').innerHTML = uniq.slice(0, 4).map((t) => `<div class="ib" data-m="${esc(t.merchant)}"><div class="ib-top"><b>${esc(B.labelOf(t.merchant))}</b><span class="num">${R(t.amount, 2)}</span></div>
-    <div class="qcats">${picks.map((c) => `<button class="chip" data-file="${esc(c)}">${esc(c)}</button>`).join('')}<button class="chip" data-file="">Keep as Other</button></div></div>`).join('');
+  // One at a time: a tap files it and the next one slides in.
+  const t = uniq[0], times = d.all.filter((x) => x.merchant === t.merchant && x.amount < 0).length;
+  $('#inbox').innerHTML = `<div class="ib" data-m="${esc(t.merchant)}"><div class="ib-top"><div><b>${esc(B.labelOf(t.merchant))}</b><small>${fmtDow(t.date)}${times > 1 ? ` · ${times} times so far` : ''}</small></div><span class="num">${R(t.amount, 2)}</span></div>
+    <div class="qcats ib-grid">${picks.map((c) => `<button class="chip" data-file="${esc(c)}"><i style="--cc:${catCol(c)}"></i>${esc(c)}</button>`).join('')}</div>
+    <div class="ib-foot"><button class="link" data-file="">Leave it as Other</button>${uniq.length > 1 ? '<button class="link soft" id="ibLater">Later</button>' : ''}</div></div>`;
+  if ($('#ibLater')) $('#ibLater').onclick = () => { S.ibLater = [...(S.ibLater || []), t.merchant]; renderInbox(derive()); };
   for (const b of $$('#inbox [data-file]')) b.onclick = () => { const box = b.closest('.ib'), m = box.dataset.m, c = b.dataset.file;
     if (c) S.overrides[m] = c; S.plan.reviewed = [...(S.plan.reviewed || []), m].slice(-300); box.classList.add('done');
     persist(['overrides', 'plan'], 1); toast(c ? `${B.labelOf(m)} → ${c}` : 'Kept as Other'); setTimeout(render, 380); };
@@ -2225,6 +2315,7 @@ function renderMoves(d) {
 function renderToday(d) {
   renderCoach(d);
   const s = d.safe, c = s.cycle, payDate = fmtDow(c.end);
+  $('#safeLabel').closest('.hero').classList.toggle('over', !!(s.over && !s.suspect && c.planStarted));
   if (!S.plan.take_home || !((S.plan.budget.everyday || 0) + (S.plan.budget.wants || 0))) {
     $('#safeLabel').textContent = 'Saved in your pockets'; countUp($('#safe'), Math.round(d.stored));
     $('#safeSub').innerHTML = `${S.plan.take_home ? 'Set your Everyday and Wants budget' : 'Set up your plan'} to see what is safe to spend each day. <button class="link" style="color:var(--bandink)" data-open="plan">${S.plan.take_home ? 'Set budget' : 'Set up plan'}</button>`;
@@ -2246,7 +2337,6 @@ function renderToday(d) {
     $('#safeLabel').textContent = 'These numbers look wrong'; $('#safe').innerHTML = '<small style="font-size:.42em">Check one payment</small>';
     $('#safeSub').innerHTML = `Spending this cycle adds up to ${R(s.spent.everyday + s.spent.wants)}, which can't be right on your income.${big ? ` The biggest is <b>${R(-big.amount, 2)}</b> at ${esc(big.merchant)} on ${fmtDay(big.date)}. <button class="link" data-tx="${esc(big.id)}">Check it</button> and mark it as one-off or fix the category.` : ''}`;
   } else if (s.over) {
-    $('#safeLabel').closest('.hero').classList.add('over');
     $('#safeLabel').textContent = 'Over budget this pay cycle'; countUp($('#safe'), -s.left, (v) => R(v) + '<small>over</small>');
     // Over budget isn't the end of the story: say whether the account still makes it to payday, and what to do.
     const end = d.fc && d.fc.end ? d.fc.end.bal : null;
@@ -2254,18 +2344,19 @@ function renderToday(d) {
       + (end == null ? '' : end >= 0 ? `Your account still reaches payday with about <b>${R(end)}</b>, so you're covered. Keep wants to a minimum until <b>${payDate}</b>.` : `At this pace your account dips to <b>${R(end)}</b> before payday. Pause wants now and move money in from a pocket if you must.`)
       + (end == null ? `Payday on <b>${payDate}</b> starts a fresh cycle.` : '');
   } else {
-    $('#safeLabel').closest('.hero').classList.remove('over');
     $('#safeLabel').textContent = s.mode === 'steady' ? 'Your allowance today' : 'Safe to spend today'; countUp($('#safe'), s.perDay, (v) => R(v) + '<small>a day</small>');
     $('#safeSub').innerHTML = `<b>${R(s.left)}</b> left for everyday and wants until payday on <b>${payDate}</b>.` + (s.mode === 'steady' ? `<span class="nextplan">${s.ahead >= 0 ? `${R(s.ahead)} unspent so far: move it to Goals on payday` : `${R(-s.ahead)} over your daily pace so far`}</span>` : '') + (+S.plan.weekend > 1 ? `<span class="nextplan">${[0, 5, 6].includes(d.t.getUTCDay()) ? 'Weekend: a bigger share today' : 'Weekday: a smaller share today, weekends get more'}</span>` : '');
   }
   if (d.suspects.length && !s.suspect) { const x = d.suspects[d.suspects.length - 1];
     $('#safeSub').insertAdjacentHTML('beforeend', `<span class="nextplan" style="color:var(--warn,#e8a33d)">${d.suspects.length === 1 ? `A payment of ${R(-x.amount, 2)} at ${esc(B.labelOf(x.merchant))} looks misread and isn't counted.` : `${d.suspects.length} payments look misread and aren't counted.`} <button class="link" data-tx="${esc(x.id)}">Check it</button></span>`); }
+  for (const x of d.refundsDue || []) $('#safeSub').insertAdjacentHTML('beforeend', `<span class="nextplan due"><b>${R(x.amount)}</b> refund from ${esc(B.labelOf(x.merchant))} is on its way. It counts once it lands.</span>`);
   const bal = d.fc ? d.fc.start : null;
   $('#minis').innerHTML = `<div class="mini"><span>Saved</span><b class="num" data-to="${Math.round(d.stored)}">${R(d.stored)}</b><span>in ${S.plan.pockets.filter((p) => p.kind !== 'spend' && p.balance > 0).length} pockets</span></div>
     <div class="mini"><span>Main account</span><b class="num" ${bal == null ? '' : `data-to="${Math.round(bal)}"`}>${bal == null ? '—' : R(bal)}</b><span>${d.fc && d.fc.bankAsOf ? 'at ' + (String(d.fc.bankAsOf).length > 10 ? new Date(d.fc.bankAsOf).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hour12: false}) : fmtDay(d.fc.bankAsOf)) : d.liveOpen.length ? `incl. ${d.liveOpen.length} live` : d.fc ? fmtDay(d.fc.asOf) : ''}</span></div>
     <button class="mini" id="payMini" title="Change when your salary lands"><span>Payday</span><b>${c.days <= 0 ? 'Today' : c.days === 1 ? 'Tomorrow' : c.days + ' days'}</b><span>${payDate}${S.plan.nextPay && S.plan.nextPay.date === c.end && +S.plan.nextPay.amount ? ` · ${R(+S.plan.nextPay.amount)}` : ''}</span></button>`;
   drawTree(d);
   renderMoney(d);
+  renderBonus(d);
   renderDoubles(d);
   renderInbox(d);
   $('#checkinBtn').hidden = !([0, 1, 6].includes(d.t.getUTCDay()) && S.plan.checkin !== weekKey(d.t));
@@ -2433,7 +2524,7 @@ function drawForecast(fc) {
 /* ---------- spending ---------- */
 function drawFlow(d) {
   // Money in on the left, where it went on the right; ribbon width = rands. Pocket transfers count as saving.
-  const mon = S.month, tx = d.all.filter((t) => t.date.startsWith(mon)), sum = (f) => tx.filter(f).reduce((a, t) => a + Math.abs(t.amount), 0);
+  const mon = S.month, tx = d.all.filter((t) => t.date.startsWith(mon) && !t.passOn), sum = (f) => tx.filter(f).reduce((a, t) => a + Math.abs(t.amount), 0);
   const g = (t) => B.groupOf(t.category), inc = sum((t) => t.amount > 0 && g(t) !== 'internal');
   const outs = [['Bills', sum((t) => t.amount < 0 && g(t) === 'bills'), 'color-mix(in oklab,var(--ink) 45%,transparent)'],
     ['Everyday', sum((t) => t.amount < 0 && g(t) === 'everyday'), 'var(--em)'], ['Wants', sum((t) => t.amount < 0 && g(t) === 'wants'), 'var(--go)'],
@@ -2550,7 +2641,7 @@ let spendGen = 0;
 // Where the month's money went: one ring, a colour per category (the same colours as the icons everywhere else).
 function drawRing(d, sel) {
   const by = new Map();
-  for (const t of d.all) if (t.date.startsWith(sel.month) && t.amount < 0 && !t.oneoff && ['bills', 'everyday', 'wants'].includes(B.groupOf(t.category))) by.set(t.category, (by.get(t.category) || 0) - t.amount);
+  for (const t of d.all) if (t.date.startsWith(sel.month) && t.amount < 0 && !t.passOn && ['bills', 'everyday', 'wants'].includes(B.groupOf(t.category))) by.set(t.category, (by.get(t.category) || 0) - t.amount);
   const all = [...by].sort((a, b) => b[1] - a[1]), total = all.reduce((a, x) => a + x[1], 0), el = $('#ring'), card = $('#ringCard');
   if (!total) { card.hidden = true; return; } card.hidden = false;
   const top = all.slice(0, 6), rest = all.slice(6).reduce((a, x) => a + x[1], 0); if (rest > 0) top.push(['Everything else', rest]);
@@ -2571,7 +2662,7 @@ function renderSpending(d) {
   // The charts further down draw a moment later, so the top of the screen appears without a pause.
   const gen = ++spendGen;
   requestAnimationFrame(() => setTimeout(() => { if (gen !== spendGen) return; if (S.view !== 'spending') { delete DRAWN.spending; return; } drawFlow(d); drawBalance(d); drawHeat(d); drawMonths(months); }, 0));
-  const tx = d.all.filter((t) => t.date.startsWith(S.month) && ['bills', 'everyday', 'wants'].includes(B.groupOf(t.category)));
+  const tx = d.all.filter((t) => t.date.startsWith(S.month) && !t.passOn && ['bills', 'everyday', 'wants'].includes(B.groupOf(t.category)));
   const by = new Map(); for (const t of tx) by.set(t.category, (by.get(t.category) || 0) - t.amount);
   const avg = new Map(B.categoryAverages(d.all).rows.map((r) => [r.category, r.avg]));
   const rows = [...by].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]), max = rows.length ? rows[0][1] : 1;
@@ -2638,7 +2729,7 @@ function renderPockets(d) {
         return `<svg class="ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="none" stroke="color-mix(in oklab,var(--ink) 9%,transparent)" stroke-width="6"/><circle class="ring-v" cx="28" cy="28" r="22" fill="none" stroke="${COL[p.key] || 'var(--acc)'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c}" style="--to:${c * (1 - v / 100)}" transform="rotate(-90 28 28)"/><text x="28" y="32" text-anchor="middle">${Math.round(v)}%</text></svg>`; })()}</div>
       <p class="job">${esc(p.job)}</p>${extra}${(() => { const mv = (d.pf.flows.get(p.key) || []).slice(-3).reverse();
         const st = p.est ? `<span class="pk-auto est">Estimated from your transfers. It becomes exact when a pocket statement arrives, or tap Update once.</span>` : p.at && (p.where === 'Capitec' || d.pf.flows.has(p.key)) ? `<span class="pk-auto">Tracks itself from your transfers${p.at ? ` since ${fmtDay(p.at)}` : ''}</span>` : '';
-        return st + (mv.length ? `<ul class="pk-moves">${mv.map((f) => `<li><span>${fmtDay(f.date)}${f.time && /T\d\d:\d\d/.test(f.time) ? ' ' + new Date(f.time).toTimeString().slice(0, 5) : ''}${f.other ? ` · ${f.amount < 0 ? 'to' : 'from'} ${esc(f.other === 'main' ? 'Main' : (S.plan.pockets.find((x) => x.key === f.other) || {}).name || '')}` : f.amount < 0 ? ' · to Main' : ' · from Main'}</span><b class="num ${f.amount < 0 ? 'neg' : ''}">${f.amount < 0 ? '−' : '+'}${R(Math.abs(f.amount))}</b></li>`).join('')}</ul>` : ''); })()}
+        return st + (mv.length ? `<ul class="pk-moves">${mv.map((f) => `<li><span>${fmtDay(f.date)}${f.time && /T\d\d:\d\d/.test(f.time) ? ' ' + new Date(f.time).toTimeString().slice(0, 5) : ''}${f.other ? ` · ${f.shop ? esc(B.labelOf(f.shop)) : (f.amount < 0 ? 'to ' : 'from ') + esc(f.other === 'main' ? 'Main' : (S.plan.pockets.find((x) => x.key === f.other) || {}).name || '')}` : f.amount < 0 ? ' · to Main' : ' · from Main'}</span><b class="num ${f.amount < 0 ? 'neg' : ''}">${f.amount < 0 ? '−' : '+'}${R(Math.abs(f.amount))}</b></li>`).join('')}</ul>` : ''); })()}
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="soft small">${p.monthly ? `+${R(p.monthly)} a month` : 'No monthly top-up'}</span><button class="link" data-edit="${p.key}">Update</button></div></div>`;
   }).join('');
   const keys = ['emergency', 'allangray', 'goals'], end = d.proj[d.proj.length - 1];
@@ -2727,7 +2818,7 @@ async function dataSheet() {
     <div class="row8"><button class="btn f1" id="pushOn" hidden>Turn on notifications</button><button class="btn ghost f1" id="pushTest" hidden>Send a test</button></div>
     <button class="link mt8" id="pushOff" hidden>Turn off on this device</button></div>
     <div class="note" style="margin:0 0 18px;display:block"><h3>Lock with Face ID</h3><p class="soft small m6-10" id="lockNote">${lockOn() ? '<b>On.</b> Jaeger asks for Face ID (or Windows Hello) when it opens and after 30 seconds away. The app switcher never shows your money.' : 'Hide your money behind Face ID on this device (Windows Hello on a laptop).'}</p>
-    <button class="btn${lockOn() ? ' ghost' : ''} w100" id="lockToggle">${lockOn() ? 'Turn off the lock' : 'Turn on Face ID lock'}</button></div>` : ''}
+    <button class="btn${lockOn() ? ' ghost' : ''} w100 mt12" id="lockToggle">${lockOn() ? 'Turn off the lock' : 'Turn on Face ID lock'}</button></div>` : ''}
     <p class="sec-l">Your data</p><h3>Statements: automatic from Gmail</h3>
     ${CLOUD ? (() => { const l = S.lastStatement; return `<div class="note" style="margin:8px 0 12px"><p>${l ? `<b>Last read from Gmail:</b> ${esc(l.name)}${l.from ? `, ${esc(fmtDay(l.from))} to ${esc(fmtDay(l.to))}` : ''}. ${l.added ? l.added + ' new rows' : 'Nothing new in it'}, ${esc(ago(l.at))}.` : '<b>No statement read from Gmail yet.</b>'}</p><button class="btn ghost" id="sheetCheck">Check Gmail now</button></div>`; })() : ''}
     <ol class="how" style="margin:8px 0 14px"><li>In the Capitec app, open your main account and tap <b>Email statement</b>. Pick the dates since your last statement (or longer, overlaps are fine) and send it to <b>${esc(S.meta.me || 'your Gmail')}</b>.</li><li>Open Jaeger. It finds the statement in Gmail, reads it and adds anything new. Live entries it covers are replaced.</li></ol>
@@ -3055,7 +3146,7 @@ async function lockPrompt() {
 }
 setTimeout(lockPrompt, 1200);
 // What's new: shown once per update, on every device, until you tap Got it.
-{ const W = 'baobab:new', V = '2026-12-10'; try { if (localStorage.getItem(W) !== V && REMOTE) { $('#whatsNew').hidden = false; $('#wnOk').onclick = () => { localStorage.setItem(W, V); const c = $('#whatsNew'); c.style.transition = 'opacity .25s, transform .25s'; c.style.opacity = 0; c.style.transform = 'scale(.97)'; setTimeout(() => { c.hidden = true; }, 260); haptic(); }; } } catch {} }
+{ const W = 'baobab:new', V = '2026-12-23'; try { if (localStorage.getItem(W) !== V && REMOTE) { $('#whatsNew').hidden = false; $('#wnOk').onclick = () => { localStorage.setItem(W, V); const c = $('#whatsNew'); c.style.transition = 'opacity .25s, transform .25s'; c.style.opacity = 0; c.style.transform = 'scale(.97)'; setTimeout(() => { c.hidden = true; }, 260); haptic(); }; } } catch {} }
 { const f = $('#moreFold'); try { if (localStorage.getItem('baobab:fold') === '1') f.open = true; } catch {}
   f.addEventListener('toggle', () => { try { localStorage.setItem('baobab:fold', f.open ? '1' : '0'); } catch {} haptic(); if (f.open) requestAnimationFrame(() => render()); }); }
 // Leaving the app: your money is covered at once, so the iPhone app switcher never shows it. With the lock on, being
@@ -3646,6 +3737,12 @@ function apply(r, keepMine) {
   S.meta = {pending: r.pending || 0, me: r.me}; S.welcomed = !!st.welcomed; if (r.rev != null) S.rev = String(r.rev);
   if (st.look && typeof st.look === 'object' && JSON.stringify(st.look) !== JSON.stringify(LOOK)) useLook(st.look, false).catch(() => {});
 }
+// New statements in Gmail are found by themselves: asked when the app opens, at most every 3 hours, without slowing it down.
+async function checkMail() {
+  if (!REMOTE || S.sample || S.busy || S.meta.pending || !/supabase/.test(REMOTE.u) || Date.now() - (S.mailAt || 0) < 3 * 3600e3) return;
+  S.mailAt = Date.now();
+  try { const r = await callServer('api_checkMail', []); if (r && r.pending) { S.meta.pending = r.pending; autoImport(); } } catch {}
+}
 async function boot(quiet) {
   S.started = Date.now();
   // The app on its own address opens instantly from the last copy on this device, then refreshes from Google.
@@ -3662,14 +3759,16 @@ async function boot(quiet) {
     // A payment that just happened: say so, so you see it arrive.
     const fresh = quiet && seen.size ? S.live.filter((l) => !seen.has(l.id)) : [];
     if (fresh.length) { const l = fresh[fresh.length - 1], mv = l.raw ? B.pocketMove(l.raw, S.plan.pockets) : null, pn = (k) => (k === 'main' ? 'Main' : (S.plan.pockets.find((p) => p.key === k) || {}).name || k);
-      if (mv && fresh.length === 1) { setTimeout(() => toast(`R${(+l.amount).toFixed(2)} moved: ${pn(mv.from)} → ${pn(mv.to)}`), 300); } else {
+      const kd = l.raw ? B.alertKind(l.raw) : 'money', ft = kd === 'declined' || kd === 'refund' ? B.alertFacts(l.raw) : null;
+      if (ft && fresh.length === 1) { setTimeout(() => toast(kd === 'declined' ? `Declined at ${B.labelOf(ft.merchant)}. Nothing left your account.` : `${R(ft.amount, 2)} refund from ${B.labelOf(ft.merchant)} is on its way`), 300); }
+      else if (mv && fresh.length === 1) { setTimeout(() => toast(`R${(+l.amount).toFixed(2)} moved: ${pn(mv.from)} → ${pn(mv.to)}`), 300); } else {
       const m = B.labelOf(B.merchantOf(((l.raw && B.readNotification('', l.raw)) || l).merchant)); setTimeout(() => toast(fresh.length > 1 ? `${fresh.length} new payments` : `${l.direction === 'in' ? '+' : ''}${R(+l.amount, 2)} ${l.direction === 'in' ? 'from' : 'at'} ${m}`), 300); } }
     if (!quiet) { const v = location.hash.slice(1); go(['today', 'spending', 'pockets', 'activity'].includes(v) ? v : 'today'); }
     else if (changed || S.view === 'empty' || S.view === 'loading') after();
     else { renderSync(); try { logWorthNow(derive()); } catch {} }
     renderNotice();
     if (CLOUD && !S.sample && !S.welcomed && !S.tx.length && !S.plan.take_home && !$('#sheet').classList.contains('on')) welcomeSheet();
-    autoImport(); livePoll();
+    autoImport(); livePoll(); checkMail();
   } catch (e) {
     // Keep what's on screen if we already had data (a network blip on returning to the app).
     S.loadError = e.code === 'auth' ? 'This phone is no longer connected. Open Parrabellum from your link again (Settings on another device → Make it yours).' : /authori[sz]|permission|log ?in/i.test(e.message) ? 'Your Google sign-in expired. Close Jaeger and open it again.' : `Couldn't reach your server: ${e.message}`;
