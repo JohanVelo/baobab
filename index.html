@@ -229,6 +229,21 @@ body:has(#selBar) .fab{opacity:0;pointer-events:none;transform:scale(.8) transla
 .co-steps li.ok{opacity:.62}.co-steps li.ok em{color:var(--good)}.co-steps u{display:block;height:4px;border-radius:4px;margin-top:4px;text-decoration:none;background:linear-gradient(90deg,var(--c) var(--w),color-mix(in oklab,var(--ink) 10%,transparent) 0)}
 .ib-top small{display:block;font-size:13px;font-weight:400;color:var(--soft);margin-top:2px}.ib-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.ib-grid .chip{display:flex;align-items:center;gap:9px;justify-content:flex-start;min-height:44px;white-space:nowrap}.ib-grid .chip i{flex:none;width:9px;height:9px;border-radius:3px;background:var(--cc)}
 .ib-foot{display:flex;justify-content:space-between;margin-top:14px}@media(min-width:700px){.ib-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin:14px -20px -20px;background:var(--line);border-top:1px solid var(--line);border-radius:0 0 var(--r) var(--r);overflow:hidden}@media(min-width:700px){.tools{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tool{border:0;background:var(--raise);text-align:left;padding:14px 16px 15px;display:grid;gap:1px;min-height:92px;align-content:start;transition:background var(--d1)}.tool:active{background:color-mix(in oklab,var(--ink) 6%,var(--raise))}@media(hover:hover){.tool:hover{background:color-mix(in oklab,var(--ink) 3%,var(--raise))}}
+.tool svg{color:var(--sig);margin-bottom:7px}.tool b{font-size:15.5px;line-height:1.25;letter-spacing:-.01em}.tool span{font-size:13px;color:var(--soft);line-height:1.35}.tool.warn span{color:var(--warn);font-weight:600}
+.tool:focus-visible{outline-offset:-3px}.askbar{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--soft);font-size:16px;text-align:left}
+.ask-in{font-size:17px;min-height:50px}.ask-a{margin:18px 0 12px}.ask-a b{display:block;font:800 clamp(30px,9vw,42px)/1.02 var(--disp);letter-spacing:.005em;text-wrap:balance}.ask-a p{margin:8px 0 0;color:var(--soft)}
+.figs{display:flex;flex-wrap:wrap;gap:8px 26px;margin:4px 0 10px}.figs small{display:block;font-size:13px;color:var(--soft)}.figs b{font:800 28px/1.1 var(--disp)}
+.bk{border-top:1px solid var(--line)}.bk summary{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:58px;padding:8px 0;cursor:pointer;list-style:none}.bk summary::-webkit-details-marker{display:none}.bk summary b{display:block;font-weight:600}.bk summary small{font-size:13px;color:var(--soft)}.bk summary em{font-style:normal;color:var(--warn);font-weight:600}.bk summary>.num{font-weight:700}.bk.bad summary small{color:var(--bad);font-weight:600}
+.bk-b{padding:0 0 16px}.bk-b dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0 0 12px;font-size:14.5px}.bk-b dt{color:var(--soft)}.bk-b dd{margin:0;text-align:right;white-space:normal}.bk-b p{margin:0 0 12px}
+.wks{list-style:none;margin:0;padding:0}.wks li{padding:14px 0;border-top:1px solid var(--line)}.wk-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.wk-h small{margin-left:8px;color:var(--soft);font-size:13px}.wk-h .num{font:800 24px/1 var(--disp)}.wks .track,.wks .fill{display:block}.wks .fill{background:var(--em)}.wks p{margin:9px 0 0;display:grid;gap:3px;font-size:13.5px;color:var(--soft)}.wks p span{display:flex;gap:8px}.wks p b{margin-left:auto;color:var(--ink);font-weight:600}
+.story{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:4px -22px 0;padding:0 22px;-webkit-overflow-scrolling:touch}.story::-webkit-scrollbar{display:none}.story section{flex:0 0 86%;scroll-snap-align:center;min-height:232px;border-radius:18px;padding:22px;display:flex;flex-direction:column;justify-content:flex-end;color:var(--bandink);background:linear-gradient(160deg,var(--band2),var(--band) 60%);position:relative;overflow:hidden}
+.story section::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--c)}.story section>b{font:900 min(92px,calc(168vw / var(--n,6)),calc(620px / var(--n,6)))/.88 var(--disp);letter-spacing:-.005em;white-space:nowrap}.story section>b.word{font-size:clamp(40px,12vw,58px);line-height:.95;white-space:normal;overflow-wrap:break-word}.story h3{margin:12px 0 0;font-size:19px}.story p{margin:5px 0 0;font-size:14.5px;color:var(--bandsoft)}
+.st-dots{display:flex;justify-content:center;gap:6px;margin:12px 0 4px}.st-dots i{width:6px;height:6px;border-radius:50%;background:var(--line);transition:background var(--d2),width var(--d2)}.st-dots i.on{background:var(--ink);width:18px;border-radius:6px}
+.ybars{display:flex;gap:5px;align-items:flex-end}.ybars span{flex:1;display:grid;justify-items:center;gap:4px;font-size:12px;color:var(--soft)}.ybars small{font-size:11px}.ybars i{width:100%;max-width:38px;border-radius:5px 5px 2px 2px;background:color-mix(in oklab,var(--ink) 30%,transparent)}.ybars .hi i{background:var(--go)}.ybars .lo i{background:var(--good)}
+.lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lgrid .field{color:var(--ink);font-size:16px}.lgrid .field-l{display:grid;gap:5px;font-size:13.5px;color:var(--soft);align-content:end}.ev,.feer{padding:14px 0;border-top:1px solid var(--line)}.ev p,.feer p{margin:5px 0 0}.ev .track{margin-top:8px}.ev .row8{gap:18px;margin-top:4px}
+.ck{list-style:none;margin:0;padding:0}.ck li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.ck li:first-child{border-top:0}.ck i{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:700 13px var(--mono);background:color-mix(in oklab,var(--soft) 16%,transparent)}.ck .ok i{background:color-mix(in oklab,var(--good) 18%,transparent);color:var(--good)}.ck .no i{background:color-mix(in oklab,var(--warn) 20%,transparent);color:var(--warn)}.ck b{display:block;line-height:1.35}.ck span{font-size:14px;color:var(--soft)}
 #lock{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(120% 80% at 50% 110%,color-mix(in oklab,var(--sig) 22%,var(--bg)),var(--bg) 60%);animation:lockIn .25s var(--e-out) both}html.locked #lock[hidden]{display:grid}@keyframes lockIn{from{opacity:0}}
 html.cover body>*:not(#lock){filter:blur(24px);opacity:.15}
 #lock[hidden]{display:none}#lock .lk{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:24px}#lock .lk img{width:72px;height:72px;border-radius:18px;box-shadow:0 20px 50px -20px #000}
@@ -570,10 +585,10 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
         <div class="tree" id="tree" role="img" aria-label="This pay cycle, day by day"></div>
       </div>
       <div class="card whatsnew" id="whatsNew" hidden><div class="card-h"><h2>New in this update</h2><button class="link" id="wnOk">Got it</button></div>
-        <ul class="wn"><li><i style="--cc:var(--good)"></i><span><b>Right again after your December salary.</b> Pay that lands early or through another bank now starts your new pay cycle.</span></li>
-        <li><i style="--cc:var(--warn,#e8a33d)"></i><span><b>Declined, refunded, paid from a pocket.</b> Each is read for what it is. A refund shows as on its way until it lands.</span></li>
-        <li><i style="--cc:var(--ag)"></i><span><b>Moves tick themselves off.</b> Transfer to a pocket in Capitec and the payday step is done here too.</span></li>
-        <li><i style="--cc:oklch(.75 .12 205)"></i><span><b>Statements find themselves again,</b> every morning and when you open the app.</span></li></ul></div>
+        <ul class="wn"><li><i style="--cc:var(--sig)"></i><span><b>Ask about your money.</b> "Petrol in October", "how often Checkers", "biggest this year". The answer comes from your own payments.</span></li>
+        <li><i style="--cc:var(--em)"></i><span><b>Eight new tools</b> under the question box: bills, weeks to payday, your year, car or loan, trips, bank fees, tax-free limits, and a health check.</span></li>
+        <li><i style="--cc:var(--good)"></i><span><b>Backed up every morning,</b> and you can go back to an earlier day.</span></li>
+        <li><i style="--cc:var(--warn,#e8a33d)"></i><span><b>You get a warning</b> if Capitec alerts stop arriving, or if something you cancelled still goes off.</span></li></ul></div>
       <div class="card lockp" id="lockPrompt" hidden><div class="lockp-i" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.6 1 4.4 1 6 0"/></svg></div>
         <div style="flex:1;min-width:0"><b>Lock it with Face ID</b><p class="soft small">Only your face opens your money on this phone. Leave the app for 30 seconds and it locks again.</p>
         <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sm" id="lockPromptOn">Turn on Face ID</button><button class="btn ghost sm" id="lockPromptNo">Not now</button></div></div></div>
@@ -589,6 +604,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
       <div class="card money" id="moneyCard"><div class="card-h"><h2>Your money</h2><span class="soft small" id="moneyNote"></span></div>
         <div class="mn-top"><div><span class="soft small">Everything you have</span><div class="mn-total num" id="mnTotal">R0</div><span class="mn-delta" id="mnDelta"></span></div><div class="spark" id="mnSpark" role="img" aria-label="Net worth trend"></div></div>
         <div class="mn-grid" id="mnGrid"></div><div class="mn-ahead" id="mnAhead"></div></div>
+      <div class="card toolsc" id="toolsCard"><button class="askbar" data-tool="ask"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Ask about your money</span></button><div class="tools" id="tools"></div></div>
       <button class="checkin" id="checkinBtn" hidden><span><b>Your weekly check-in</b><span>30 seconds: how the week went and what's coming</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
       <details class="fold" id="moreFold"><summary><span class="fold-t"><b>More insights</b><span>Spend wisely, your week, goals, money health and tips</span></span><svg class="fold-c" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="fold-body">
@@ -1411,15 +1427,20 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     return out;
   }
 
+  // The charges still running, judged with the newest alerts too: one that stopped after your last statement isn't
+  // expected any more. Without live alerts the statement alone decides.
+  function running(tx, extra = []) {
+    const act = recurring(tx).filter((r) => r.status === 'active'); if (extra.filter((t) => t.live && !t.inferred).length < 5) return act;
+    const now = new Map(recurring([...tx, ...extra].sort((a, b) => a.date.localeCompare(b.date))).map((r) => [r.merchant, r.status])); return act.filter((r) => now.get(r.merchant) !== 'stopped');
+  }
   // Next date each active repeating charge is due, inside [from, to).
   function upcoming(tx, from, to, extra = []) {
     const out = [], f = D(from), tEnd = D(to);
-    for (const r of recurring(tx)) {
-      if (r.status !== 'active') continue;
-      for (let k = 0; k < 2; k++) {
+    for (const r of running(tx, extra)) {
+      for (let k = 0; k < 4; k++) {
         const base = new Date(Date.UTC(f.getUTCFullYear(), f.getUTCMonth() + k, 1, 12));
         const d = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), Math.min(r.day, daysIn(base.getUTCFullYear(), base.getUTCMonth())), 12));
-        if (d >= f && d < tEnd && ![...tx, ...extra].some((t) => t.merchant === r.merchant && t.date.slice(0, 7) === iso(d).slice(0, 7))) { out.push({date: iso(d), label: r.label, amount: r.monthly, category: r.category}); break; }
+        if (d >= f && d < tEnd && ![...tx, ...extra].some((t) => t.merchant === r.merchant && t.date.slice(0, 7) === iso(d).slice(0, 7))) out.push({date: iso(d), label: r.label, amount: r.monthly, category: r.category, merchant: r.merchant});
       }
     }
     return out.sort((a, b) => a.date.localeCompare(b.date));
@@ -1508,12 +1529,11 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
   // Every repeating charge in this pay cycle, paid or still to come, in date order.
   function billsCycle(tx, liveOpen, from, today, to) {
     const all = [...tx, ...liveOpen], now = iso(today), out = [];
-    for (const r of recurring(tx)) {
-      if (r.status !== 'active') continue;
+    for (const r of running(tx, liveOpen)) {
       const hit = all.filter((t) => t.merchant === r.merchant && t.amount < 0 && t.date >= from && t.date <= now).sort((a, b) => a.date.localeCompare(b.date)).pop();
       if (hit) out.push({date: hit.date, label: r.label, amount: Math.round(-hit.amount * 100) / 100, category: r.category, paid: true, merchant: r.merchant});
     }
-    for (const b of upcoming(tx, now, to, liveOpen)) if (!out.some((o) => o.label === b.label)) out.push({...b, paid: false});
+    for (const b of upcoming(tx, now, to, liveOpen)) if (!out.some((o) => o.merchant === b.merchant && o.date.slice(0, 7) === b.date.slice(0, 7))) out.push({...b, paid: false});
     out.sort((a, b) => a.date.localeCompare(b.date));
     const owed = out.filter((b) => !b.paid).reduce((a, b) => a + b.amount, 0), paid = out.filter((b) => b.paid).reduce((a, b) => a + b.amount, 0);
     return {items: out, owed: Math.round(owed), paid: Math.round(paid)};
@@ -1586,8 +1606,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     const y0 = today.getUTCFullYear(), m0 = today.getUTCMonth() + offset, first = new Date(Date.UTC(y0, m0, 1, 12));
     const y = first.getUTCFullYear(), m = first.getUTCMonth(), n = daysIn(y, m), ym = iso(first).slice(0, 7), all = [...tx, ...liveOpen], now = iso(today);
     const days = Array.from({length: n}, (_, i) => ({date: `${ym}-${String(i + 1).padStart(2, '0')}`, bills: [], payday: false}));
-    for (const r of recurring(tx)) {
-      if (r.status !== 'active') continue;
+    for (const r of running(tx, liveOpen)) {
       const hit = all.filter((t) => t.merchant === r.merchant && t.amount < 0 && t.date.startsWith(ym)).sort((a, b) => a.date.localeCompare(b.date))[0];
       const d = hit ? hit.date : `${ym}-${String(Math.min(r.day, n)).padStart(2, '0')}`, day = days[+d.slice(8) - 1];
       if (day) day.bills.push({label: r.label, amount: hit ? Math.round(-hit.amount * 100) / 100 : r.monthly, paid: !!hit, late: !hit && d < now});
@@ -1767,6 +1786,181 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     }
     return out.sort((x, y) => (x.date < y.date ? 1 : -1));
   }
+  /* ---------------- toolbox: watchdog, bills, fees, ask, year, loans, events, weeks ---------------- */
+  const HOUR = 36e5, DAYMS = 864e5, dayDiff = (a, b) => Math.round((D(a) - D(b)) / DAYMS), nextDay = (s, n) => iso(new Date(D(s).getTime() + n * DAYMS));
+  const isSpend = (t) => t.amount < 0 && !t.passOn && ['bills', 'everyday', 'wants'].includes(groupOf(t.category));
+
+  // Are the phone's alerts still arriving? iPhone automations can stop without saying so. "Quiet too long" is judged
+  // against your own rhythm: longer than the longest quiet spell of the last month, and never under two days.
+  function feedHealth(live, all, nowMs) {
+    const at = (live || []).filter((l) => l.source === 'capitec' || l.raw).map((l) => new Date(l.received).getTime()).filter((x) => x > 0 && x <= nowMs + HOUR).sort((a, b) => a - b);
+    if (at.length < 5) return {state: at.length ? 'new' : 'none', last: at.length ? at[at.length - 1] : null, hours: null, limit: null, caught: null};
+    const last = at[at.length - 1], recent = at.filter((x) => x >= last - 30 * DAYMS), quiet = recent.slice(1).map((x, i) => x - recent[i]).sort((a, b) => a - b);
+    const longest = quiet.length ? quiet[quiet.length - 1] : 0, limit = Math.min(5 * DAYMS, Math.max(2 * DAYMS, longest * 1.25)), hours = Math.floor((nowMs - last) / HOUR);
+    // How complete the alerts are: real ones against purchases only your balance gave away (small fees don't count).
+    const since = iso(new Date(nowMs - 30 * DAYMS)), seen = all.filter((t) => t.live && !t.inferred && t.date >= since).length, missed = all.filter((t) => t.inferred && t.category !== 'Bank fees' && t.amount <= -15 && t.date >= since).length;
+    return {state: nowMs - last > limit ? 'quiet' : 'ok', last, hours, limit: Math.round(limit / HOUR), caught: seen + missed ? seen / (seen + missed) : null, missed, seen};
+  }
+
+  // Every repeating charge as something you can act on: what kind it is, what it costs, whether it went up, the last
+  // day you can dispute it (60 calendar days, counted from the day after, since 13 April 2026), and whether one you
+  // cancelled still went off.
+  const DISPUTE_DAYS = 60;
+  function billBook(all, plan, today) {
+    const now = iso(today), cut = plan.cancelled || {}, ups = new Map(priceRises(all).map((x) => [x.merchant, x]));
+    return recurring(all).map((r) => {
+      const rows = all.filter((t) => t.merchant === r.merchant && t.amount < 0 && !t.inferred).sort((a, b) => (a.date < b.date ? -1 : 1)), last = rows[rows.length - 1] || {date: r.last, amount: -r.monthly};
+      const text = rows.map((t) => (t.description || '') + ' ' + (t.raw || '')).join(' '), debicheck = /debi ?check/i.test(text), debit = debicheck || /debit order/i.test(text);
+      const until = debit ? nextDay(last.date, DISPUTE_DAYS) : null, c = cut[r.merchant] || null;
+      const after = c ? rows.filter((t) => t.date > nextDay(c, 3)) : [];
+      const months = c ? Math.max(0, Math.floor((today - D(c)) / DAYMS / 30.4)) : 0;
+      return {...r, kind: debicheck ? 'debicheck' : debit ? 'debit' : 'card', lastDate: last.date, lastAmount: Math.round(-last.amount * 100) / 100, first: rows.length ? rows[0].date : r.last, count: rows.length,
+        paidEver: Math.round(sum(rows, (t) => -t.amount)), rise: ups.get(r.merchant) || null, disputeBy: until && until >= now ? until : null, disputeLeft: until && until >= now ? dayDiff(until, now) : null,
+        cancelled: c, stillCharged: after.length ? {date: after[after.length - 1].date, amount: Math.round(-after[after.length - 1].amount * 100) / 100} : null, savedSince: c && !after.length ? Math.round(months * r.monthly) : 0};
+    });
+  }
+
+  // What the bank itself costs you, by kind, over the last 12 months, with what would make each one go away.
+  const FEE_KINDS = [['sms', /sms/i, 'SMS notifications', 'Notifications inside the Capitec app are free. Check those are on, then switch SMS off.'],
+    ['bounced', /insufficient|returned|unpaid|dishono/i, 'Declined or bounced', 'Keep a small cushion in your main account before debit orders and online payments.'],
+    ['cash', /cash|atm|withdraw/i, 'Drawing cash', 'Draw at a supermarket till: it costs less than an ATM.'],
+    ['admin', /admin|monthly account/i, 'Monthly account fee', ''], ['card', /card replacement|pin/i, 'Card replacement', 'A virtual card replacement is free.'],
+    ['intl', /international|forex|currency/i, 'Foreign payments', ''], ['pay', /payment|payshap|immediate|transfer/i, 'Payments', 'A normal payment costs less than an immediate one.']];
+  function feeBook(all, today) {
+    const from = nextDay(iso(today), -365), by = new Map(), rows = all.filter((t) => t.category === 'Bank fees' && t.amount < 0 && t.date >= from);
+    for (const t of rows) {
+      const k = FEE_KINDS.find((x) => x[1].test(t.description || '')) || ['other', null, 'Other small fees', ''], v = by.get(k[0]) || {key: k[0], label: k[2], tip: k[3], total: 0, count: 0};
+      v.total -= t.amount; const n = /(\d+) notification/i.exec(t.description || ''); v.count += n ? +n[1] : 1; by.set(k[0], v);
+    }
+    const first = all.length ? all[0].date : iso(today), span = Math.max(30, Math.min(365, dayDiff(iso(today), first > from ? first : from))), list = [...by.values()].map((v) => ({...v, total: Math.round(v.total * 100) / 100, yearly: Math.round(v.count > 2 ? v.total / span * 365 : v.total)})).sort((a, b) => b.total - a.total);
+    const total = sum(list, (x) => x.total);
+    return {list, total: Math.round(total), yearly: sum(list, (x) => x.yearly), days: span, avoidable: sum(list.filter((x) => x.key === 'sms' || x.key === 'bounced'), (x) => x.yearly)};
+  }
+
+  // Interest you earned this tax year (1 March to end February) against the R23,800 that is tax-free under 65.
+  const INTEREST_FREE = 23800;
+  function interestYear(all, today) {
+    const y = today.getUTCMonth() >= 2 ? today.getUTCFullYear() : today.getUTCFullYear() - 1, from = `${y}-03-01`, to = `${y + 1}-03-01`;
+    const rows = all.filter((t) => t.date >= from && t.date < to && t.amount > 0 && !t.passOn && /\binterest\b/i.test((t.description || '') + ' ' + (t.bankCategory || '')));
+    return {earned: Math.round(sum(rows, (t) => t.amount) * 100) / 100, limit: INTEREST_FREE, from, to, count: rows.length};
+  }
+
+  // Your year: totals, the shops you kept going back to, the biggest day, the days you spent nothing.
+  function yearStory(all, year, today) {
+    const now = iso(today), rows = all.filter((t) => t.date.startsWith(String(year)) && t.date <= now), out = rows.filter(isSpend); if (out.length < 10) return null;
+    const first = all[0].date > `${year}-01-01` ? all[0].date : `${year}-01-01`, last = now < `${year}-12-31` ? now : `${year}-12-31`, days = dayDiff(last, first) + 1;
+    const ms = monthsOf(rows), income = sum(ms, (m) => m.income), spent = sum(ms, (m) => m.spent), group = (k) => { const m = new Map(); for (const t of out) { const v = m.get(t[k]) || {total: 0, count: 0, category: t.category}; v.total -= t.amount; v.count++; m.set(t[k], v); } return [...m].map(([key, v]) => ({key, ...v, total: Math.round(v.total)})); };
+    const shops = group('merchant').filter((x) => groupOf(x.category) !== 'bills' && !/\btransfer\b/i.test(x.key)).map((x) => ({...x, label: labelOf(x.key)})), cats = group('category').sort((a, b) => b.total - a.total);
+    const byDay = new Map(); for (const t of out) if (groupOf(t.category) !== 'bills') byDay.set(t.date, (byDay.get(t.date) || 0) - t.amount);
+    const top = [...byDay].sort((a, b) => b[1] - a[1])[0], biggest = out.filter((t) => groupOf(t.category) !== 'bills').sort((a, b) => a.amount - b.amount)[0];
+    let run = 0, best = 0, bestEnd = null, free = 0; for (let i = 0; i < days; i++) { const ds = nextDay(first, i); if (byDay.has(ds)) run = 0; else { free++; run++; if (run > best) { best = run; bestEnd = ds; } } }
+    const dow = Array(7).fill(0); for (const [ds, v] of byDay) dow[D(ds).getUTCDay()] += v;
+    const full = ms.filter((m) => m.month > first.slice(0, 7) && m.month < now.slice(0, 7)), low = full.length ? full.reduce((a, m) => (m.spent < a.spent ? m : a)) : null, high = full.length ? full.reduce((a, m) => (m.spent > a.spent ? m : a)) : null;
+    return {year, from: first, to: last, days, partial: first !== `${year}-01-01`, income: Math.round(income), spent: Math.round(spent), kept: Math.round(income - spent), count: out.length, perDay: Math.round(spent / days),
+      topShop: shops.slice().sort((a, b) => b.total - a.total)[0] || null, mostVisited: shops.slice().sort((a, b) => b.count - a.count)[0] || null, shops: shops.length, cats: cats.slice(0, 5),
+      bigDay: top ? {date: top[0], total: Math.round(top[1])} : null, biggest: biggest ? {label: labelOf(biggest.merchant), amount: Math.round(-biggest.amount), date: biggest.date, id: biggest.id} : null, free, streak: {days: best, end: bestEnd}, weekday: dow.indexOf(Math.max(...dow)), low, high, months: ms};
+  }
+
+  // Everything about one shop: how often, how much, your usual, and month by month.
+  function shopStory(all, merchant, today) {
+    const rows = all.filter((t) => t.merchant === merchant && t.amount < 0 && !t.inferred), back = all.filter((t) => t.merchant === merchant && t.amount > 0); if (!rows.length) return null;
+    const amts = rows.map((t) => -t.amount), months = []; for (let i = 5; i >= 0; i--) { const m = iso(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - i, 1, 12))).slice(0, 7); months.push({month: m, spent: Math.round(sum(rows.filter((t) => t.date.startsWith(m)), (t) => -t.amount))}); }
+    const y = String(today.getUTCFullYear()), dates = rows.map((t) => t.date).sort(), every = rows.length > 2 ? Math.round(dayDiff(dates[dates.length - 1], dates[0]) / (rows.length - 1)) : null;
+    return {label: labelOf(merchant), count: rows.length, total: Math.round(sum(amts)), usual: Math.round(median(amts)), max: Math.round(Math.max(...amts)), first: dates[0], last: dates[dates.length - 1], year: Math.round(sum(rows.filter((t) => t.date.startsWith(y)), (t) => -t.amount)), every, back: Math.round(sum(back, (t) => t.amount)), months};
+  }
+
+  // A trip, a birthday, Christmas: everything with one tag against the budget you gave it.
+  function eventBook(all, plan, today) {
+    const set = plan.events || {}, by = new Map(Object.keys(set).map((k) => [k, []]));
+    for (const t of all) if (t.tag) { if (!by.has(t.tag)) by.set(t.tag, []); by.get(t.tag).push(t); }
+    return [...by].map(([name, rows]) => { const spent = Math.round(sum(rows, (t) => -t.amount)), budget = +(set[name] || {}).budget || 0, ds = rows.map((t) => t.date).sort();
+      return {name, spent, budget, left: budget ? budget - spent : null, count: rows.length, from: ds[0] || null, to: ds[ds.length - 1] || null, ended: ds.length ? dayDiff(iso(today), ds[ds.length - 1]) > 45 : false}; })
+      .sort((a, b) => ((a.to || '9') < (b.to || '9') ? 1 : -1));
+  }
+
+  // A loan: the monthly payment, what it costs in interest, and what paying extra does. Balloon = left to pay at the end.
+  function loan(price, deposit, rate, months, balloon = 0, extra = 0) {
+    const P = Math.max(0, price - deposit), i = rate / 1200, n = Math.max(1, Math.round(months)), B0 = Math.min(P, Math.max(0, balloon));
+    const pay = i ? (P - B0 / Math.pow(1 + i, n)) * i / (1 - Math.pow(1 + i, -n)) : (P - B0) / n;
+    const run = (add) => { let bal = P, k = 0, int = 0; while (k < n && bal > 0.005) { const f = bal * i; int += f; bal = bal + f - Math.min(pay + add, bal + f); k++; } return {months: k, interest: int, left: Math.max(0, bal)}; };
+    const base = run(0), fast = extra > 0 ? run(extra) : null;
+    return {borrow: Math.round(P), pay: Math.round(pay * 100) / 100, interest: Math.round(base.interest), balloon: Math.round(B0), total: Math.round(P + base.interest + deposit), months: n,
+      fast: fast ? {months: fast.months, interest: Math.round(fast.interest), saved: Math.round(base.interest - fast.interest), sooner: n - fast.months} : null};
+  }
+  // Can your own month carry it? Pay minus your real bills, everyday costs and savings plan, minus the new cost.
+  function carries(all, plan, monthly) {
+    const c = coach(all, plan, all.length ? D(all[all.length - 1].date) : new Date()), pay = +plan.take_home || c.income || 0, fm = fullMonths(all).slice(-3), ms = monthsOf(all.filter((t) => !t.oneoff)).filter((m) => fm.includes(m.month)), av = (k) => (ms.length ? sum(ms, (m) => m[k]) / ms.length : 0);
+    const bills = Math.round(av('bills')), everyday = Math.round(av('everyday')), wants = Math.round(av('wants')), saving = sum((plan.pockets || []).filter((p) => p.kind !== 'spend'), (p) => +p.monthly || 0);
+    const room = Math.round(pay - bills - everyday - saving), left = Math.round(room - monthly);
+    return {pay: Math.round(pay), bills, everyday, wants, saving, room, left, share: pay ? monthly / pay : 0, verdict: !pay ? 'unknown' : left < 0 ? 'no' : left < wants * 0.6 || monthly > pay * 0.25 ? 'tight' : 'yes'};
+  }
+
+  // The rest of the pay cycle, week by week: what you can spend and which debit orders fall in it.
+  function weekPlan(all, plan, today, bills) {
+    const s = safeToSpend(all, plan, today), c = s.cycle, out = []; let d = iso(today);
+    while (d < c.end && out.length < 12) {
+      const dow = D(d).getUTCDay(), stop = nextDay(d, dow === 0 ? 1 : 8 - dow), end = stop < c.end ? stop : c.end, days = dayDiff(end, d);
+      out.push({from: d, to: nextDay(end, -1), days, spend: Math.max(0, Math.round(s.left / Math.max(1, s.days) * days)), bills: (bills || []).filter((b) => b.date >= d && b.date < end)}); d = end;
+    }
+    return {weeks: out, left: s.left, days: s.days, end: c.end, long: c.length > 33, length: c.length};
+  }
+  // Tomorrow's daily amount if you spend nothing more today.
+  function tomorrow(all, plan, today) {
+    const t2 = new Date(today.getTime() + DAYMS), a = safeToSpend(all, plan, today), b = safeToSpend(all, plan, t2);
+    return a.cycle.start === b.cycle.start && !a.over && !a.unset && a.cycle.planStarted ? b.perDay : null;
+  }
+
+  // Ask in plain words: "groceries last month", "how much at Woolworths this year", "biggest in November",
+  // "when did I last go to Checkers". Worked out here on your phone; nothing is sent anywhere.
+  const WORDS = {food: ['Groceries', 'Eating out'], takeaways: ['Eating out'], takeaway: ['Eating out'], restaurants: ['Eating out'], restaurant: ['Eating out'], coffee: ['Eating out'], petrol: ['Fuel & transport'], fuel: ['Fuel & transport'], transport: ['Fuel & transport'], uber: null, groceries: ['Groceries'], grocery: ['Groceries'],
+    clothes: ['Clothing'], games: ['Games & fun'], gaming: ['Games & fun'], fun: ['Games & fun'], betting: ['Betting'], gambling: ['Betting'], fees: ['Bank fees'], gifts: ['Gifts & people'], subscriptions: ['Subscriptions'], medical: ['Medical aid', 'Health & care'], health: ['Health & care'], cash: ['Cash withdrawal'], internet: ['Internet & phone'], data: ['Internet & phone'], airtime: ['Internet & phone'], online: ['Online shopping'], gym: ['Gym']};
+  function askPeriod(q, today, first) {
+    const y = today.getUTCFullYear(), m = today.getUTCMonth(), now = iso(today), ym = (yy, mm) => iso(new Date(Date.UTC(yy, mm, 1, 12))), P = (from, to, name) => ({from, to, name});
+    let x;
+    if (/\btoday\b/.test(q)) return P(now, nextDay(now, 1), 'today'); if (/\byesterday\b/.test(q)) return P(nextDay(now, -1), now, 'yesterday');
+    if ((x = q.match(/\b(?:last|past)\s+(\d{1,3})\s+(day|week|month)s?\b/))) { const n = +x[1], from = x[2] === 'month' ? iso(addMonths(today, -n)) : nextDay(now, -n * (x[2] === 'week' ? 7 : 1)); return P(from, nextDay(now, 1), `in the last ${n} ${x[2]}${n === 1 ? '' : 's'}`); }
+    const mon = nextDay(now, -((today.getUTCDay() + 6) % 7));
+    if (/\bthis week\b/.test(q)) return P(mon, nextDay(now, 1), 'this week'); if (/\blast week\b/.test(q)) return P(nextDay(mon, -7), mon, 'last week');
+    if (/\bthis month\b/.test(q)) return P(ym(y, m), nextDay(now, 1), 'this month'); if (/\blast month\b/.test(q)) return P(ym(y, m - 1), ym(y, m), 'last month');
+    if (/\bthis year\b/.test(q)) return P(`${y}-01-01`, nextDay(now, 1), 'this year'); if (/\blast year\b/.test(q)) return P(`${y - 1}-01-01`, `${y}-01-01`, 'last year');
+    for (let i = 0; i < 12; i++) { const full = MONTHS[i].toLowerCase(); if ((x = q.match(new RegExp(`\\b(?:${full}|${full.slice(0, 3)}|${full.slice(0, 4)})\\b(?:\\s+(20\\d\\d))?`))) && !(full === 'may' && !/\b(in|for|during|since) may\b|\bmay 20/.test(q) && q.trim() !== 'may')) { const yy = x[1] ? +x[1] : i > m ? y - 1 : y; return P(ym(yy, i), ym(yy, i + 1), `in ${MONTHS[i]}${yy !== y ? ' ' + yy : ''}`); } }
+    if ((x = q.match(/\b(20\d\d)\b/))) return P(`${x[1]}-01-01`, `${+x[1] + 1}-01-01`, `in ${x[1]}`);
+    return P(first, nextDay(now, 1), null);
+  }
+  function ask(text, all, plan, today, more = {}) {
+    const q = ' ' + String(text || '').toLowerCase().replace(/[’']/g, '').replace(/[?!.,]/g, ' ').replace(/\s+/g, ' ').trim() + ' ', now = iso(today), $r = (v, d = 0) => (v < 0 ? '-R' : 'R') + Math.abs(v).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+    if (!all.length || q.trim().length < 2) return null;
+    const first = all[0].date, p = askPeriod(q, today, first), nice = (s) => `${+s.slice(8)} ${MONTHS[+s.slice(5, 7) - 1]}${s.slice(0, 4) !== now.slice(0, 4) ? ' ' + s.slice(0, 4) : ''}`;
+    const since = p.name || `since ${nice(first)}`;
+    // What it is about: a shop you know, a category, or everything. The longest shop name in the question wins.
+    const norm = (s) => ' ' + String(s).toLowerCase().replace(/[’'&()]/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim() + ' ', qn = norm(q), shops = new Map(); let cats = null, about = null, len = 0;
+    for (const t of all) if (!shops.has(t.merchant)) shops.set(t.merchant, labelOf(t.merchant));
+    const skip = new Set(['the', 'and', 'cape', 'town', 'card', 'purchase', 'payment', 'transfer', 'store', 'shop', 'online', 'last', 'month', 'week', 'year', 'south', 'africa', 'much', 'spent', 'spend', 'main', 'money', 'somerset', 'west', 'mall', 'medical', 'aid', 'internet', ...MONTHS.map((m) => m.toLowerCase())]);
+    const hits = new Set(); for (const [m, l] of shops) { const n = norm(l), w = n.trim().split(' ')[0]; let sc = 0; if (n.trim().length > 2 && qn.includes(n)) sc = n.length + 5; else if (w.length > 3 && !skip.has(w) && !(w in WORDS && WORDS[w]) && qn.includes(' ' + w + ' ')) sc = w.length;
+      if (!sc) continue; if (sc > len) { len = sc; about = l; } hits.add(m); }
+    for (const c of CATEGORIES) if (!['income', 'internal'].includes(groupOf(c)) && c !== 'Other' && qn.includes(norm(c)) && !hits.size) { cats = [c]; about = c; }
+    if (!hits.size && !cats) for (const w of qn.trim().split(' ')) if (WORDS[w]) { cats = WORDS[w]; about = cats.length > 1 ? 'food (groceries and eating out)' : cats[0]; break; }
+    if (!hits.size && !cats) { const tag = [...new Set(all.map((t) => t.tag).filter(Boolean))].find((g) => qn.includes(norm(g))); if (tag) { about = '#' + tag; hits.add('#' + tag); } }
+    // Not a shop, a category, a time or a money word: say so rather than answer something you didn't ask.
+    if (!about && !p.name && !/\b(spen[dt]|spending|cost|paid|pay|total|biggest|largest|most expensive|highest|average|usual|usually|times|visits|earn|earned|income|salary|money in|received|balance|in my account|do i have|payday|get paid|safe|allowed|can i spend|left to spend|per day|a day|bills?|debit orders?)\b/.test(q)) return null;
+    const is = (t) => (hits.size ? hits.has(t.merchant) || hits.has('#' + t.tag) : cats ? cats.includes(t.category) : true), inP = (t) => t.date >= p.from && t.date < p.to;
+    const out = all.filter((t) => t.amount < 0 && !t.passOn && groupOf(t.category) !== 'internal' && is(t) && inP(t)), tot = sum(out, (t) => -t.amount), list = out.slice().sort((a, b) => (a.date < b.date ? 1 : -1)), where = about ? ` on ${about}` : '';
+    const ans = (title, note, rows = list) => ({title, note, rows: rows.slice(0, 8).map((t) => t.id), count: rows.length, about, from: p.from, to: p.to, merchant: hits.size === 1 ? [...hits][0] : null});
+    if (!about && /\b(balance|in my account|do i have)\b/.test(q) && more.balance != null) return ans(`${$r(more.balance, 2)} in your main account`, more.saved ? `Plus ${$r(more.saved)} in your pockets.` : '', []);
+    if (!about && /\b(payday|get paid|next salary)\b/.test(q)) { const c = cycle(plan, today); return ans(`${c.days === 1 ? '1 day' : c.days + ' days'} to payday`, `It falls on ${nice(c.end)}.`, []); }
+    if (!about && /\b(safe|allowed|can i spend|left to spend|per day|a day)\b/.test(q) && !/average|usual/.test(q)) { const s = safeToSpend(all, plan, today); return ans(s.over ? `${$r(-s.left)} over budget` : `${$r(s.perDay)} a day is safe`, s.over ? `Payday on ${nice(s.cycle.end)} starts a fresh cycle.` : `${$r(s.left)} left for everyday and wants until payday on ${nice(s.cycle.end)}.`, []); }
+    if (!about && /\b(bills?|debit orders?|repeat)/.test(q) && /\b(next|coming|due|upcoming|still)\b/.test(q)) { const b = upcoming(all.filter((t) => !t.live), now, cycle(plan, today).end, all.filter((t) => t.live)); return ans(b.length ? `${$r(sum(b, (x) => x.amount))} of bills before payday` : 'No more bills before payday', b.slice(0, 5).map((x) => `${x.label} ${$r(x.amount)} on ${nice(x.date)}`).join(', '), []); }
+    if (/\b(earn|earned|income|salary|money in|come in|came in|received)\b/.test(q) && !about) { const inc = all.filter((t) => t.amount > 0 && !t.passOn && groupOf(t.category) === 'income' && (!/salary/.test(q) || t.category === 'Salary') && inP(t)); return ans(`${$r(sum(inc, (t) => t.amount))} came in`, `${inc.length} payment${inc.length === 1 ? '' : 's'} ${since}.`, inc.slice().reverse()); }
+    if (/\b(when|last time)\b/.test(q) && about) { const l = all.filter((t) => t.amount < 0 && is(t)).sort((a, b) => (a.date < b.date ? 1 : -1)); if (!l.length) return ans(`Nothing at ${about} yet`, '', []); const n = dayDiff(now, l[0].date); return ans(`${n === 0 ? 'Today' : n === 1 ? 'Yesterday' : n + ' days ago'}`, `Your last ${about} payment was ${$r(-l[0].amount, 2)} on ${nice(l[0].date)}.`, l); }
+    if (!out.length) return ans(`Nothing${where} ${since}`, about ? '' : 'Try a shop, a category or a month.', []);
+    if (/\b(biggest|largest|most expensive|highest)\b/.test(q)) { const b = out.slice().sort((x, y) => x.amount - y.amount); return ans(`${$r(-b[0].amount, 2)} at ${labelOf(b[0].merchant)}`, `The biggest${where} ${since}, on ${nice(b[0].date)}.`, b); }
+    if (/\b(how many|how often|times|visits)\b/.test(q)) return ans(`${out.length} time${out.length === 1 ? '' : 's'}`, `${$r(tot)}${where} ${since}, about ${$r(tot / out.length)} each time.`);
+    if (/\b(average|usually|usual|typical|normally)\b/.test(q)) { const days = Math.max(1, dayDiff(p.to, p.from < first ? first : p.from)), mo = tot / (days / 30.4); return days < 45 ? ans(`${$r(tot / out.length)} each time`, `${out.length} payments${where} ${since}.`) : ans(`${$r(mo)} a month`, `${$r(tot)}${where} ${since}.`); }
+    // The plain question gets a yardstick: the same stretch just before it.
+    let note = `${out.length} payment${out.length === 1 ? '' : 's'} ${since}.`;
+    if (p.name) { const n = dayDiff(p.to, p.from), f2 = nextDay(p.from, -n); if (f2 >= first) { const was = sum(all.filter((t) => t.amount < 0 && !t.passOn && groupOf(t.category) !== 'internal' && is(t) && t.date >= f2 && t.date < p.from), (t) => -t.amount); if (was > 0) { const pc = Math.round((tot - was) / was * 100); note += ` ${pc === 0 ? 'The same as' : Math.abs(pc) + '% ' + (pc > 0 ? 'more' : 'less') + ' than'} the ${n === 1 ? 'day' : n + ' days'} before that (${$r(was)}).`; } } }
+    return ans(`${$r(tot, tot < 1000 ? 2 : 0)}${where}`, note);
+  }
   function view(st, today) {
     const plan = st.plan || DEFAULT_PLAN, ov = st.overrides || {}, sp = plan.splits || {}, oo = plan.oneoff || {}, tg = plan.tags || {}, rules = plan.rules || [];
     const mark = (x) => (oo[x.id] || tg[x.id] ? {...x, ...(oo[x.id] ? {oneoff: true} : {}), ...(tg[x.id] ? {tag: tg[x.id]} : {})} : x);
@@ -1789,7 +1983,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     const refundsDue = hints.filter((h) => h.kind === 'refund' && h.date >= from && !all.some((t) => t.amount > 0 && t.date >= h.date && Math.abs(t.amount - h.amount) < 0.011 && (t.refund || t.merchant === h.merchant)));
     return {tx, liveTx, rc, manual, all, gaps, refundsDue, pay: salaryLanded(all, plan, today), suspects: rc.open.filter((x) => x.suspect)};
   }
-  const api = {movedIn, tickMoves, alertKind, alertFacts, covered, salaryLanded, view, doubles, tfsaUsed, TFSA_YEAR, livePocket, passOn, balanceGaps, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
+  const api = {feedHealth, billBook, DISPUTE_DAYS, feeBook, interestYear, INTEREST_FREE, yearStory, shopStory, eventBook, loan, carries, weekPlan, tomorrow, ask, movedIn, tickMoves, alertKind, alertFacts, covered, salaryLanded, view, doubles, tfsaUsed, TFSA_YEAR, livePocket, passOn, balanceGaps, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
     nextPayday, project, checklist, monthsOf, fullMonths, categoryAverages, recurring, funSpend, budgetStatus, nudges,
     toTransactions, merge, monthName, MONTHS, iso, D,
     cycle, liveToTx, reconcile, allTx, spentBetween, upcoming, safeToSpend, forecast, newCharges, goalDates, weekSummary, paydayOn};
@@ -2100,7 +2294,11 @@ function renderNotice() {
   const bp = $('#busyPill'); if (bp) { if (S.busy) bp.innerHTML = `<span class="spin" aria-hidden="true"></span>Reading ${S.busyName ? esc(S.busyName) : 'your statement'} from Gmail…`; bp.classList.toggle('on', !!S.busy && !['empty', 'loading'].includes(S.view)); }
   if (S.busy && ['empty', 'loading'].includes(S.view)) items.push(`<div class="note"><span class="spin" aria-hidden="true"></span><p>Reading ${S.busyName ? esc(S.busyName) : 'your statement'} from Gmail…</p></div>`);
   for (const f of S.failed || []) items.push(`<div class="note bad"><p><b>Couldn't read ${esc(f.name)}</b>${f.date ? ' from ' + esc(fmtDay(f.date.slice(0, 10))) : ''}. ${esc(f.reason)}</p><button class="btn ghost" data-retry="${esc(f.messageId)}">Try again</button><button class="btn ghost" data-dismiss="${esc(f.messageId)}">Hide</button></div>`);
+  // Alerts gone quiet: the daily amount could be missing payments, so say it where you look first. Hidden for this quiet spell once you've seen it.
+  if (REMOTE && !S.sample && S.live.length && !['empty', 'loading'].includes(S.view)) try { const f = B.feedHealth(S.live, [], Date.now()); let seen = ''; try { seen = localStorage.getItem('baobab:quiet') || ''; } catch {}
+    if (f.state === 'quiet' && seen !== String(f.last)) items.push(`<div class="note warn"><p><b>No Capitec alerts for ${Math.floor(f.hours / 24)} days.</b> If you've spent anything, today's amount is too high.</p><button class="btn ghost" data-tool="check">Check it</button><button class="btn ghost" data-quietok="${f.last}">Nothing spent</button></div>`); } catch {}
   el.innerHTML = items.join(''); el.hidden = !items.length;
+  for (const b of $$('[data-quietok]')) b.onclick = () => { try { localStorage.setItem('baobab:quiet', b.dataset.quietok); } catch {} renderNotice(); };
   if (S.view === 'empty' && $('#emptyText') && $('#connect').hidden) $('#emptyText').textContent = S.busy ? 'Found a statement in Gmail. Reading it now, this takes a few seconds…' : `In the Capitec app, open your main account, tap Email statement and send it to ${S.meta.me || 'your Gmail'}. Jaeger picks it up from Gmail by itself. Or add a PDF here.`;
 }
 function after() { if (S.view === 'empty' || S.view === 'loading') go('today'); else render(); }
@@ -2349,6 +2547,7 @@ function renderToday(d) {
   }
   if (d.suspects.length && !s.suspect) { const x = d.suspects[d.suspects.length - 1];
     $('#safeSub').insertAdjacentHTML('beforeend', `<span class="nextplan" style="color:var(--warn,#e8a33d)">${d.suspects.length === 1 ? `A payment of ${R(-x.amount, 2)} at ${esc(B.labelOf(x.merchant))} looks misread and isn't counted.` : `${d.suspects.length} payments look misread and aren't counted.`} <button class="link" data-tx="${esc(x.id)}">Check it</button></span>`); }
+  if (!s.over && !s.suspect && !s.unset && c.planStarted && s.mode !== 'steady') { const tm = B.tomorrow(d.all, S.plan, d.t); if (tm > s.perDay * 1.04 && tm - s.perDay >= 5) $('#safeSub').insertAdjacentHTML('beforeend', `<span class="nextplan">Spend nothing more today and tomorrow is <b>${R(tm)}</b></span>`); }
   for (const x of d.refundsDue || []) $('#safeSub').insertAdjacentHTML('beforeend', `<span class="nextplan due"><b>${R(x.amount)}</b> refund from ${esc(B.labelOf(x.merchant))} is on its way. It counts once it lands.</span>`);
   const bal = d.fc ? d.fc.start : null;
   $('#minis').innerHTML = `<div class="mini"><span>Saved</span><b class="num" data-to="${Math.round(d.stored)}">${R(d.stored)}</b><span>in ${S.plan.pockets.filter((p) => p.kind !== 'spend' && p.balance > 0).length} pockets</span></div>
@@ -2363,6 +2562,7 @@ function renderToday(d) {
   renderMoves(d);
   renderWeek(d);
   renderHealth(d);
+  renderTools(d);
   if (d.safe.cycle.start === todayISO() && !reduce) { const k = 'baobab:payday:' + todayISO(); try { if (!localStorage.getItem(k)) { localStorage.setItem(k, 1); celebrate(); } } catch {} }
   for (const el of $$('#v-today [data-to]')) { const to = +el.dataset.to, key = 'c' + el.closest('[id]').id + [...el.parentNode.parentNode.children].indexOf(el.parentNode); el.dataset.v = counted[key] ?? 0; counted[key] = to; countUp(el, to); }
   // until payday
@@ -2824,9 +3024,8 @@ async function dataSheet() {
     <ol class="how" style="margin:8px 0 14px"><li>In the Capitec app, open your main account and tap <b>Email statement</b>. Pick the dates since your last statement (or longer, overlaps are fine) and send it to <b>${esc(S.meta.me || 'your Gmail')}</b>.</li><li>Open Jaeger. It finds the statement in Gmail, reads it and adds anything new. Live entries it covers are replaced.</li></ol>
     ${CLOUD ? `<p class="small soft" style="margin:-4px 0 12px"><button class="link" data-open="welcome">Run the welcome setup again</button></p>` : ''}<div class="drop" id="drop"><b>Or add a statement PDF here</b><label class="btn ghost" for="file">Choose a file</label><input id="file" type="file" accept="application/pdf,.pdf,.txt" hidden><p class="msg" id="msg" role="status"></p></div>
     ${CLOUD && info ? `<p class="sec-l">Devices</p>
-    ${REMOTE ? `<div class="note" style="margin:8px 0"><p><b>This device is connected</b> to your Google account. Install it: on iPhone tap Share → <b>Add to Home Screen</b>; on a laptop use the install icon in the address bar.</p><button class="btn ghost" id="unlink">Disconnect</button></div>
-    <div class="row8"><button class="btn f1" id="emailApp">Email my link</button><button class="btn ghost f1" id="copyApp">Copy link</button></div>
-    <p class="soft small mt6">For another phone or laptop. Or on the new device just tap <b>Connect with Google</b>.</p>`
+    ${REMOTE ? `<div class="note" style="margin:8px 0"><p><b>This device is connected</b>${/supabase/.test(REMOTE.u) ? '' : ' to your Google account'}. Install it: on iPhone tap Share → <b>Add to Home Screen</b>; on a laptop use the install icon in the address bar.</p><button class="btn ghost" id="unlink">Disconnect</button></div>
+    <div class="row8">${/supabase/.test(REMOTE.u) ? '<button class="btn f1" id="copyApp">Copy my link</button></div><p class="soft small mt6">For another phone or laptop: open the link there once. Keep it private, it opens your money.</p>' : '<button class="btn f1" id="emailApp">Email my link</button><button class="btn ghost f1" id="copyApp">Copy link</button></div><p class="soft small mt6">For another phone or laptop. Or on the new device just tap <b>Connect with Google</b>.</p>'}`
       : `<p class="soft small m6-10">Jaeger on its own address: full screen, no Google bar, installs like an app on your phone and laptop. Open this link once on each device.</p>
     <a class="btn" style="width:100%;text-decoration:none" href="${esc(info.appLink)}" target="_blank" rel="noopener">Open the Jaeger app</a>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost f1" id="copyApp">Copy link for another device</button></div>`}
@@ -2898,9 +3097,9 @@ function txSheet(id) {
     <p class="soft small" style="margin:0 0 14px;overflow-wrap:anywhere">${esc(t.description)}${t.live ? ' · <span class="tag live">Live</span> until your statement confirms it' : ''}</p>
     ${t.suspect ? `<div class="note warn m0-14"><p class="small" style="margin:0 0 10px">${esc(t.why)}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="fixAmt">It was ${R(-t.amount / 100, 2)}</button><button class="btn ghost sm" id="keepAmt">The amount is right</button></div></div>` : ''}
     ${((past) => `<div class="moves-foot" style="margin:0 0 16px;padding:12px 0 0">${t.received ? `<span><small>Time</small><b>${new Date(t.received).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hour12: false})}</b></span>` : ''}${t.avail != null ? `<span><small>Balance after</small><b class="num">${R(t.avail, 2)}</b></span>` : ''}${past.length ? `<span><small>Visits on statements</small><b>${past.length}× · ${R(past.reduce((a, x) => a - x.amount, 0) / past.length)} avg</b></span>` : `<span><small>Visits on statements</small><b>First time</b></span>`}</div>`)(derive().tx.filter((x) => x.merchant === t.merchant && x.amount < 0 && x.id !== t.id))}
-    <p class="small soft mb6">Tap a category</p><div class="qcats">${(() => { const use = new Map(); for (const x of S.tx) use.set(x.category, (use.get(x.category) || 0) + 1); return [...use].filter(([c]) => B.CATEGORIES.includes(c) && c !== 'Pocket transfer').sort((a, b) => b[1] - a[1]).slice(0, 8).map(([c]) => `<button class="chip qc" data-qc="${esc(c)}" aria-pressed="${c === t.category}" style="--cc:${catCol(c)}"><i class="qdot"></i>${esc(c)}</button>`).join(''); })()}</div>
+    ${t.amount < 0 ? `<p style="margin:0 0 14px"><button class="btn ghost sm" data-shop="${esc(t.merchant)}">Everything at ${esc(B.labelOf(t.merchant))}</button></p>` : ''}<p class="small soft mb6">Tap a category</p><div class="qcats">${(() => { const use = new Map(); for (const x of S.tx) use.set(x.category, (use.get(x.category) || 0) + 1); return [...use].filter(([c]) => B.CATEGORIES.includes(c) && c !== 'Pocket transfer').sort((a, b) => b[1] - a[1]).slice(0, 8).map(([c]) => `<button class="chip qc" data-qc="${esc(c)}" aria-pressed="${c === t.category}" style="--cc:${catCol(c)}"><i class="qdot"></i>${esc(c)}</button>`).join(''); })()}</div>
     ${t.amount < 0 && !t.live ? `<p class="small soft mb6">Shared bill? Only your share counts${t.split ? ` (full bill ${R(-t.full, 2)})` : ''}</p><div class="qcats">${[1, 2, 3, 4].map((n) => `<button class="chip" data-split="${n}" aria-pressed="${n === 1 ? !t.split : t.split && Math.abs(-t.full / n + t.amount) < 0.01}">${n === 1 ? 'All mine' : 'Split ' + n + ' ways'}</button>`).join('')}</div>` : ''}
-    <label class="small soft" for="tagIn">Tag (e.g. Durban trip, Birthday)</label><div style="display:flex;gap:8px;margin:6px 0 14px"><input class="field f1" id="tagIn" value="${esc((S.plan.tags || {})[t.id] || '')}" placeholder="No tag" list="tagList"><datalist id="tagList">${[...new Set(Object.values(S.plan.tags || {}))].map((x) => `<option value="${esc(x)}">`).join('')}</datalist><button class="btn ghost" id="saveTag">Tag</button></div>
+    <label class="small soft" for="tagIn">Tag (e.g. Durban trip, Birthday)</label><div style="display:flex;gap:8px;margin:6px 0 14px"><input class="field f1" id="tagIn" value="${esc((S.plan.tags || {})[t.id] || '')}" placeholder="No tag" list="tagList"><datalist id="tagList">${[...new Set([...Object.keys(S.plan.events || {}), ...Object.values(S.plan.tags || {})])].map((x) => `<option value="${esc(x)}">`).join('')}</datalist><button class="btn ghost" id="saveTag">Tag</button></div>
     ${t.manual ? `<p style="margin:0 0 12px"><button class="btn ghost sm" id="delManual">Delete this entry</button></p>` : ''}
     ${t.amount < 0 ? `<div class="qcats" style="margin-bottom:12px"><button class="chip" id="oneOff" aria-pressed="${!!t.oneoff}">${t.oneoff ? 'One-off ✓' : 'Mark as one-off'}</button>${t.manual ? '' : '<button class="chip" id="lentThis">I lent this</button>'}<span class="soft small" style="align-self:center">Left out of your budget and averages</span></div>` : ''}
     <label class="small soft" for="nameIn">Shop name</label><div style="display:flex;gap:8px;margin:6px 0 14px"><input class="field f1" id="nameIn" value="${esc(B.labelOf(t.merchant))}" aria-label="Shop name"><button class="btn ghost" id="saveName">Rename</button></div>
@@ -3104,6 +3303,193 @@ function affordSheet() {
   });
 }
 
+/* ---------- toolbox: ask, bills, weeks, year, loan, trips, fees, tax, backup and check ---------- */
+const TOOL_ICON = {bills: 'M19.5 12A7.5 7.5 0 0 1 6.3 16.9M4.5 12A7.5 7.5 0 0 1 17.7 7.1M18 3.5V7.5h-4M6 20.5V16.5h4', weeks: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h3M8 17h6', year: 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z', loan: 'M5 16.5v-5.2L7 6h10l2 5.3v5.2M5 16.5h14M7 19.5v-3M17 19.5v-3M5 11.5h14', events: 'M12 21s-7-6.2-7-11.2A7 7 0 0 1 19 9.8C19 14.8 12 21 12 21zM12 12.3a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', fees: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3', tax: 'M7 17L17 7M8.5 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM15.5 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', check: 'M12 3l7 3v6c0 4.3-3 7.3-7 9-4-1.7-7-4.7-7-9V6zM8.8 12l2.3 2.3 4.2-4.4'};
+const svgI = (d, n = 20) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const plural = (n, w) => `${n.toLocaleString('en-US')} ${w}${n === 1 ? '' : 's'}`;
+const feed = (d) => B.feedHealth(S.live, d.all, Date.now());
+function renderTools(d) {
+  const el = $('#tools'); if (!el) return;
+  const bk = B.billBook(d.all, S.plan, d.t).filter((x) => x.status === 'active' && !x.cancelled), fee = B.feeBook(d.all, d.t), wp = B.weekPlan(d.all, S.plan, d.t, []), ev = B.eventBook(d.all, S.plan, d.t).filter((x) => !x.ended), tf = B.tfsaUsed(d.all, S.plan, d.t), f = feed(d), over = ev.filter((x) => x.left != null && x.left < 0).length;
+  const y = d.t.getUTCFullYear();
+  const T = [['bills', 'Bills that repeat', bk.length ? `${R(bk.reduce((a, x) => a + x.monthly, 0))} a month` : 'None yet'], ['weeks', 'Week by week', wp.days > 0 ? `${wp.weeks.length} ${wp.weeks.length === 1 ? 'week' : 'weeks'} to payday` : 'Payday'],
+    ['year', `Your ${y}`, 'The story so far'], ['loan', 'Car or loan', 'What it really costs'], ['events', 'Trips and events', ev.length ? (over ? `${over} over budget` : plural(ev.length, 'running').replace(/s$/, '')) : 'Give one a budget'],
+    ['fees', 'Bank fees', fee.yearly ? `${R(fee.yearly)} a year` : 'None seen'], ['tax', 'Tax-free limits', `${R(tf.left)} room left`], ['check', 'Backup and check', S.sample ? 'Sample data' : f.state === 'quiet' ? 'Needs a look' : 'All good']];
+  el.innerHTML = T.map(([k, n, v]) => `<button class="tool${(k === 'check' && f.state === 'quiet') || (k === 'events' && over) ? ' warn' : ''}" data-tool="${k}">${svgI(TOOL_ICON[k])}<b>${esc(n)}</b><span>${esc(v)}</span></button>`).join('');
+}
+function openTool(k) { haptic(); ({bills: billsSheet, weeks: weeksSheet, year: yearSheet, loan: loanSheet, events: eventsSheet, fees: feesSheet, tax: taxSheet, check: checkSheet, ask: askSheet}[k] || (() => {}))(); }
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-tool]'); if (t) return openTool(t.dataset.tool);
+  const s = e.target.closest('[data-shop]'); if (s) return shopSheet(s.dataset.shop);
+});
+const txLine = (t) => `<button class="tx" data-tx="${esc(t.id)}"><span class="ic cc" style="--cc:${t.amount > 0 ? 'var(--good)' : catCol(t.category)}" aria-hidden="true">${catIcon(t)}</span><span><b>${esc(t.inferred ? t.description : B.labelOf(t.merchant))}</b><span>${fmtDow(t.date)} · ${esc(t.category)}</span></span><span class="num${t.amount > 0 ? ' in' : ''}">${R(t.amount, 2)}</span></button>`;
+
+function askSheet(start) {
+  const d = derive(), byId = new Map(d.all.map((t) => [t.id, t])), top = B.topShops(d.all, B.iso(new Date(d.t.getTime() - 60 * 864e5)), B.iso(new Date(d.t.getTime() + 864e5)), 1)[0];
+  const lm = longMonth(B.iso(new Date(Date.UTC(d.t.getUTCFullYear(), d.t.getUTCMonth() - 1, 1, 12))).slice(0, 7));
+  const tips = ['Groceries this month', ...(top ? [`${top.label} this year`] : []), `Biggest in ${lm}`, 'Eating out last 3 months', 'Bills coming up', 'Income this year'];
+  openSheet(`<h2 id="sheetTitle">Ask about your money</h2><p class="soft small m4-14">A shop, a category or a month. It's worked out on this device, nothing is sent anywhere.</p>
+    <input class="field w100 ask-in" id="askIn" type="search" placeholder="Groceries last month" aria-label="Your question" autocomplete="off" enterkeyhint="search"><div class="chips mt10" id="askTips">${tips.map((x) => `<button class="chip" data-ask="${esc(x)}">${esc(x)}</button>`).join('')}</div><div id="askOut" aria-live="polite"></div>`, () => {
+    const inp = $('#askIn'), out = $('#askOut'); let tm;
+    const show = () => {
+      const q = inp.value.trim(); if (!q) { out.innerHTML = ''; return; }
+      const a = B.ask(q, d.all, S.plan, d.t, {balance: d.fc ? d.fc.start : null, saved: d.stored});
+      out.innerHTML = a ? `<div class="ask-a"><b>${esc(a.title)}</b>${a.note ? `<p>${esc(a.note)}</p>` : ''}</div>${a.merchant && byId.size ? `<button class="btn ghost sm" data-shop="${esc(a.merchant)}">Everything about ${esc(B.labelOf(a.merchant))}</button>` : ''}<div class="mt10">${a.rows.map((id) => byId.get(id)).filter(Boolean).map(txLine).join('')}</div>${a.count > a.rows.length ? `<p class="soft small mt8">Showing ${a.rows.length} of ${a.count}.</p>` : ''}`
+        : '<p class="soft mt14">I didn\'t catch a shop, a category or a time in that. Try "petrol in October" or "how often Checkers".</p>';
+    };
+    inp.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(show, 160); });
+    for (const b of $$('[data-ask]')) b.onclick = () => { inp.value = b.dataset.ask; show(); };
+    if (typeof start === 'string') { inp.value = start; show(); } else setTimeout(() => inp.focus(), 250);
+  });
+}
+
+function shopSheet(m) {
+  const d = derive(), s = B.shopStory(d.all, m, d.t); if (!s) return toast('No payments there yet.');
+  const mx = Math.max(1, ...s.months.map((x) => x.spent)), rows = d.all.filter((t) => t.merchant === m && !t.inferred).slice().reverse();
+  openSheet(`<h2 id="sheetTitle">${esc(s.label)}</h2><p class="soft small m4-14">${plural(s.count, 'payment')} since ${fmtDay(s.first)}${s.every != null && s.every > 0 ? `, about every ${s.every === 1 ? 'day' : s.every + ' days'}` : ''}</p>
+    <div class="figs"><div><small>This year</small><b class="num">${R(s.year)}</b></div><div><small>Usual visit</small><b class="num">${R(s.usual)}</b></div><div><small>Biggest</small><b class="num">${R(s.max)}</b></div></div>
+    <div class="ctrend" role="img" aria-label="${esc(s.label)}, last 6 months">${s.months.map((x, i) => `<span class="cb${i === 5 ? ' now' : ''}"><i style="height:calc((100% - 18px) * ${(x.spent / mx).toFixed(3)})"></i><small>${longMonth(x.month).slice(0, 3)}</small></span>`).join('')}</div>
+    ${s.back ? `<p class="small soft mt8">${R(s.back)} came back in refunds.</p>` : ''}<h3 class="sheet-sec">Payments</h3>${rows.slice(0, 30).map(txLine).join('')}${rows.length > 30 ? `<p class="soft small mt8">Showing the last 30 of ${rows.length}.</p>` : ''}`);
+}
+
+const NICE = {debicheck: 'DebiCheck', debit: 'Debit order', card: 'Card'};
+function billsSheet() {
+  const d = derive(), all = B.billBook(d.all, S.plan, d.t), act = all.filter((x) => x.status === 'active' && !x.cancelled), can = all.filter((x) => x.cancelled), old = all.filter((x) => x.status !== 'active' && !x.cancelled);
+  const mo = act.reduce((a, x) => a + x.monthly, 0), saved = can.reduce((a, x) => a + x.savedSince, 0), nx = new Map((d.fc ? B.upcoming(d.tx, todayISO(), B.iso(new Date(d.t.getTime() + 45 * 864e5)), d.liveOpen) : []).slice().reverse().map((x) => [x.merchant, x]));
+  const row = (x) => { const n = nx.get(x.merchant), still = x.stillCharged;
+    return `<details class="bk${still ? ' bad' : ''}"><summary><span><b>${esc(x.label)}</b><small>${still ? `Still charged on ${fmtDay(still.date)}` : x.cancelled ? `Cancelled ${fmtDay(x.cancelled)}` : x.status !== 'active' ? `Stopped, last on ${fmtDay(x.last)}` : n ? `Next on ${fmtDay(n.date)}` : `Around the ${x.day}${['th', 'st', 'nd', 'rd'][x.day % 10 > 3 || (x.day > 10 && x.day < 14) ? 0 : x.day % 10]}`}${x.rise ? ` · <em>went up ${R(x.rise.to - x.rise.from)}</em>` : ''}</small></span><span class="num">${R(x.monthly, x.monthly % 1 ? 2 : 0)}</span></summary>
+      <div class="bk-b"><dl><dt>A year</dt><dd class="num">${R(x.yearly)}</dd><dt>Paid so far</dt><dd class="num">${R(x.paidEver)} in ${plural(x.count, 'payment')}</dd><dt>Goes off by</dt><dd>${NICE[x.kind]}</dd>${x.disputeBy ? `<dt>Dispute by</dt><dd>${fmtDay(x.disputeBy)} (${plural(x.disputeLeft, 'day')} left)</dd>` : ''}</dl>
+      ${still ? `<p class="small">You marked this cancelled, but ${R(still.amount, 2)} went off. ${x.kind === 'card' ? 'Contact them, or stop it on your card in the Capitec app.' : 'Contact them first, then dispute it in the Capitec app.'}</p>` : x.kind === 'debit' && x.status === 'active' ? '<p class="small soft">Didn\'t agree to this one? You can dispute the last payment until that date. Capitec charges R6 in the app, R30 in a branch.</p>' : x.kind === 'debicheck' && x.status === 'active' ? '<p class="small soft">You approved this with your bank, so it can\'t simply be reversed. Cancel it with the company.</p>' : ''}
+      <div class="row8">${x.cancelled ? `<button class="btn ghost sm" data-uncancel="${esc(x.merchant)}">I still have it</button>` : `<button class="btn ghost sm" data-cancelled="${esc(x.merchant)}">I cancelled this</button>`}<button class="btn ghost sm" data-shop="${esc(x.merchant)}">History</button></div></div></details>`; };
+  openSheet(`<h2 id="sheetTitle">Bills that repeat</h2><p class="soft small m4-14">Found by themselves from your payments.</p>
+    <div class="figs"><div><small>A month</small><b class="num">${R(mo)}</b></div><div><small>A year</small><b class="num">${R(mo * 12)}</b></div>${saved ? `<div><small>Saved by cancelling</small><b class="num c-good">${R(saved)}</b></div>` : `<div><small>Of your pay</small><b class="num">${S.plan.take_home ? Math.round(mo / S.plan.take_home * 100) + '%' : 'n/a'}</b></div>`}</div>
+    ${can.length ? `<h3 class="sheet-sec">Cancelled</h3>${can.map(row).join('')}` : ''}<h3 class="sheet-sec">Active</h3>${act.map(row).join('') || '<p class="soft small">Nothing repeats yet. It takes three months of history to be sure.</p>'}${old.length ? `<h3 class="sheet-sec">Stopped by themselves</h3>${old.map(row).join('')}` : ''}
+    <p class="soft small mt12">Tap one to see what it costs and what you can do. Marking one cancelled doesn't cancel it for you: it makes Jaeger watch for it and warn you if it still goes off.</p>`, () => {
+    for (const b of $$('[data-cancelled]')) b.onclick = () => { S.plan.cancelled = {...(S.plan.cancelled || {}), [b.dataset.cancelled]: todayISO()}; persist(['plan'], 'Watching for it. You get a warning if it still goes off.'); render(); billsSheet(); };
+    for (const b of $$('[data-uncancel]')) b.onclick = () => { S.plan.cancelled = {...(S.plan.cancelled || {})}; delete S.plan.cancelled[b.dataset.uncancel]; persist(['plan'], 'Back to normal'); render(); billsSheet(); };
+  });
+}
+
+function weeksSheet() {
+  const d = derive(), w = B.weekPlan(d.all, S.plan, d.t, d.fc ? d.fc.bills : []), mx = Math.max(1, ...w.weeks.map((x) => x.spend)), started = d.safe.cycle.planStarted;
+  openSheet(`<h2 id="sheetTitle">Week by week to payday</h2><p class="soft small m4-14">${w.long ? `A long one: ${w.length} days between paydays instead of about 30. ` : ''}${plural(w.days, 'day')} to go, payday is ${fmtDow(w.end)}.</p>
+    ${!started || d.safe.unset ? '<div class="note"><p>Set your budget first, then each week gets its share.</p></div>' : w.left <= 0 ? `<div class="note warn"><p>Everyday and wants are ${R(-w.left)} over for this cycle, so every week shows R0. Stick to essentials until payday.</p></div>` : ''}
+    <ol class="wks">${w.weeks.map((x, i) => `<li><div class="wk-h"><span><b>${i ? `${fmtDay(x.from)} to ${fmtDay(x.to)}` : x.from === x.to ? 'Today' : `Today to ${fmtDay(x.to)}`}</b><small>${plural(x.days, 'day')}</small></span><span class="num">${R(x.spend)}</span></div><span class="track"><span class="fill" style="width:${x.spend / mx * 100}%"></span></span>${x.bills.length ? `<p>${x.bills.map((b) => `<span>${fmtDay(b.date)} ${esc(b.label)} <b class="num">${R(b.amount)}</b></span>`).join('')}</p>` : ''}</li>`).join('')}</ol>
+    <p class="soft small mt12">The amounts are for groceries, transport and fun. Debit orders come out of your account on top of that, and are already planned for.</p>`);
+}
+
+function yearSheet(yr) {
+  const d = derive(), y = +yr || d.t.getUTCFullYear(), s = B.yearStory(d.all, y, d.t), years = [...new Set(d.all.map((t) => t.date.slice(0, 4)))].sort().reverse();
+  if (!s) return openSheet(`<h2 id="sheetTitle">Your ${y}</h2><p class="soft mt8">Not enough payments in ${y} for a story yet.</p>`);
+  const DOW = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'], mx = Math.max(1, ...s.months.map((m) => m.spent)), c0 = s.cats.length ? s.cats[0].total : 1;
+  const P = [
+    [`${R(s.spent)}`, 'went out', `${plural(s.count, 'payment')} over ${plural(s.days, 'day')}. That's ${R(s.perDay)} a day.`, 'var(--sig)'],
+    [s.kept >= 0 ? R(s.kept) : R(-s.kept), s.kept >= 0 ? 'more came in than went out' : 'more went out than came in', `${R(s.income)} came in altogether.${s.kept >= 0 ? '' : ' Moves between your own pockets are left out.'}`, s.kept >= 0 ? 'var(--good)' : 'var(--bad)'],
+    ...(s.topShop ? [[esc(s.topShop.label), 'got the most of your money', `${R(s.topShop.total)} over ${plural(s.topShop.count, 'visit')}, out of ${plural(s.shops, 'different place')}.`, catCol(s.topShop.category), 1]] : []),
+    ...(s.mostVisited && (!s.topShop || s.mostVisited.key !== s.topShop.key) ? [[`${s.mostVisited.count}×`, `at ${esc(s.mostVisited.label)}`, `Nowhere saw you more often. ${R(s.mostVisited.total)} in all.`, catCol(s.mostVisited.category)]] : []),
+    ...(s.bigDay ? [[fmtDay(s.bigDay.date), 'was your biggest day', `${R(s.bigDay.total)} in one day.${s.biggest ? ` Your biggest single buy was ${R(s.biggest.amount)} at ${esc(s.biggest.label)}.` : ''}`, 'var(--go)', 1]] : []),
+    [`${s.free}`, 'days with nothing spent', `${s.streak.days > 1 ? `Your best run was ${s.streak.days} days in a row, ending ${fmtDay(s.streak.end)}. ` : ''}${DOW[s.weekday]} cost you the most.`, 'var(--ag)']];
+  openSheet(`<h2 id="sheetTitle">Your ${y}</h2><p class="soft small m4-14">${s.partial ? `From ${fmtDay(s.from)}, where your statements start` : `1 January to ${fmtDay(s.to)}`}</p>${years.length > 1 ? `<div class="seg" role="group">${years.map((v) => `<button type="button" data-yr="${v}" aria-pressed="${+v === y}">${v}</button>`).join('')}</div>` : ''}
+    <div class="story" tabindex="0" role="group" aria-label="Your year, swipe sideways">${P.map(([big, what, note, col, word]) => `<section style="--c:${col}"><b class="${word ? 'word' : ''}"${word ? '' : ` style="--n:${Math.max(4, String(big).length)}"`}>${big}</b><h3>${what}</h3><p>${note}</p></section>`).join('')}</div><div class="st-dots" aria-hidden="true">${P.map((x, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
+    <h3 class="sheet-sec">Month by month</h3><div class="ybars" role="img" aria-label="Spending per month">${s.months.map((m) => `<span class="${s.high && m.month === s.high.month ? 'hi' : s.low && m.month === s.low.month ? 'lo' : ''}"><small class="num">${m.spent >= 1000 ? 'R' + (m.spent / 1000).toFixed(m.spent < 9950 ? 1 : 0) + 'k' : R(m.spent)}</small><i style="height:${Math.max(2, m.spent / mx * 100)}px"></i><small>${longMonth(m.month).slice(0, 3)}</small></span>`).join('')}</div>${s.low && s.high && s.low.month !== s.high.month ? `<p class="soft small mt8">${longMonth(s.low.month)} was your leanest full month, ${longMonth(s.high.month)} your most expensive.</p>` : ''}
+    <h3 class="sheet-sec">Where it went</h3>${s.cats.map((c) => `<div class="row"><span class="name">${esc(c.key)}</span><div class="track"><div class="fill" style="width:${c.total / c0 * 100}%;background:${catCol(c.key)}"></div></div><span class="r num">${R(c.total)}</span></div>`).join('')}`, () => {
+    const st = $('.story'), dots = $$('.st-dots i'); st.addEventListener('scroll', () => { const i = Math.round(st.scrollLeft / Math.max(1, st.firstElementChild.offsetWidth + 10)); dots.forEach((x, k) => x.classList.toggle('on', k === i)); }, {passive: true});
+    for (const b of $$('[data-yr]')) b.onclick = () => yearSheet(b.dataset.yr);
+  });
+}
+
+const LOAN = {price: '', dep: '', rate: '', months: 72, balloon: 0, run: '', extra: ''};
+function loanSheet() {
+  const f = (id, l, ph, v) => `<label class="field-l">${l}<input class="field w100" id="${id}" inputmode="decimal" placeholder="${ph}" value="${esc(v)}" autocomplete="off"></label>`;
+  openSheet(`<h2 id="sheetTitle">Car or loan</h2><p class="soft small m4-14">What it costs a month, what the bank earns on it, and whether your own month can carry it.</p>
+    <div class="lgrid">${f('lnP', 'Price', '180 000', LOAN.price)}${f('lnD', 'Deposit', '0', LOAN.dep)}${f('lnR', 'Interest rate, % a year', 'From your quote', LOAN.rate)}${f('lnX', 'Running costs a month', 'Insurance, fuel', LOAN.run)}</div>
+    <p class="small soft mb6 mt12">Pay it back over</p><div class="seg" role="group" id="lnM">${[24, 36, 48, 60, 72].map((m) => `<button type="button" data-v="${m}" aria-pressed="${m === LOAN.months}">${m / 12} yr</button>`).join('')}</div>
+    <p class="small soft mb6">Balloon, left to pay at the end</p><div class="seg" role="group" id="lnB">${[0, 10, 20, 30].map((m) => `<button type="button" data-v="${m}" aria-pressed="${m === LOAN.balloon}">${m ? m + '%' : 'None'}</button>`).join('')}</div>
+    <div id="lnOut" aria-live="polite"></div>`, () => {
+    const d = derive(), n = (id) => { const v = B.amountOf($(id).value || '0'); return isFinite(v) ? Math.abs(v) : 0; };
+    const show = () => {
+      Object.assign(LOAN, {price: $('#lnP').value, dep: $('#lnD').value, rate: $('#lnR').value, run: $('#lnX').value});
+      const P = n('#lnP'), D = n('#lnD'), r = Math.min(60, n('#lnR')), X = n('#lnX'), out = $('#lnOut'); if (!(P > 0) || !(r > 0)) { out.innerHTML = '<p class="soft small mt8">Fill in the price and the rate on your quote.</p>'; return; }
+      if (D >= P) { out.innerHTML = '<p class="soft small mt8">The deposit covers it, so there is no loan.</p>'; return; }
+      const l = B.loan(P, D, r, LOAN.months, P * LOAN.balloon / 100, 500), c = B.carries(d.all, S.plan, l.pay + X), head = {yes: ['✓', 'Your month can carry it', 'good'], tight: ['!', 'It fits, but only just', 'warn'], no: ['✕', "Your month can't carry it", 'bad'], unknown: ['?', 'Set your pay in your plan to check this', 'warn']}[c.verdict], row = (a, b, bad) => `<div class="aff-row"><span>${a}</span><b class="num"${bad ? ' style="color:var(--bad)"' : ''}>${b}</b></div>`;
+      out.innerHTML = `<div class="ask-a"><b>${R(l.pay)} a month</b><p>${X ? `${R(l.pay + X)} with running costs. ` : ''}Interest adds ${R(l.interest)} over ${LOAN.months / 12} years, so you pay ${R(l.total)} for something that costs ${R(P)}.</p></div>
+        <div class="aff-v ${head[2]}"><i aria-hidden="true">${head[0]}</i><b>${head[1]}</b></div>
+        ${c.verdict === 'unknown' ? '' : row('Your pay', R(c.pay)) + row('Bills, from your last months', R(-c.bills)) + row('Groceries and transport', R(-c.everyday)) + row('Your savings plan', R(-c.saving)) + row('This', R(-(l.pay + X))) + row('Left for everything else', R(c.left), c.left < 0) + `<p class="soft small mt8">You usually spend about ${R(c.wants)} a month on wants.</p>`}
+        ${l.balloon ? `<div class="note warn mt12"><p>At the end you still owe ${R(l.balloon)} in one payment. A balloon makes the month cheaper and the car dearer.</p></div>` : ''}${l.fast && l.fast.sooner > 0 ? `<p class="small mt12">Pay R500 extra every month and it's done ${plural(l.fast.sooner, 'month')} sooner, with ${R(l.fast.saved)} less interest.</p>` : ''}
+        <p class="soft small mt8">A calculation from the numbers you typed, without initiation or monthly service fees. The bank's quote is what counts.</p>`;
+    };
+    for (const id of ['#lnP', '#lnD', '#lnR', '#lnX']) $(id).addEventListener('input', show);
+    for (const [id, k] of [['#lnM', 'months'], ['#lnB', 'balloon']]) for (const b of $$(id + ' button')) b.onclick = () => { LOAN[k] = +b.dataset.v; for (const x of $$(id + ' button')) x.setAttribute('aria-pressed', x === b); show(); };
+    show();
+  });
+}
+
+function eventsSheet() {
+  const d = derive(), ev = B.eventBook(d.all, S.plan, d.t);
+  openSheet(`<h2 id="sheetTitle">Trips and events</h2><p class="soft small m4-14">A holiday, Christmas, a wedding: give it a budget and see what it really cost.</p>
+    ${ev.map((x) => `<div class="ev"><div class="meter-top"><span><b>${esc(x.name)}</b> <span class="soft small">${x.count ? plural(x.count, 'payment') : 'nothing yet'}</span></span><span class="num"><b>${R(x.spent)}</b>${x.budget ? ` <span class="soft">of ${R(x.budget)}</span>` : ''}</span></div>${x.budget ? `<div class="track"><div class="fill" style="width:${Math.min(100, Math.max(0, x.spent / x.budget * 100))}%;background:${x.left < 0 ? 'var(--bad)' : 'var(--good)'}"></div></div><p class="small ${x.left < 0 ? 'c-bad' : 'soft'}">${x.left < 0 ? `${R(-x.left)} over` : `${R(x.left)} left`}</p>` : ''}<div class="row8">${x.count ? `<button class="link" data-evsee="${esc(x.name)}">See payments</button>` : ''}<button class="link" data-evbud="${esc(x.name)}">${x.budget ? 'Change budget' : 'Set a budget'}</button>${(S.plan.events || {})[x.name] && !x.count ? `<button class="link" data-evdel="${esc(x.name)}">Remove</button>` : ''}</div></div>`).join('')}
+    <h3 class="sheet-sec">${ev.length ? 'Add another' : 'Start one'}</h3><form class="lgrid" id="evForm"><label class="field-l">Name<input class="field w100" id="evN" placeholder="Christmas" maxlength="30"></label><label class="field-l">Budget<input class="field w100" id="evB" inputmode="decimal" placeholder="2 000"></label><button class="btn" style="grid-column:1/-1">Save</button></form>
+    <p class="soft small mt12">To add a payment to it, open the payment and pick the name under Tag. In Activity, Select does several at once.</p>`, () => {
+    $('#evForm').onsubmit = (e) => { e.preventDefault(); const n = $('#evN').value.trim().slice(0, 30), b = B.amountOf($('#evB').value || '0'); if (!n) return toast('Give it a name.'); S.plan.events = {...(S.plan.events || {}), [n]: {budget: isFinite(b) ? Math.abs(b) : 0}}; persist(['plan'], `${n} saved`); render(); eventsSheet(); };
+    for (const b of $$('[data-evbud]')) b.onclick = () => { $('#evN').value = b.dataset.evbud; $('#evB').value = ((S.plan.events || {})[b.dataset.evbud] || {}).budget || ''; $('#evB').focus(); };
+    for (const b of $$('[data-evdel]')) b.onclick = () => { S.plan.events = {...S.plan.events}; delete S.plan.events[b.dataset.evdel]; persist(['plan'], 'Removed'); render(); eventsSheet(); };
+    for (const b of $$('[data-evsee]')) b.onclick = () => { closeSheet(); S.qf = 'all'; S.day = null; S.pickCat = ''; S.pickMonth = ''; $('#q').value = '#' + b.dataset.evsee; go('activity'); renderActivity(); };
+  });
+}
+
+function feesSheet() {
+  const d = derive(), f = B.feeBook(d.all, d.t), n = B.billBook(d.all, S.plan, d.t).filter((x) => x.status === 'active' && x.kind !== 'card').length, sms = f.list.find((x) => x.key === 'sms');
+  openSheet(`<h2 id="sheetTitle">Bank fees</h2><p class="soft small m4-14">What you paid in the last ${f.days} days, and what that comes to in a year.</p>
+    <div class="figs"><div><small>A year</small><b class="num">${R(f.yearly)}</b></div><div><small>Avoidable</small><b class="num${f.avoidable ? ' c-bad' : ''}">${R(f.avoidable)}</b></div></div>
+    ${sms && sms.yearly >= 20 ? `<div class="note warn mt12" style="display:block"><p><b>${plural(sms.count, 'SMS')} cost you ${R(sms.total)}.</b> The same alerts are free inside the Capitec app, and those are the ones Jaeger reads. Check that app notifications are on first, then turn SMS off.</p></div>` : ''}
+    <h3 class="sheet-sec">What you paid for</h3>${f.list.map((x) => `<div class="feer"><div class="meter-top"><span><b>${esc(x.label)}</b> <span class="soft small">${x.count}×</span></span><b class="num">${R(x.total)}</b></div>${x.tip ? `<p class="soft small">${esc(x.tip)}</p>` : ''}</div>`).join('') || '<p class="soft small">No separate fees on your statements.</p>'}
+    ${n ? `<p class="soft small mt12">Capitec also adds R3 to each debit order. With ${n} of them that's about ${R(n * 36)} a year, already inside those payments.</p>` : ''}`);
+}
+
+function taxSheet() {
+  const d = derive(), t = B.tfsaUsed(d.all, S.plan, d.t), i = B.interestYear(d.all, d.t), left = Math.max(1, Math.ceil((B.D(t.ends) - d.t) / 864e5 / 30.4));
+  const bar = (v, m) => `<div class="track mt8"><div class="fill" style="width:${Math.min(100, v / m * 100)}%;background:${v > m ? 'var(--bad)' : 'var(--ag)'}"></div></div>`;
+  openSheet(`<h2 id="sheetTitle">Tax-free limits</h2><p class="soft small m4-14">This tax year: 1 March ${t.from.slice(0, 4)} to the end of February ${t.ends.slice(0, 4)}.</p>
+    <h3>Tax-free savings</h3><div class="meter-top mt6"><span class="soft">Put in</span><span class="num"><b>${R(t.used)}</b> <span class="soft">of ${R(t.limit)}</span></span></div>${bar(t.used, t.limit)}<p class="small mt8">${t.used > t.limit ? `<b class="c-bad">${R(t.used - t.limit)} over.</b> SARS taxes the part above the limit at 40%.` : `${R(t.left)} of room left, about ${R(t.left / left)} a month until February. Unused room doesn't carry over.`}</p><p class="soft small mt8">Counted from the transfers Jaeger can see. Add anything you paid in from another bank. The lifetime limit is R500,000.</p>
+    <h3 class="sheet-sec">Interest you earned</h3><div class="meter-top"><span class="soft">In your main account</span><span class="num"><b>${R(i.earned, 2)}</b> <span class="soft">of ${R(i.limit)} tax-free</span></span></div>${bar(i.earned, i.limit)}<p class="soft small mt8">The first ${R(i.limit)} of interest a year is tax-free if you're under 65. Interest inside your savings pockets isn't on this statement, so it isn't counted here.</p><p class="soft small mt12">Limits from SARS for the 2026/27 tax year. This is information, not tax advice.</p>`);
+}
+
+/* Is everything working? One line per moving part, then your backups. */
+async function checkSheet() {
+  const d = derive(), f = feed(d);
+  openSheet('<h2 id="sheetTitle">Backup and check</h2><p class="soft small m4-14">Every moving part, checked now.</p><div id="ckList"><div class="skel" style="height:240px"></div></div><div id="ckCopies"></div>');
+  const server = REMOTE && !S.sample; let st = null, copies = [], err = '';
+  if (server) try { [st, copies] = await Promise.all([callServer('api_status', []), callServer('api_copies', [])]); } catch (e) { err = /Unknown action/.test(e.message) ? 'Your server is on an older version.' : e.message; }
+  if (!$('#ckList')) return;
+  const L = (ok, t, n) => `<li class="${ok === true ? 'ok' : ok === false ? 'no' : 'eh'}"><i aria-hidden="true">${ok === true ? '✓' : ok === false ? '!' : '·'}</i><div><b>${t}</b><span>${n}</span></div></li>`, day = 864e5, lastTx = S.tx.length ? S.tx[S.tx.length - 1].date : null, age = lastTx ? Math.round((d.t - B.D(lastTx)) / day) : null, rows = [];
+  if (S.sample) rows.push(L(null, 'Sample data', 'Connect your own data to check it.'));
+  else {
+    if (server) rows.push(err ? L(false, "Your server didn't answer", esc(err)) : L(true, 'Your server is up', 'It answered just now.'));
+    rows.push(f.state === 'ok' ? L(true, 'Capitec alerts are arriving', `The last one came ${esc(ago(new Date(f.last).toISOString()))}.`) : f.state === 'quiet' ? L(false, `No alerts for ${plural(Math.floor(f.hours / 24), 'day')}`, 'If you spent anything since, the iPhone automation has stopped. Open Shortcuts, tap Automation, and check the Capitec one is on.') : L(null, 'Alerts are new', 'It takes a few days to learn your rhythm.'));
+    if (f.caught != null) rows.push(L(f.caught >= .9, `${Math.round(f.caught * 100)}% of payments were caught live`, f.missed ? `${plural(f.missed, 'payment')} came without an alert in the last 30 days. Your balance gave them away, so your totals are still right.` : 'Nothing slipped past in the last 30 days.'));
+    rows.push(age == null ? L(false, 'No statement yet', 'Email yourself one from the Capitec app.') : L(age <= 35, age <= 35 ? 'Your statement is recent' : `Your last statement ends ${fmtDay(lastTx)}`, age <= 35 ? `It confirms everything up to ${fmtDay(lastTx)}.` : `That's ${age} days ago. Email yourself a new one from the Capitec app and it adds itself.`));
+    if (st) {
+      rows.push(L(st.mailOk, st.mailOk ? 'Gmail is being checked' : "Gmail couldn't be checked", st.mailOk ? (st.mail ? `Last looked ${esc(ago(new Date(st.mail).toISOString()))}. ${st.pending ? plural(st.pending, 'statement') + ' waiting.' : 'Nothing waiting.'}` : 'It looks every morning.') : 'It tries again tomorrow morning. You can still add a statement PDF in Settings.'));
+      rows.push(L(st.devices > 0 ? true : null, st.devices ? `Notifications go to ${plural(st.devices, 'device')}` : 'Notifications are off', st.devices ? 'Send yourself a test in Settings.' : 'Turn them on in Settings.'));
+      rows.push(L(st.copy ? Date.now() - new Date(st.copy.made) < 3 * day : null, st.copy ? 'Backed up' : 'First backup tonight', st.copy ? `Last copy ${esc(ago(st.copy.made))}. One is made every morning.` : 'Or make one now, below.'));
+    }
+  }
+  $('#ckList').innerHTML = `<ul class="ck">${rows.join('')}</ul>`;
+  const dayCopies = copies.slice(0, 26), nm = (c) => (/-before$/.test(c.id) ? `${fmtDow(c.id.slice(0, 10))}, before a restore` : fmtDow(c.id.slice(0, 10)));
+  $('#ckCopies').innerHTML = S.sample ? '' : `<h3 class="sheet-sec">Backups</h3><div class="row8">${st ? '<button class="btn f1" id="ckNow">Back up now</button>' : ''}<button class="btn ghost f1" id="ckFile">Save as a file</button></div>
+    ${dayCopies.length ? `<details class="grp mt12"><summary>Go back to an earlier day</summary><p class="soft small mt8">Puts back missing payments, and your plan, categories and tags of that day. No payment is deleted, and today is saved first.</p>${dayCopies.map((c) => `<div class="bill" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(nm(c))} <span class="soft small">${plural(c.tx + c.live, 'entry').replace(/entrys$/, 'entries')}</span></span><button class="link" data-back="${esc(c.id)}">Restore</button></div>`).join('')}</details>` : ''}
+    ${st ? '<p class="mt8"><label class="link" for="ckIn" style="cursor:pointer">Restore from a file</label><input type="file" id="ckIn" accept="application/json,.json" hidden></p>' : ''}<p class="soft small mt8">Backups sit on the same server as your data. Once a month, save a file too and keep it somewhere private: it holds all your payments.</p>`;
+  const done = async (r) => { toast(r.tx || r.live ? `Restored. ${r.tx + r.live} missing entries are back.` : 'Restored your settings. No payments were missing.'); closeSheet(); S.dirtyAt = 0; unsaved.clear(); keepUnsaved(); await boot(true); };
+  if ($('#ckNow')) $('#ckNow').onclick = async () => { try { await gs('api_copyNow'); toast('Backed up'); checkSheet(); } catch (e) { toast(e.message); } };
+  if ($('#ckFile')) $('#ckFile').onclick = async () => {
+    const data = {app: 'parrabellum', v: 1, at: new Date().toISOString(), tx: S.tx, live: S.live, state: {plan: S.plan, overrides: S.overrides, ticks: S.ticks, cash: S.cash, owed: S.owed, worth: S.worth || []}}, name = `parrabellum-backup-${todayISO()}.json`, file = new File([JSON.stringify(data)], name, {type: 'application/json'});
+    try { if (/iPhone|iPad/.test(navigator.userAgent) && navigator.canShare && navigator.canShare({files: [file]})) return void await navigator.share({files: [file]}); } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Backup file saved');
+  };
+  for (const b of $$('[data-back]')) b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again'; return; } try { await done(await gs('api_restoreCopy', b.dataset.back)); } catch (e) { toast(e.message); } };
+  if ($('#ckIn')) $('#ckIn').onchange = async (e) => { const fl = e.target.files[0]; if (!fl) return; try { let data; try { data = JSON.parse(await fl.text()); } catch { throw new Error("That file isn't a backup from this app."); } await done(await gs('api_restoreData', data)); } catch (er) { toast(er.message); } };
+}
+
 /* ---------- bills calendar ---------- */
 let calOff = 0;
 function billMonth(d) {
@@ -3146,7 +3532,7 @@ async function lockPrompt() {
 }
 setTimeout(lockPrompt, 1200);
 // What's new: shown once per update, on every device, until you tap Got it.
-{ const W = 'baobab:new', V = '2026-12-23'; try { if (localStorage.getItem(W) !== V && REMOTE) { $('#whatsNew').hidden = false; $('#wnOk').onclick = () => { localStorage.setItem(W, V); const c = $('#whatsNew'); c.style.transition = 'opacity .25s, transform .25s'; c.style.opacity = 0; c.style.transform = 'scale(.97)'; setTimeout(() => { c.hidden = true; }, 260); haptic(); }; } } catch {} }
+{ const W = 'baobab:new', V = '2026-12-23b'; try { if (localStorage.getItem(W) !== V && REMOTE) { $('#whatsNew').hidden = false; $('#wnOk').onclick = () => { localStorage.setItem(W, V); const c = $('#whatsNew'); c.style.transition = 'opacity .25s, transform .25s'; c.style.opacity = 0; c.style.transform = 'scale(.97)'; setTimeout(() => { c.hidden = true; }, 260); haptic(); }; } } catch {} }
 { const f = $('#moreFold'); try { if (localStorage.getItem('baobab:fold') === '1') f.open = true; } catch {}
   f.addEventListener('toggle', () => { try { localStorage.setItem('baobab:fold', f.open ? '1' : '0'); } catch {} haptic(); if (f.open) requestAnimationFrame(() => render()); }); }
 // Leaving the app: your money is covered at once, so the iPhone app switcher never shows it. With the lock on, being
@@ -3240,7 +3626,7 @@ const LOOKK = 'baobab:look';
 const ACCENTS = {ember: {n: 'Ember', c: '#ff6a2b', l: '#ffb37a', d: '#d9480f'}, violet: {n: 'Violet', c: '#a78bfa', l: '#ddd6fe', d: '#6d28d9'}, teal: {n: 'Teal', c: '#2dd4bf', l: '#99f6e4', d: '#0f766e'},
   rose: {n: 'Rose', c: '#fb7185', l: '#fecdd3', d: '#be123c'}, gold: {n: 'Gold', c: '#facc15', l: '#fef08a', d: '#a16207'}, sky: {n: 'Sky', c: '#60a5fa', l: '#bfdbfe', d: '#1d4ed8'}, lime: {n: 'Lime', c: '#a3e635', l: '#d9f99d', d: '#4d7c0f'}};
 const ICONS = {blade: 'Blade', peak: 'Peak', orbit: 'Orbit', spark: 'Spark', crest: 'Crest', mono: 'Letter'};
-const CARDS = [['afford', '.afford-btn', 'Can I afford it?', 'The button under your daily amount'], ['cycle', '#tree', 'Pay cycle, day by day', 'The chart beside your daily amount'], ['money', '#moneyCard', 'Your money', 'Everything you have, at a glance'],
+const CARDS = [['tools', '#toolsCard', 'Ask and tools', 'Questions, bills, weeks, your year and more'], ['afford', '.afford-btn', 'Can I afford it?', 'The button under your daily amount'], ['cycle', '#tree', 'Pay cycle, day by day', 'The chart beside your daily amount'], ['money', '#moneyCard', 'Your money', 'Everything you have, at a glance'],
   ['moves', '#movesCard', 'Latest money moves', 'Live payments as they happen'], ['until', '#fcCard', 'Until payday', 'Forecast and bills'], ['payday', '#payCard', 'Payday', 'The moves to make on payday'],
   ['pace', '#paceCard', 'This pay cycle', 'Spending against an even pace'], ['week', '#weekCard', 'Your last 7 days', ''], ['goals', '#goalsCard', 'Goals', ''], ['health', '#healthCard', 'Money health', ''], ['noticed', '#noticeWrap', 'What Jaeger noticed', 'Tips and warnings']];
 const readLook = () => { try { return JSON.parse(localStorage.getItem(LOOKK) || 'null') || {}; } catch { return {}; } };
@@ -3577,7 +3963,7 @@ function selAction(kind, picked) {
   const done = (keys, msg) => { persist(keys, msg); S.sel = null; closeSheet(); render(); };
   if (kind === 'oneoff') { const on = !picked.every((t) => t.oneoff); S.plan.oneoff = {...(S.plan.oneoff || {})}; for (const t of picked) if (t.amount < 0) { if (on) S.plan.oneoff[t.id] = 1; else delete S.plan.oneoff[t.id]; } return done(['plan'], on ? `${picked.length} marked as one-offs` : `${picked.length} counted normally again`); }
   if (kind === 'tag') return openSheet(`<h2 id="sheetTitle">Tag ${picked.length} transactions</h2><p class="soft small m4-14">Like "Durban trip". Search #tag in Activity to see them together.</p>
-    <input class="field w100" id="sbTag" maxlength="30" placeholder="Tag name" list="sbTags"><datalist id="sbTags">${[...new Set(Object.values(S.plan.tags || {}))].map((x) => `<option value="${esc(x)}">`).join('')}</datalist>
+    <input class="field w100" id="sbTag" maxlength="30" placeholder="Tag name" list="sbTags"><datalist id="sbTags">${[...new Set([...Object.keys(S.plan.events || {}), ...Object.values(S.plan.tags || {})])].map((x) => `<option value="${esc(x)}">`).join('')}</datalist>
     <div style="display:flex;gap:10px;margin-top:14px"><button class="btn f1" id="sbTagGo">Tag them</button><button class="btn ghost" id="sbTagX">Remove tags</button></div>`, () => {
     const go = (v) => { S.plan.tags = {...(S.plan.tags || {})}; for (const t of picked) { if (v) S.plan.tags[t.id] = v; else delete S.plan.tags[t.id]; } done(['plan'], v ? `Tagged ${picked.length}: ${v}` : 'Tags removed'); };
     $('#sbTagGo').onclick = () => { const v = $('#sbTag').value.trim().slice(0, 30); if (!v) return toast('Type a tag first.'); go(v); }; $('#sbTagX').onclick = () => go('');
@@ -3613,7 +3999,7 @@ function palette() {
   if ($('#pal')) return;
   const d = derive();
   const acts = [['Today', 'Go to', () => go('today'), '1'], ['Spending', 'Go to', () => go('spending'), '2'], ['Pockets', 'Go to', () => go('pockets'), '3'], ['Activity', 'Go to', () => go('activity'), '4'],
-    ['Add a cash spend', 'Add', () => addSheet('spend'), 'N'], ['Add money owed', 'Add', () => addSheet('owed')], ['Can I afford it?', 'Ask', () => affordSheet()], ['Set a category limit', 'Plan', () => limitSheet()],
+    ['Add a cash spend', 'Add', () => addSheet('spend'), 'N'], ['Add money owed', 'Add', () => addSheet('owed')], ['Can I afford it?', 'Ask', () => affordSheet()], ['Ask about your money', 'Ask', () => askSheet()], ['Bills that repeat', 'Tools', () => billsSheet()], ['Week by week to payday', 'Tools', () => weeksSheet()], ['Your year', 'Tools', () => yearSheet()], ['Car or loan', 'Tools', () => loanSheet()], ['Trips and events', 'Tools', () => eventsSheet()], ['Bank fees', 'Tools', () => feesSheet()], ['Tax-free limits', 'Tools', () => taxSheet()], ['Backup and check', 'Tools', () => checkSheet()], ['Set a category limit', 'Plan', () => limitSheet()],
     ['New goal', 'Plan', () => goalSheet()], ['Edit plan', 'Plan', () => planSheet()], ['Cash wallet', 'Plan', () => walletSheet()], ['Export transactions (CSV)', 'Data', () => exportCSV(d.all.slice().reverse())],
     ['Make it yours', 'Settings', () => lookSheet()], ['Settings', 'Settings', () => dataSheet()],
     ...B.CATEGORIES.filter((c) => d.all.some((t) => t.category === c)).map((c) => [c, 'Category', () => { go('spending'); S.month ||= d.cur; catSheet(c); }])];
@@ -3625,6 +4011,7 @@ function palette() {
     const q = $('#palIn').value.trim().toLowerCase(), score = (s) => { s = s.toLowerCase(); if (!q) return 1; if (s.startsWith(q)) return 3; if (s.includes(q)) return 2; let i = 0; for (const ch of s) if (ch === q[i]) i++; return i === q.length ? 1 : 0; };
     shown = acts.map((a) => [score(a[0]), a]).filter((x) => x[0]).sort((a, b) => b[0] - a[0]).map((x) => x[1]).slice(0, 9);
     const said = $('#palIn').value.trim();
+    if (said.includes(' ')) { const an = B.ask(said, d.all, S.plan, d.t, {balance: d.fc ? d.fc.start : null, saved: d.stored}); if (an) shown.unshift([an.title, 'Answer', () => askSheet(said)]); }
     if (q.length > 1) shown.push([`Search activity for “${said}”`, 'Search', () => { go('activity'); setTimeout(() => { $('#q').value = said; $('#q').dispatchEvent(new Event('input')); }, 80); }]);
     sel = Math.min(sel, shown.length - 1);
     $('#palList').innerHTML = shown.map((a, i) => `<button class="pal-i" role="option" aria-selected="${i === sel}" data-i="${i}"><span>${esc(a[0])}</span><small>${a[3] ? `<kbd>${a[3]}</kbd>` : esc(a[1])}</small></button>`).join('');
@@ -3660,7 +4047,7 @@ function connectWith(text) {
   try { const h = new URLSearchParams(String(text).trim().split('#')[1] || '');
     const addr = String(text).trim().split(/[?#]/)[0];
     if (!h.get('k') && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(addr)) return requestLink(addr);
-    if (!h.get('k') || !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(h.get('u') || '')) return connMsg("That isn't a Jaeger link or a server address. Your link starts with <b>" + esc(location.host + location.pathname) + "#u=</b>.");
+    if (!h.get('k') || !SERVER_RE.test(h.get('u') || '')) return connMsg("That isn't a Jaeger link or a server address. Your link starts with <b>" + esc(location.host + location.pathname) + "#u=</b>.");
     localStorage.setItem(RKEY, JSON.stringify({u: h.get('u'), k: h.get('k')})); toast('Connected'); setTimeout(() => { history.replaceState(null, '', location.pathname + '#today'); location.reload(); }, 400);
   } catch { toast("That isn't a Jaeger link."); }
 }
@@ -3744,6 +4131,7 @@ async function checkMail() {
   try { const r = await callServer('api_checkMail', []); if (r && r.pending) { S.meta.pending = r.pending; autoImport(); } } catch {}
 }
 async function boot(quiet) {
+  if (!quiet && REMOTE && STANDALONE && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   S.started = Date.now();
   // The app on its own address opens instantly from the last copy on this device, then refreshes from Google.
   if (!quiet && REMOTE) try { const snap = JSON.parse(localStorage.getItem(SNAP) || 'null'); if (snap && Array.isArray(snap.tx) && snap.tx.length) { apply(snap); const v = location.hash.slice(1); go(['today', 'spending', 'pockets', 'activity'].includes(v) ? v : 'today'); setSync('Updating…'); quiet = true; } } catch {}
