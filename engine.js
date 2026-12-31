@@ -780,8 +780,8 @@
     const out = [], f = D(from), tEnd = D(to);
     for (const r of running(tx, extra)) {
       for (let k = -1; k < 4; k++) {  // from last month: a bill on the 31st can move into this one
-        const ym = iso(new Date(Date.UTC(f.getUTCFullYear(), f.getUTCMonth() + k, 1, 12))).slice(0, 7), d = billOn(r, f.getUTCFullYear(), f.getUTCMonth() + k);
-        if (d >= f && d < tEnd && ![...tx, ...extra].some((t) => t.merchant === r.merchant && (t.date.slice(0, 7) === ym || t.date === iso(d)))) out.push({date: iso(d), label: r.label, amount: r.monthly, category: r.category, merchant: r.merchant});
+        const ym = iso(new Date(Date.UTC(f.getUTCFullYear(), f.getUTCMonth() + k, 1, 12))).slice(0, 7), d = billOn(r, f.getUTCFullYear(), f.getUTCMonth() + k), was = iso(billOn(r, f.getUTCFullYear(), f.getUTCMonth() + k - 1));  // was: last month's, which may have moved into this month
+        if (d >= f && d < tEnd && ![...tx, ...extra].some((t) => t.merchant === r.merchant && ((t.date.slice(0, 7) === ym && t.date !== was) || t.date === iso(d)))) out.push({date: iso(d), label: r.label, amount: r.monthly, category: r.category, merchant: r.merchant, month: ym});
       }
     }
     return out.sort((a, b) => a.date.localeCompare(b.date));
@@ -874,7 +874,7 @@
       const hit = all.filter((t) => t.merchant === r.merchant && t.amount < 0 && t.date >= from && t.date <= now).sort((a, b) => a.date.localeCompare(b.date)).pop();
       if (hit) out.push({date: hit.date, label: r.label, amount: Math.round(-hit.amount * 100) / 100, category: r.category, paid: true, merchant: r.merchant});
     }
-    for (const b of upcoming(tx, now, to, liveOpen)) if (!out.some((o) => o.merchant === b.merchant && o.date.slice(0, 7) === b.date.slice(0, 7))) out.push({...b, paid: false});
+    for (const b of upcoming(tx, now, to, liveOpen)) if (!out.some((o) => o.merchant === b.merchant && o.date === b.date)) out.push({...b, paid: false});
     out.sort((a, b) => a.date.localeCompare(b.date));
     const owed = out.filter((b) => !b.paid).reduce((a, b) => a + b.amount, 0), paid = out.filter((b) => b.paid).reduce((a, b) => a + b.amount, 0);
     return {items: out, owed: Math.round(owed), paid: Math.round(paid)};
@@ -948,9 +948,12 @@
     const y = first.getUTCFullYear(), m = first.getUTCMonth(), n = daysIn(y, m), ym = iso(first).slice(0, 7), all = [...tx, ...liveOpen], now = iso(today);
     const days = Array.from({length: n}, (_, i) => ({date: `${ym}-${String(i + 1).padStart(2, '0')}`, bills: [], payday: false}));
     for (const r of running(tx, liveOpen)) {
-      const hit = all.filter((t) => t.merchant === r.merchant && t.amount < 0 && t.date.startsWith(ym)).sort((a, b) => a.date.localeCompare(b.date))[0];
-      const d = hit ? hit.date : [m, m - 1].map((k) => iso(billOn(r, y, k))).find((x) => x.startsWith(ym)), day = d && days[+d.slice(8) - 1];
+      const was = iso(billOn(r, y, m - 1)), mine = all.filter((t) => t.merchant === r.merchant && t.amount < 0 && t.date.startsWith(ym)).sort((a, b) => a.date.localeCompare(b.date));
+      // last month's bill, when a Sunday or holiday moved it into this month, then this month's own
+      for (const [due, hit] of [...(was.startsWith(ym) ? [[was, mine.find((t) => t.date === was)]] : []), [iso(billOn(r, y, m)), mine.find((t) => t.date !== was)]]) {
+      const d = hit ? hit.date : due, day = d.startsWith(ym) && days[+d.slice(8) - 1];
       if (day) day.bills.push({label: r.label, amount: hit ? Math.round(-hit.amount * 100) / 100 : r.monthly, paid: !!hit, late: !hit && d < now});
+      }
     }
     if (plan.payday) { const pd = paydayOn(y, m, plan.payday); const day = days[pd.getUTCDate() - 1]; if (day && iso(pd).startsWith(ym)) day.payday = true; }
     const total = days.reduce((a, d) => a + d.bills.reduce((b, x) => b + x.amount, 0), 0);
