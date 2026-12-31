@@ -346,6 +346,8 @@
   }
   const workday = (d) => d.getUTCDay() !== 0 && d.getUTCDay() !== 6 && !holidays(d.getUTCFullYear()).has(iso(d));
   function paydayOn(y, m, day) { const d = new Date(Date.UTC(y, m, Math.min(day, daysIn(y, m)), 12)); while (!workday(d)) d.setUTCDate(d.getUTCDate() - 1); return d; }
+  // The day a repeating charge goes off in a month. The bank runs no debit orders on a Sunday or a public holiday: they go the day after. Card subscriptions charge on any day.
+  function billOn(r, y, m) { const b = new Date(Date.UTC(y, m, 1, 12)), d = new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), Math.min(r.day, daysIn(b.getUTCFullYear(), b.getUTCMonth())), 12)); while (r.debit && (d.getUTCDay() === 0 || holidays(d.getUTCFullYear()).has(iso(d)))) d.setUTCDate(d.getUTCDate() + 1); return d; }
   function nextPayday(t, day) { const p = paydayOn(t.getUTCFullYear(), t.getUTCMonth(), day); return p >= t ? p : paydayOn(t.getUTCFullYear(), t.getUTCMonth() + 1, day); }
   function addMonths(d, n) { const m = d.getUTCMonth() + n, y = d.getUTCFullYear() + Math.floor(m / 12), mm = ((m % 12) + 12) % 12; return new Date(Date.UTC(y, mm, Math.min(d.getUTCDate(), daysIn(y, mm)), 12)); }
 
@@ -445,7 +447,7 @@
       if (!isSub && (steady < 0.8 || rs.length / ma.size > 1.2 || ma.size < 4)) continue;
       const last = rs.reduce((a, r) => (r.date > a ? r.date : a), '');
       out.push({merchant, label: labelOf(merchant), category: rs[rs.length - 1].category, monthly: Math.round(typical * 100) / 100,
-        yearly: Math.round(typical * 12), day: Math.round(median(rs.map((r) => +r.date.slice(8)))), last,
+        yearly: Math.round(typical * 12), day: Math.round(median(rs.map((r) => +r.date.slice(8)))), last, debit: /debit order|debi ?check/i.test(rs[rs.length - 1].description || ''),
         status: (asOf - D(last)) / 864e5 > 40 ? 'stopped' : 'active'});
     }
     return out.sort((a, b) => (a.status !== b.status ? (a.status === 'active' ? -1 : 1) : b.monthly - a.monthly));
@@ -777,10 +779,9 @@
   function upcoming(tx, from, to, extra = []) {
     const out = [], f = D(from), tEnd = D(to);
     for (const r of running(tx, extra)) {
-      for (let k = 0; k < 4; k++) {
-        const base = new Date(Date.UTC(f.getUTCFullYear(), f.getUTCMonth() + k, 1, 12));
-        const d = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), Math.min(r.day, daysIn(base.getUTCFullYear(), base.getUTCMonth())), 12));
-        if (d >= f && d < tEnd && ![...tx, ...extra].some((t) => t.merchant === r.merchant && t.date.slice(0, 7) === iso(d).slice(0, 7))) out.push({date: iso(d), label: r.label, amount: r.monthly, category: r.category, merchant: r.merchant});
+      for (let k = -1; k < 4; k++) {  // from last month: a bill on the 31st can move into this one
+        const ym = iso(new Date(Date.UTC(f.getUTCFullYear(), f.getUTCMonth() + k, 1, 12))).slice(0, 7), d = billOn(r, f.getUTCFullYear(), f.getUTCMonth() + k);
+        if (d >= f && d < tEnd && ![...tx, ...extra].some((t) => t.merchant === r.merchant && (t.date.slice(0, 7) === ym || t.date === iso(d)))) out.push({date: iso(d), label: r.label, amount: r.monthly, category: r.category, merchant: r.merchant});
       }
     }
     return out.sort((a, b) => a.date.localeCompare(b.date));
@@ -948,7 +949,7 @@
     const days = Array.from({length: n}, (_, i) => ({date: `${ym}-${String(i + 1).padStart(2, '0')}`, bills: [], payday: false}));
     for (const r of running(tx, liveOpen)) {
       const hit = all.filter((t) => t.merchant === r.merchant && t.amount < 0 && t.date.startsWith(ym)).sort((a, b) => a.date.localeCompare(b.date))[0];
-      const d = hit ? hit.date : `${ym}-${String(Math.min(r.day, n)).padStart(2, '0')}`, day = days[+d.slice(8) - 1];
+      const d = hit ? hit.date : [m, m - 1].map((k) => iso(billOn(r, y, k))).find((x) => x.startsWith(ym)), day = d && days[+d.slice(8) - 1];
       if (day) day.bills.push({label: r.label, amount: hit ? Math.round(-hit.amount * 100) / 100 : r.monthly, paid: !!hit, late: !hit && d < now});
     }
     if (plan.payday) { const pd = paydayOn(y, m, plan.payday); const day = days[pd.getUTCDate() - 1]; if (day && iso(pd).startsWith(ym)) day.payday = true; }
@@ -1327,6 +1328,6 @@
   const api = {feedHealth, billBook, DISPUTE_DAYS, feeBook, interestYear, INTEREST_FREE, yearStory, shopStory, eventBook, loan, carries, weekPlan, tomorrow, ask, movedIn, tickMoves, alertKind, alertFacts, covered, salaryLanded, view, doubles, tfsaUsed, TFSA_YEAR, livePocket, passOn, balanceGaps, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
     nextPayday, project, checklist, monthsOf, fullMonths, categoryAverages, recurring, funSpend, budgetStatus, nudges,
     toTransactions, merge, monthName, MONTHS, iso, D,
-    cycle, liveToTx, reconcile, allTx, spentBetween, upcoming, safeToSpend, forecast, newCharges, goalDates, weekSummary, paydayOn};
+    cycle, liveToTx, reconcile, allTx, spentBetween, upcoming, safeToSpend, forecast, newCharges, goalDates, weekSummary, paydayOn, billOn};
   if (typeof module === 'object' && module.exports) module.exports = api; else root.Baobab = api;
 })(typeof window !== 'undefined' ? window : globalThis);
