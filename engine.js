@@ -122,7 +122,7 @@
     'apple.com': 'Apple (Claude, iCloud+, apps)', 'uber eats': 'Uber Eats', 'netflix': 'Netflix', 'spotify': 'Spotify',
     'takealot': 'Takealot', 'sixty60': 'Checkers Sixty60', 'disc prem': 'Discovery medical aid', 'ceyboxx': 'Ceyboxx CrossFit', 'wispr': 'Wispr',
     'microsoft': 'Microsoft', 'afriforum': 'AfriForum', 'amazon prime': 'Amazon Prime', 'lego': 'Lego', 'wow (': 'Wow internet'};
-  const PREFIXES = /^(recurring card purchase|online purchase|eft debit order|debit order|banking app( external)?( payshap)?( immediate)?( payment| transfer)?( to)?|payshap payment( received)?|card purchase|pos purchase|international online purchase|apple pay purchase)\s*(\(\d+\))?\s*:?\s*/i;
+  const PREFIXES = /^(recurring card purchase|online purchase|eft debit order|debit order|banking app( external)?( payshap)?( immediate)?( payment| transfer)?( to)?|payshap payment( received)?|card purchase|pos purchase|international online purchase|apple pay purchase|(?:[a-z]+ ){0,3}purchase (?:refund|reversal))\s*(\(\d+\))?\s*:?\s*/i;
   const NOISE = /\(card \d+\)|\([^)]*\d{4,}[^)]*\)|\bdigital\b$|\b(?=\w*\d)\w{6,}\b|\d{6,}|\brtc\b|[_*#]+/gi;
 
   function merchantOf(description) {
@@ -135,7 +135,7 @@
     return d.split(/\s+/).filter(Boolean).slice(0, 3).join(' ') || low.slice(0, 30);
   }
   const JUNK = new Set('cape town somerset wes west london dublin amsterdam stockholm cork seattle san francisco milnerton parktown durban johannesburg sandton stellenbosch paarl strand gb mall ss w za wc western gauteng'.split(' '));
-  const VIA = new Set('yoco payfast dl zapper snapscan sq ikhokha pp'.split(' ')), NICE = {sterkinekor: 'Ster-Kinekor', dischem: 'Dis-Chem', mcdonalds: "McDonald's", spur: 'Spur', woolies: 'Woolworths', bk: 'Burger King'};
+  const VIA = new Set('yoco payfast dl zapper snapscan sq ikhokha pp ap ik wl'.split(' ')), NICE = {sterkinekor: 'Ster-Kinekor', dischem: 'Dis-Chem', mcdonalds: "McDonald's", spur: 'Spur', woolies: 'Woolworths', bk: 'Burger King'};
   // Names you gave a shop yourself win over the cleaned-up bank text.
   let NAMES = {};
   function setNames(map) { NAMES = map && typeof map === 'object' ? map : {}; }
@@ -149,7 +149,7 @@
     while (w.length > 1 && VIA.has(w[0])) w = w.slice(1);  // Yoco, PayFast: the till, not the shop
     const keep = w.filter((x) => !JUNK.has(x) && !/\d/.test(x));
     // Card machines cut names short: put the common words back together. BP, KFC, H&M stay capitals.
-    return (keep.length ? keep : w.slice(0, 1)).map((x) => NICE[x] || CUT[x] || x).join(' ').replace(/\b\w/g, (c) => c.toUpperCase())
+    return (keep.length ? keep : w.slice(0, 1)).map((x) => NICE[x] || CUT[x] || x).join(' ').replace(/(^|[^A-Za-z0-9'])([a-z])/g, (x, a, c) => a + c.toUpperCase())
       .split(' ').map((x) => (x.length <= 4 && !/^(mr|mrs|ms|dr|st|mt)$/i.test(x) && !/[aeiouy]/i.test(x) && /[a-z]/i.test(x) ? x.toUpperCase() : x)).join(' ');
   }
 
@@ -159,18 +159,18 @@
     ['Medical aid', ['disc prem', 'discovery health', 'momentum health', 'bonitas', 'medshield'], ['medical aid']],
     ['Gym', ['ceyboxx', 'crossfit', 'virgin active', 'planet fitness'], []],
     ['Betting', ['hollywoodbets', 'yesplay', 'betway', 'supabets', 'lottostar', 'sportingbet'], ['betting']],
-    ['Games & fun', ['mr vinyl', 'steam', 'playstation', 'psn', 'oculus', 'meta quest', 'xbox', 'nintendo', 'epic games', 'chess.com', 'riot', 'ster-kinekor', 'ster kinekor', 'sterkinekor', 'nu metro'],
+    ['Games & fun', ['mr vinyl', 'steam', 'playstation', 'psn', 'oculus', 'meta quest', 'xbox', 'nintendo', 'epic games', 'chess.com', 'riot', 'ster-kinekor', 'ster kinekor', 'sterkinekor', 'nu metro', 'golf', 'gholf', 'kayak', 'aquarium'],
       ['software/games', 'movies', 'sport & hobbies', 'entertainment', 'activities', 'going out']],
     ['Subscriptions', ['netflix', 'spotify', 'apple.com', 'icloud', 'wispr', 'amazon prime', 'microsoft', 'youtube', 'disney', 'showmax', 'dstv', 'uber one', 'claude', 'openai', 'google one'],
       ['subscriptions', 'digital subscriptions']],
     ['Internet & phone', ['wow', 'vodacom', 'mtn', 'telkom', 'cell c', 'rain ', 'afrihost', 'webafrica'], ['cellphone', 'internet']],
     ['Memberships & donations', ['afriforum', 'solidariteit'], ['donations']],
     ['Bank fees', ['notification fee', 'admin fee', 'monthly fee', 'service fee'], ['fees']],
-    ['Eating out', ['uber eats', 'mr d', 'kfc', 'mcdonald', 'nando', 'spur', 'steers', 'debonairs', 'wimpy', 'ocean basket', 'vida e', 'caffe', ' cafe', 'coffee', ' coff ', 'restaurant', 'pizza', 'burger', 'sushi', 'grill', 'roman', 'mugg', 'bean', 'wine estate', 'vergelegen', 'blaauwklippen', 'fancy franks', 'tapas', 'bistro', 'kitchen', 'bakery', 'col\'cacchio', 'rocomamas', 'hussar', 'tasha', 'seattle coffee', 'bootlegger', 'pizza hut', 'burger king', 'chicken licken', 'galito', 'fishaways', 'mochachos', 'bar ', 'pub', 'tavern', 'brewery'], ['restaurants', 'takeaways', 'alcohol']],
+    ['Eating out', ['uber eats', 'mr d', 'kfc', 'mcdonald', 'nando', 'spur', 'steers', 'debonairs', 'wimpy', 'ocean basket', 'vida e', 'caffe', ' cafe', 'coffee', ' coff ', 'restaurant', 'pizza', 'burger', 'sushi', 'grill', 'roman', 'mugg', 'bean', 'wine estate', 'vergelegen', 'blaauwklippen', 'fancy franks', 'tapas', 'bistro', 'kitchen', 'bakery', 'col\'cacchio', 'rocomamas', 'hussar', 'tasha', 'seattle coffee', 'bootlegger', 'pizza hut', 'burger king', 'chicken licken', 'galito', 'fishaways', 'mochachos', 'bar ', 'pub', 'tavern', 'brewery', 'kombuis'], ['restaurants', 'takeaways', 'alcohol']],
     ['Groceries', ['checkers', 'sixty60', 'pick n pay', 'pnp ', 'woolworths', 'spar', 'shoprite', 'usave', 'food lover', 'boxer', 'makro', 'ok foods', 'superspar', 'kwikspar', 'fruit & veg', 'bottle store', 'tops'], ['groceries']],
     ['Fuel & transport', ['rtmc', 'natis', 'engen', 'shell', 'bp ', 'sasol', 'caltex', 'total ', 'uber trip', 'bolt', 'gautrain', 'astron', 'puma ', 'myciti', 'golden arrow', 'parking', 'sanral', 'toll', 'tyre', 'midas', 'autozone'], ['fuel', 'transport', 'parking', 'toll', 'vehicle']],
     ['Health & care', ['clicks', 'dis-chem', 'dischem', 'pharmacy'], ['pharmacy', 'personal care', 'doctors']],
-    ['Home', ['builders', 'leroy merlin', 'game stores', 'mr price home'], ['home', 'furniture', 'garden', 'electricity']],
+    ['Home', ['builders', 'leroy merlin', 'game stores', 'mr price home', 'crazy store'], ['home', 'furniture', 'garden', 'electricity']],
     ['Clothing', ['h&m', 'cotton on', 'mr price', 'superbalist', 'sportscene', 'totalsports'], ['clothing']],
     ['Online shopping', ['takealot', 'amazon', 'temu', 'shein', 'bash.com'], ['online store']],
     ['Gifts & people', ['payshap', 'immediate payment', 'send cash'], ['digital payments', 'gifts', 'children', 'personal & family']],
@@ -410,6 +410,13 @@
     }
     return [...by.values()].sort((a, b) => a.month.localeCompare(b.month)).map((m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v) : v])));
   }
+  // What really went out, per category, shop or anything else: a refund takes its purchase off again, like monthsOf does.
+  function netBy(rows, key, groups = ['bills', 'everyday', 'wants']) {
+    const by = new Map();
+    for (const t of rows) if (!t.passOn && groups.includes(groupOf(t.category))) by.set(key(t), (by.get(key(t)) || 0) - t.amount);
+    for (const [k, v] of by) if (!(v > 0.005)) by.delete(k);
+    return by;
+  }
   const fullMonths = (tx) => [...new Set(tx.map((t) => t.date.slice(0, 7)))].sort().slice(0, -1);
 
   function categoryAverages(tx, n = 3) {
@@ -446,8 +453,11 @@
       const isSub = subCats.includes(rs[0].category) || d0.includes('recurring') || d0.includes('debit order');
       if (!isSub && (steady < 0.8 || rs.length / ma.size > 1.2 || ma.size < 4)) continue;
       const last = rs.reduce((a, r) => (r.date > a ? r.date : a), '');
-      out.push({merchant, label: labelOf(merchant), category: rs[rs.length - 1].category, monthly: Math.round(typical * 100) / 100,
-        yearly: Math.round(typical * 12), day: Math.round(median(rs.map((r) => +r.date.slice(8)))), last, debit: /debit order|debi ?check/i.test(rs[rs.length - 1].description || ''),
+      // Prices and days move: what the next one costs, and when, comes from the last three months. Several charges a month: from all of them.
+      const recent = [...ma.keys()].sort().slice(-3), once = rs.length / ma.size <= 1.2, now = once ? median(recent.map((k) => ma.get(k))) : typical;
+      out.push({merchant, label: labelOf(merchant), category: rs[rs.length - 1].category, monthly: Math.round(now * 100) / 100,
+        yearly: Math.round(now * 12), day: Math.round(median(recent.map((k) => +rs.filter((r) => r.date.startsWith(k)).reduce((a, r) => (r.amount < a.amount ? r : a)).date.slice(8)))),  // the day of the month's biggest one
+        last, debit: /debit order|debi ?check/i.test((rs.filter((r) => !r.live).pop() || rs[rs.length - 1]).description || ''),  // alerts word it differently: the statement knows
         status: (asOf - D(last)) / 864e5 > 40 ? 'stopped' : 'active'});
     }
     return out.sort((a, b) => (a.status !== b.status ? (a.status === 'active' ? -1 : 1) : b.monthly - a.monthly));
@@ -512,10 +522,10 @@
   // Where the money went this pay cycle, by shop.
   function topShops(all, from, to, n = 5) {
     const by = new Map();
-    for (const t of all) if (t.date >= from && t.date < to && t.amount < 0 && ['everyday', 'wants'].includes(groupOf(t.category))) {
-      const v = by.get(t.merchant) || {merchant: t.merchant, label: labelOf(t.merchant), category: t.category, total: 0, count: 0}; v.total -= t.amount; v.count++; by.set(t.merchant, v);
+    for (const t of all) if (t.date >= from && t.date < to && !t.passOn && ['everyday', 'wants'].includes(groupOf(t.category))) {
+      const v = by.get(t.merchant) || {merchant: t.merchant, label: labelOf(t.merchant), category: t.category, total: 0, count: 0}; v.total -= t.amount; if (t.amount < 0) v.count++; by.set(t.merchant, v);
     }
-    return [...by.values()].sort((a, b) => b.total - a.total).slice(0, n);
+    return [...by.values()].filter((v) => v.count && v.total > 0.005).sort((a, b) => b.total - a.total).slice(0, n);
   }
 
   // Refunds: money back from a shop you paid before counts against that spending, not as income.
@@ -533,10 +543,11 @@
   function nameRefunds(rows, hints, before = []) {
     const used = new Set();
     return rows.map((t) => {
-      if (!(t.amount > 0) || t.refund || t.inferred || t.category !== 'Other income' || !/\brefund|\breversal/i.test(`${t.raw || ''} ${t.description || ''}`)) return t;
+      if (!(t.amount > 0) || t.refund || t.inferred || t.category !== 'Other income') return t;
+      const said = /\brefund|\breversal/i.test(`${t.raw || ''} ${t.description || ''}`);  // no word "refund": only the exact amount a shop promised counts as one
       const same = (a) => Math.abs(a - t.amount) < 0.011, ago = (d) => (D(t.date) - D(d)) / 864e5;
       const h = hints.find((x) => x.kind === 'refund' && !used.has(x) && same(x.amount) && ago(x.date) >= 0 && ago(x.date) <= 21);
-      const p = h ? null : [...before, ...rows].filter((x) => x.amount < 0 && !used.has(x.id) && same(-x.amount) && ago(x.date) >= 0 && ago(x.date) <= 60 && !['internal', 'income'].includes(groupOf(x.category))).sort((a, b) => (a.date < b.date ? -1 : 1)).pop();
+      const p = h || !said ? null : [...before, ...rows].filter((x) => x.amount < 0 && !used.has(x.id) && same(-x.amount) && ago(x.date) >= 0 && ago(x.date) <= 60 && !['internal', 'income'].includes(groupOf(x.category))).sort((a, b) => (a.date < b.date ? -1 : 1)).pop();
       const from = h || p; if (!from) return t;
       used.add(h || p.id); return {...t, merchant: from.merchant, category: from.category, description: 'Refund', refund: true};
     });
@@ -574,11 +585,11 @@
     const ms = monthsOf(txAll), i = ms.findIndex((m) => m.month === month), cur = ms[i], prev = i > 0 ? ms[i - 1] : null;
     if (!cur) return null;
     const upto = today && iso(today).slice(0, 7) === month ? +iso(today).slice(8, 10) : 31, inDays = (t) => +t.date.slice(8, 10) <= upto;
-    const cats = (mo) => { const by = new Map(); for (const t of txAll) if (t.date.startsWith(mo) && inDays(t) && !t.passOn && t.amount < 0 && ['bills', 'everyday', 'wants'].includes(groupOf(t.category))) by.set(t.category, (by.get(t.category) || 0) - t.amount); return by; };
+    const cats = (mo) => netBy(txAll.filter((t) => t.date.startsWith(mo) && inDays(t)), (t) => t.category);
     const prevPart = prev && upto < 31 ? monthsOf(txAll.filter((t) => t.date.startsWith(prev.month) && inDays(t)))[0] : prev;
     const a = cats(month), b = prev ? cats(prev.month) : new Map(), all = new Set([...a.keys(), ...b.keys()]);
     const moves = [...all].map((c) => ({category: c, now: Math.round(a.get(c) || 0), before: Math.round(b.get(c) || 0)})).map((x) => ({...x, diff: x.now - x.before})).sort((x, y) => y.diff - x.diff);
-    const shops = new Map(); for (const t of txAll) if (t.date.startsWith(month) && t.amount < 0 && ['everyday', 'wants'].includes(groupOf(t.category))) shops.set(t.merchant, (shops.get(t.merchant) || 0) - t.amount);
+    const shops = netBy(txAll.filter((t) => t.date.startsWith(month)), (t) => t.merchant, ['everyday', 'wants']);
     return {month, income: Math.round(cur.income), spent: Math.round(cur.spent), prevSpent: prev ? Math.round(prevPart ? prevPart.spent : 0) : null, prevMonth: prev ? prev.month : null, upto: upto < 31 ? upto : null,
       up: moves.filter((x) => x.diff > 0).slice(0, 3), down: moves.filter((x) => x.diff < 0).slice(-3).reverse(),
       top: [...shops].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([m, v]) => ({label: labelOf(m), amount: Math.round(v)}))};
@@ -719,6 +730,8 @@
       const desc = String((n && n.merchant !== 'Capitec' && n.merchant) || l.merchant || 'Card purchase'), merchant = merchantOf(desc);
       let category = categorise(desc, '', amount, overrides, employer);
       if (category === 'Other' && !overrides[merchant]) category = known.get(merchant) || known.get(merchant.split(' ').slice(0, 2).join(' ')) || known.get('w:' + merchant.split(' ')[0]) || category;
+      // A payment to a person: Capitec's alert has a name with no country behind it, where a shop has one.
+      if (category === 'Other' && !overrides[merchant] && amount < 0 && /\bPayment -R[^;]*;\s*Ref [A-Za-z][A-Za-z .'-]+(\([^)]*\))?;/.test(l.raw || '') && !/;\s*Ref [^;]*\s[A-Z]{2};/.test(l.raw)) category = 'Gifts & people';
       return {id: 'live:' + l.id, liveId: l.id, date: d, description: desc, merchant, bankCategory: '', category, amount, balance: null,
         live: true, raw: l.raw || '', source: l.source || 'live', received: l.received || '', avail: n && n.avail != null ? n.avail : null, ...(/pre[- ]?auth/i.test(l.raw || '') ? {hold: true} : {})};
     });
@@ -737,22 +750,43 @@
       return a > big ? {...t, suspect: true, oneoff: true, why: `R${Math.round(a).toLocaleString('en-US')} is far above anything you usually pay. Probably misread (R${(a / 100).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}?). Not counted until your statement confirms it.`} : t;
     });
   }
+  // The bank adds its fee to a statement row (R100 becomes R103), and card payments can take days to reach a statement.
+  const alike = (a, b) => { const n = (x) => pnorm(String(x || '').replace(/^(yoco|payfast|dl|zapper|snapscan|sq|ikhokha|pp|ap|wl|ik) /, '')).slice(0, 5); return n(a).length > 2 && n(a) === n(b); };
   function reconcile(tx, live) {
-    const lastStmt = tx.length ? tx[tx.length - 1].date : '';
-    const used = new Set(), matched = [], open = [];
+    const lastStmt = tx.length ? tx[tx.length - 1].date : '', used = new Set(), hits = new Map(), matched = [], open = [];
+    const own = (l) => l.between || l.acct, days = (t, l) => (D(t.date) - D(l.date)) / 864e5;
+    const pass = (ok) => { for (const l of live) { if (own(l) || hits.has(l)) continue; const hit = tx.findIndex((t, i) => !used.has(i) && t.date >= l.date && ok(t, l, days(t, l))); if (hit >= 0) { used.add(hit); hits.set(l, hit); } } };
+    const same = (t, l) => Math.abs(t.amount - l.amount) < 0.011;
+    pass((t, l, d) => d <= 4 && same(t, l));
+    pass((t, l, d) => d <= 8 && same(t, l) && alike(t.merchant, l.merchant));
+    pass((t, l, d) => d <= 8 && l.amount < 0 && l.amount - t.amount > 0.5 && l.amount - t.amount <= 15.01 && Math.abs(l.amount - t.amount - Math.round(l.amount - t.amount)) < 0.005 && alike(t.merchant, l.merchant));
+    pass((t, l, d) => d <= 8 && l.hold && t.amount < 0 && Math.abs(t.amount - l.amount) <= Math.abs(l.amount) * 0.3 && alike(t.merchant, l.merchant));  // a card hold: the final amount can differ
+    const cut = lastStmt ? iso(new Date(D(lastStmt).getTime() - 5 * 864e5)) : '';
     for (const l of live) {
       // Pocket-only money is never on your main account statement, so a statement can't confirm or replace it.
-      if (l.between || l.acct) { open.push(l); continue; }
-      const hit = tx.findIndex((t, i) => !used.has(i) && Math.abs(t.amount - l.amount) < 0.011 && t.date >= l.date && (D(t.date) - D(l.date)) / 864e5 <= 4);
-      if (hit >= 0) { used.add(hit); matched.push(l); }
+      if (own(l)) { open.push(l); continue; }
+      if (hits.has(l)) matched.push(l);
       else if (!lastStmt || l.date >= lastStmt) open.push(l);
+      // A card payment from the last few days before the statement ends, not on it yet: still on its way, so it still counts.
+      else if (l.amount < 0 && l.avail != null && l.date >= cut && /purchase|pre[- ]?auth/i.test(l.raw || '')) open.push(l);
       else matched.push(l); // older than the statement and never matched: the statement is the truth
     }
     return {open, matched};
   }
+  // The balance a statement ends on. Rows of one day can come in any order: the last one is the row no other row starts from.
+  function endBalance(tx) {
+    const rows = tx.filter((t) => t.balance != null), day = rows.length ? rows[rows.length - 1].date : null, of = rows.filter((t) => t.date === day);
+    if (!of.length) return null;
+    const ends = of.filter((t) => !of.some((x) => x !== t && Math.abs(x.balance - (x.full != null ? x.full : x.amount) - t.balance) < 0.006));
+    return {date: day, balance: (ends.length === 1 ? ends[0] : of[of.length - 1]).balance};
+  }
   // The live entries a statement now covers (safe to drop once it is saved).
   function covered(tx, live, overrides, plan) {
-    return reconcile(tx, liveToTx(live, overrides, [], (plan || {}).employer).map((x) => livePocket(x, (plan || {}).pockets || []))).matched.map((l) => l.liveId);
+    const ids = reconcile(tx, liveToTx(live, overrides, [], (plan || {}).employer).map((x) => livePocket(x, (plan || {}).pockets || []))).matched.map((l) => l.liveId), gone = new Set(ids);
+    // Capitec's second alert for the same payment ("has made a payment", "about to make a purchase") goes with it, or it would count on its own.
+    const at = (l) => new Date(l.received || 0).getTime(), copy = (l) => l.raw && /^(confirm|prompt)$/.test(alertKind(l.raw));
+    for (const l of live) if (!gone.has(l.id) && copy(l) && live.some((x) => x !== l && gone.has(x.id) && !copy(x) && (x.direction || 'out') === (l.direction || 'out') && Math.abs(+x.amount - +l.amount) < 0.011 && Math.abs(at(x) - at(l)) <= 30 * 6e4)) ids.push(l.id);
+    return ids;
   }
   // The day your salary landed: your employer's latest payment in the last 45 days. An early December salary starts the new pay cycle early.
   function salaryLanded(all, plan, today) {
@@ -773,7 +807,8 @@
   // expected any more. Without live alerts the statement alone decides.
   function running(tx, extra = []) {
     const act = recurring(tx).filter((r) => r.status === 'active'); if (extra.filter((t) => t.live && !t.inferred).length < 5) return act;
-    const now = new Map(recurring([...tx, ...extra].sort((a, b) => a.date.localeCompare(b.date))).map((r) => [r.merchant, r.status])); return act.filter((r) => now.get(r.merchant) !== 'stopped');
+    const now = new Map(recurring([...tx, ...extra].sort((a, b) => a.date.localeCompare(b.date))).map((r) => [r.merchant, r]));
+    return act.filter((r) => (now.get(r.merchant) || r).status !== 'stopped').map((r) => { const n = now.get(r.merchant); return n ? {...r, day: n.day, monthly: n.monthly, yearly: n.yearly, last: n.last} : r; });  // debit stays: alerts don't say it the statement's way
   }
   // Next date each active repeating charge is due, inside [from, to).
   function upcoming(tx, from, to, extra = []) {
@@ -808,12 +843,12 @@
 
   // Main account balance from today to payday: known bills on their dates plus your usual daily spending.
   function forecast(tx, liveOpen, plan, today) {
-    const stmt = tx.filter((t) => t.balance != null), last = stmt[stmt.length - 1];
+    const last = endBalance(tx);
     if (!last) return null;
     const c = cycle(plan, today);
     // Capitec's own "Avail" figure in the newest notification beats statement + live arithmetic.
     liveOpen = liveOpen.filter((l) => !l.between && !l.acct);  // pocket → pocket moves never touch the main account
-    let k = -1; liveOpen.forEach((l, i) => { if (l.avail != null) k = i; });
+    let k = -1; liveOpen.forEach((l, i) => { if (l.avail != null && l.date > last.date) k = i; });  // an alert from before the statement's end is older than its balance
     let bal = k >= 0 ? liveOpen[k].avail + liveOpen.slice(k + 1).reduce((a, l) => a + l.amount, 0) : last.balance + liveOpen.reduce((a, l) => a + l.amount, 0);
     const start = Math.round(bal * 100) / 100, bankAsOf = k >= 0 ? liveOpen[k].received || liveOpen[k].date : null;
     const fm = fullMonths(tx).slice(-3), ms = monthsOf(tx.filter((t) => !t.oneoff)).filter((m) => fm.includes(m.month));
@@ -965,9 +1000,9 @@
   function limitStatus(txAll, plan, today) {
     const lim = plan.limits || {}, c = cycle(plan, today), keys = Object.keys(lim).filter((k) => +lim[k] > 0);
     if (!keys.length) return [];
-    const spent = {}; for (const t of txAll) if (t.date >= c.start && t.date < c.end && t.amount < 0 && !t.oneoff && keys.includes(t.category)) spent[t.category] = (spent[t.category] || 0) - t.amount;
+    const spent = {}; for (const t of txAll) if (t.date >= c.start && t.date < c.end && !t.oneoff && !t.passOn && keys.includes(t.category)) spent[t.category] = (spent[t.category] || 0) - t.amount;
     const gone = Math.min(1, Math.max(0, (c.length - c.days) / Math.max(1, c.length)));
-    return keys.map((cat) => { const limit = +lim[cat], s = Math.round(spent[cat] || 0), expected = Math.round(limit * gone);
+    return keys.map((cat) => { const limit = +lim[cat], s = Math.max(0, Math.round(spent[cat] || 0)), expected = Math.round(limit * gone);
       return {cat, limit, spent: s, left: limit - s, pct: s / limit, expected, over: s > limit, warn: s <= limit && s >= limit * 0.8, ahead: s > expected + limit * 0.1}; })
       .sort((a, b) => b.pct - a.pct);
   }
@@ -1046,9 +1081,9 @@
   // alerts the balance must move by exactly what happened in between. When it doesn't, the difference is real money that
   // no alert covered: usually bank fees of R1-R3, sometimes a payment whose alert never reached the app.
   // liveTx: after pocket moves are worked out, in the order they arrived. Returns [{before, amount, date, received}].
-  function balanceGaps(liveTx) {
+  function balanceGaps(liveTx, start = null) {
     const xs = liveTx.filter((t) => !t.between && !t.acct && t.received).slice().sort((a, b) => (a.received < b.received ? -1 : 1)), out = [];
-    let bal = null;
+    let bal = start;
     const near = (x, y) => Math.abs(x - y) < 0.5;
     for (let i = 0; i < xs.length; i++) {
       let t = xs[i];
@@ -1191,9 +1226,9 @@
 
   // Your year: totals, the shops you kept going back to, the biggest day, the days you spent nothing.
   function yearStory(all, year, today) {
-    const now = iso(today), rows = all.filter((t) => t.date.startsWith(String(year)) && t.date <= now), out = rows.filter(isSpend); if (out.length < 10) return null;
+    const now = iso(today), rows = all.filter((t) => t.date.startsWith(String(year)) && t.date <= now), out = rows.filter(isSpend), back = rows.filter((t) => t.amount > 0 && !t.passOn && ['bills', 'everyday', 'wants'].includes(groupOf(t.category))); if (out.length < 10) return null;
     const first = all[0].date > `${year}-01-01` ? all[0].date : `${year}-01-01`, last = now < `${year}-12-31` ? now : `${year}-12-31`, days = dayDiff(last, first) + 1;
-    const ms = monthsOf(rows), income = sum(ms, (m) => m.income), spent = sum(ms, (m) => m.spent), group = (k) => { const m = new Map(); for (const t of out) { const v = m.get(t[k]) || {total: 0, count: 0, category: t.category}; v.total -= t.amount; v.count++; m.set(t[k], v); } return [...m].map(([key, v]) => ({key, ...v, total: Math.round(v.total)})); };
+    const ms = monthsOf(rows), income = sum(ms, (m) => m.income), spent = sum(ms, (m) => m.spent), group = (k) => { const m = new Map(); for (const t of out) { const v = m.get(t[k]) || {total: 0, count: 0, category: t.category}; v.total -= t.amount; v.count++; m.set(t[k], v); } for (const t of back) if (m.has(t[k])) m.get(t[k]).total -= t.amount; return [...m].map(([key, v]) => ({key, ...v, total: Math.round(v.total)})); };
     const shops = group('merchant').filter((x) => groupOf(x.category) !== 'bills' && !/\btransfer\b/i.test(x.key)).map((x) => ({...x, label: labelOf(x.key)})), cats = group('category').sort((a, b) => b.total - a.total);
     const byDay = new Map(); for (const t of out) if (groupOf(t.category) !== 'bills') byDay.set(t.date, (byDay.get(t.date) || 0) - t.amount);
     const top = [...byDay].sort((a, b) => b[1] - a[1])[0], biggest = out.filter((t) => groupOf(t.category) !== 'bills').sort((a, b) => a.amount - b.amount)[0];
@@ -1288,7 +1323,7 @@
     // Not a shop, a category, a time or a money word: say so rather than answer something you didn't ask.
     if (!about && !p.name && !/\b(spen[dt]|spending|cost|paid|pay|total|biggest|largest|most expensive|highest|average|usual|usually|times|visits|earn|earned|income|salary|money in|received|balance|in my account|do i have|payday|get paid|safe|allowed|can i spend|left to spend|per day|a day|bills?|debit orders?)\b/.test(q)) return null;
     const is = (t) => (hits.size ? hits.has(t.merchant) || hits.has('#' + t.tag) : cats ? cats.includes(t.category) : true), inP = (t) => t.date >= p.from && t.date < p.to;
-    const out = all.filter((t) => t.amount < 0 && !t.passOn && groupOf(t.category) !== 'internal' && is(t) && inP(t)), tot = sum(out, (t) => -t.amount), list = out.slice().sort((a, b) => (a.date < b.date ? 1 : -1)), where = about ? ` on ${about}` : '';
+    const out = all.filter((t) => t.amount < 0 && !t.passOn && groupOf(t.category) !== 'internal' && is(t) && inP(t)), back = sum(all.filter((t) => t.amount > 0 && !t.passOn && ['bills', 'everyday', 'wants'].includes(groupOf(t.category)) && is(t) && inP(t)), (t) => t.amount), tot = Math.max(0, sum(out, (t) => -t.amount) - back), list = out.slice().sort((a, b) => (a.date < b.date ? 1 : -1)), where = about ? ` on ${about}` : '';
     const ans = (title, note, rows = list) => ({title, note, rows: rows.slice(0, 8).map((t) => t.id), count: rows.length, about, from: p.from, to: p.to, merchant: hits.size === 1 ? [...hits][0] : null});
     if (!about && /\b(balance|in my account|do i have)\b/.test(q) && more.balance != null) return ans(`${$r(more.balance, 2)} in your main account`, more.saved ? `Plus ${$r(more.saved)} in your pockets.` : '', []);
     if (!about && /\b(payday|get paid|next salary)\b/.test(q)) { const c = cycle(plan, today); return ans(`${c.days === 1 ? '1 day' : c.days + ' days'} to payday`, `It falls on ${nice(c.end)}.`, []); }
@@ -1301,14 +1336,17 @@
     if (/\b(how many|how often|times|visits)\b/.test(q)) return ans(`${out.length} time${out.length === 1 ? '' : 's'}`, `${$r(tot)}${where} ${since}, about ${$r(tot / out.length)} each time.`);
     if (/\b(average|usually|usual|typical|normally)\b/.test(q)) { const days = Math.max(1, dayDiff(p.to, p.from < first ? first : p.from)), mo = tot / (days / 30.4); return days < 45 ? ans(`${$r(tot / out.length)} each time`, `${out.length} payments${where} ${since}.`) : ans(`${$r(mo)} a month`, `${$r(tot)}${where} ${since}.`); }
     // The plain question gets a yardstick: the same stretch just before it.
-    let note = `${out.length} payment${out.length === 1 ? '' : 's'} ${since}.`;
-    if (p.name) { const n = dayDiff(p.to, p.from), f2 = nextDay(p.from, -n); if (f2 >= first) { const was = sum(all.filter((t) => t.amount < 0 && !t.passOn && groupOf(t.category) !== 'internal' && is(t) && t.date >= f2 && t.date < p.from), (t) => -t.amount); if (was > 0) { const pc = Math.round((tot - was) / was * 100); note += ` ${pc === 0 ? 'The same as' : Math.abs(pc) + '% ' + (pc > 0 ? 'more' : 'less') + ' than'} the ${n === 1 ? 'day' : n + ' days'} before that (${$r(was)}).`; } } }
+    let note = `${out.length} payment${out.length === 1 ? '' : 's'} ${since}${back > 0.005 ? `, less ${$r(back)} refunded` : ''}.`;
+    if (p.name) { const n = dayDiff(p.to, p.from), f2 = nextDay(p.from, -n); if (f2 >= first) { const was = sum(all.filter((t) => !t.passOn && !['internal', 'income'].includes(groupOf(t.category)) && is(t) && t.date >= f2 && t.date < p.from), (t) => -t.amount); if (was > 0) { const pc = Math.round((tot - was) / was * 100); note += ` ${pc === 0 ? 'The same as' : Math.abs(pc) + '% ' + (pc > 0 ? 'more' : 'less') + ' than'} the ${n === 1 ? 'day' : n + ' days'} before that (${$r(was)}).`; } } }
     return ans(`${$r(tot, tot < 1000 ? 2 : 0)}${where}`, note);
   }
   function view(st, today) {
     const plan = st.plan || DEFAULT_PLAN, ov = st.overrides || {}, sp = plan.splits || {}, oo = plan.oneoff || {}, tg = plan.tags || {}, rules = plan.rules || [];
     const mark = (x) => (oo[x.id] || tg[x.id] ? {...x, ...(oo[x.id] ? {oneoff: true} : {}), ...(tg[x.id] ? {tag: tg[x.id]} : {})} : x);
-    const tx = refunds(applyRules((st.tx || []).map((x) => (ov[x.merchant] ? {...x, category: ov[x.merchant]} : x)), rules, ov)).map(mark).map((x) => (sp[x.id] != null && x.amount < 0 ? {...x, full: x.amount, amount: -sp[x.id], split: true} : x));
+    const hints = (st.live || []).map((l) => ({kind: alertKind(l.raw), received: l.received, date: String(l.date || '').slice(0, 10), ...(alertFacts(l.raw) || {})})).filter((h) => h.amount && (h.kind === 'declined' || h.kind === 'refund'))
+      .map((h) => ({...h, category: categorise(h.merchant, '', -h.amount, ov)})).sort((a, b) => (a.received < b.received ? -1 : 1))
+      .filter((h, i, xs) => !xs.slice(0, i).some((x) => x.kind === h.kind && x.amount === h.amount && x.merchant === h.merchant && new Date(h.received) - new Date(x.received) < 12e4));  // the same alert sent twice
+    const tx = refunds(nameRefunds(applyRules((st.tx || []).map((x) => (ov[x.merchant] ? {...x, category: ov[x.merchant]} : x)), rules, ov), hints)).map(mark).map((x) => (sp[x.id] != null && x.amount < 0 ? {...x, full: x.amount, amount: -sp[x.id], split: true} : x));
     const fx = plan.fix || {}, fixAmt = (x) => (fx[x.id] != null ? {...x, amount: Math.sign(x.amount) * fx[x.id], fixed: true} : x);
     let liveTx = flagSuspect(applyRules(liveToTx(st.live || [], ov, tx, plan.employer), rules, ov).map(mark).map((x) => livePocket(x, plan.pockets || [])).map(fixAmt), tx);
     const pid = pocketFlows([...tx, ...liveTx], plan.pockets || [], today).ids, pmv = (x) => (pid.has(x.id) && x.category !== 'Pocket transfer' ? {...x, category: 'Pocket transfer', pocket: pid.get(x.id)} : pid.has(x.id) ? {...x, pocket: pid.get(x.id)} : x);
@@ -1316,10 +1354,12 @@
     liveTx = liveTx.map(pmv);
     // Fill what the alerts missed (fees, a lost alert), only after the last statement: statements already hold everything.
     const lastStmt = tx.length ? tx[tx.length - 1].date : '';
-    const hints = (st.live || []).map((l) => ({kind: alertKind(l.raw), received: l.received, date: String(l.date || '').slice(0, 10), ...(alertFacts(l.raw) || {})})).filter((h) => h.amount && (h.kind === 'declined' || h.kind === 'refund'))
-      .map((h) => ({...h, category: categorise(h.merchant, '', -h.amount, ov)})).sort((a, b) => (a.received < b.received ? -1 : 1));
     liveTx = nameRefunds(liveTx, hints, tx);
-    const gaps = balanceGaps(liveTx).filter((g) => g.date > lastStmt), gapIds = new Map(gaps.map((g) => [g.before, explainGap(g, liveTx, hints)]));
+    // Only alerts from after the statement form the chain (it already holds the rest), starting from the balance it ends on
+    // plus what is still on its way. Alerts that began more than a week later can't be joined up like that.
+    const op = tx.length ? reconcile(tx, liveTx).open.filter((t) => !t.between && !t.acct) : liveTx, after = op.filter((t) => t.date > lastStmt), end = endBalance(tx), first = after.find((t) => t.avail != null);
+    const seed = end && end.date === lastStmt && first && (D(first.date) - D(lastStmt)) / 864e5 <= 7 ? end.balance + op.filter((t) => t.date <= lastStmt && !t.suspect).reduce((a, t) => a + t.amount, 0) : null;
+    const gaps = balanceGaps(after, seed), gapIds = new Map(gaps.map((g) => [g.before, explainGap(g, liveTx, hints)]));
     if (gapIds.size) liveTx = liveTx.flatMap((t) => (gapIds.has(t.id) ? [...gapIds.get(t.id).map(mark), t] : [t]));
     const rc = reconcile(tx, liveTx), manual = manualTx(st.cash).map(mark);
     const all = passOn(refunds(allTx(tx, [...rc.open.filter((x) => !x.suspect), ...manual])));
@@ -1328,7 +1368,7 @@
     const refundsDue = hints.filter((h) => h.kind === 'refund' && h.date >= from && !all.some((t) => t.amount > 0 && t.date >= h.date && Math.abs(t.amount - h.amount) < 0.011 && (t.refund || t.merchant === h.merchant)));
     return {tx, liveTx, rc, manual, all, gaps, refundsDue, pay: salaryLanded(all, plan, today), suspects: rc.open.filter((x) => x.suspect)};
   }
-  const api = {feedHealth, billBook, DISPUTE_DAYS, feeBook, interestYear, INTEREST_FREE, yearStory, shopStory, eventBook, loan, carries, weekPlan, tomorrow, ask, movedIn, tickMoves, alertKind, alertFacts, covered, salaryLanded, view, doubles, tfsaUsed, TFSA_YEAR, livePocket, passOn, balanceGaps, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
+  const api = {netBy, feedHealth, billBook, DISPUTE_DAYS, feeBook, interestYear, INTEREST_FREE, yearStory, shopStory, eventBook, loan, carries, weekPlan, tomorrow, ask, movedIn, tickMoves, alertKind, alertFacts, covered, salaryLanded, view, doubles, tfsaUsed, TFSA_YEAR, livePocket, passOn, balanceGaps, endBalance, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
     nextPayday, project, checklist, monthsOf, fullMonths, categoryAverages, recurring, funSpend, budgetStatus, nudges,
     toTransactions, merge, monthName, MONTHS, iso, D,
     cycle, liveToTx, reconcile, allTx, spentBetween, upcoming, safeToSpend, forecast, newCharges, goalDates, weekSummary, paydayOn, billOn};
