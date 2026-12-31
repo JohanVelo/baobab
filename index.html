@@ -244,6 +244,10 @@ body:has(#selBar) .fab{opacity:0;pointer-events:none;transform:scale(.8) transla
 .ybars{display:flex;gap:5px;align-items:flex-end}.ybars span{flex:1;display:grid;justify-items:center;gap:4px;font-size:12px;color:var(--soft)}.ybars small{font-size:11px}.ybars i{width:100%;max-width:38px;border-radius:5px 5px 2px 2px;background:color-mix(in oklab,var(--ink) 30%,transparent)}.ybars .hi i{background:var(--go)}.ybars .lo i{background:var(--good)}
 .lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lgrid .field{color:var(--ink);font-size:16px}.lgrid .field-l{display:grid;gap:5px;font-size:13.5px;color:var(--soft);align-content:end}.ev,.feer{padding:14px 0;border-top:1px solid var(--line)}.ev p,.feer p{margin:5px 0 0}.ev .track{margin-top:8px}.ev .row8{gap:18px;margin-top:4px}
 .ck{list-style:none;margin:0;padding:0}.ck li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.ck li:first-child{border-top:0}.ck i{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:700 13px var(--mono);background:color-mix(in oklab,var(--soft) 16%,transparent)}.ck .ok i{background:color-mix(in oklab,var(--good) 18%,transparent);color:var(--good)}.ck .no i{background:color-mix(in oklab,var(--warn) 20%,transparent);color:var(--warn)}.ck b{display:block;line-height:1.35}.ck span{font-size:14px;color:var(--soft)}
+.wire{list-style:none;margin:0 0 6px;padding:0;position:relative}.wire>li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:14px;padding:12px 0;position:relative}.wire>li:not(:last-child)::before{content:"";position:absolute;left:18px;top:50px;bottom:-12px;width:2px;background:var(--line)}.wire>li.on:not(:last-child)::before{background:color-mix(in oklab,var(--good) 45%,var(--line))}
+.wire .wi{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in oklab,var(--soft) 14%,transparent);color:var(--soft);position:relative}.wire>.on .wi{background:color-mix(in oklab,var(--good) 16%,transparent);color:var(--good)}.wire>.no .wi{background:color-mix(in oklab,var(--warn) 18%,transparent);color:var(--warn)}
+.wire>li>div>b{display:block;line-height:1.35}.wire .ws{display:block;font-size:14px;color:var(--soft);line-height:1.45}.wire .btn{margin-top:10px;text-decoration:none}.wire .how{margin:10px 0 0}
+.wprev{width:158px;aspect-ratio:1;border-radius:24px;padding:15px;margin-top:12px;display:flex;flex-direction:column;background:linear-gradient(165deg,#1b1310,#08090b 62%);color:#f4f1ee;box-shadow:0 18px 40px -22px #000,inset 0 0 0 1px #ffffff14}.wprev small{font-size:12px;color:#ffffffa6}.wprev strong{font:800 38px/1 "Big Shoulders Display",sans-serif;letter-spacing:.2px;margin-top:5px;color:#ff8550}.wprev em{font-style:normal;font-size:12.5px;color:#ffffffd0;margin-top:3px}.wprev small:last-child{margin-top:auto;line-height:1.35}
 #lock{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(120% 80% at 50% 110%,color-mix(in oklab,var(--sig) 22%,var(--bg)),var(--bg) 60%);animation:lockIn .25s var(--e-out) both}html.locked #lock[hidden]{display:grid}@keyframes lockIn{from{opacity:0}}
 html.cover body>*:not(#lock){filter:blur(24px);opacity:.15}
 #lock[hidden]{display:none}#lock .lk{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:24px}#lock .lk img{width:72px;height:72px;border-radius:18px;box-shadow:0 20px 50px -20px #000}
@@ -585,10 +589,10 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
         <div class="tree" id="tree" role="img" aria-label="This pay cycle, day by day"></div>
       </div>
       <div class="card whatsnew" id="whatsNew" hidden><div class="card-h"><h2>New in this update</h2><button class="link" id="wnOk">Got it</button></div>
-        <ul class="wn"><li><i style="--cc:var(--sig)"></i><span><b>Ask about your money.</b> "Petrol in October", "how often Checkers", "biggest this year". The answer comes from your own payments.</span></li>
-        <li><i style="--cc:var(--em)"></i><span><b>Eight new tools</b> under the question box: bills, weeks to payday, your year, car or loan, trips, bank fees, tax-free limits, and a health check.</span></li>
-        <li><i style="--cc:var(--good)"></i><span><b>Backed up every morning,</b> and you can go back to an earlier day.</span></li>
-        <li><i style="--cc:var(--warn,#e8a33d)"></i><span><b>You get a warning</b> if Capitec alerts stop arriving, or if something you cancelled still goes off.</span></li></ul></div>
+        <ul class="wn"><li><i style="--cc:var(--good)"></i><span><b>Refunds count properly.</b> When a refund lands without a shop name, it now cancels the purchase it belongs to, so your safe-to-spend goes back up.</span></li>
+        <li><i style="--cc:var(--sig)"></i><span><b>On your Home Screen.</b> A widget with today's amount, without opening the app.</span></li>
+        <li><i style="--cc:var(--em)"></i><span><b>In your iPhone Calendar.</b> Paydays and debit orders, kept up to date.</span></li>
+        <li><i style="--cc:var(--ag)"></i><span><b>Prime rate in Car or loan,</b> straight from the Reserve Bank.</span></li></ul><button class="btn ghost sm mt12" id="wnConn">Open Connections</button></div>
       <div class="card lockp" id="lockPrompt" hidden><div class="lockp-i" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.6 1 4.4 1 6 0"/></svg></div>
         <div style="flex:1;min-width:0"><b>Lock it with Face ID</b><p class="soft small">Only your face opens your money on this phone. Leave the app for 30 seconds and it locks again.</p>
         <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sm" id="lockPromptOn">Turn on Face ID</button><button class="btn ghost sm" id="lockPromptNo">Not now</button></div></div></div>
@@ -1197,6 +1201,19 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
       if (t.amount < 0) { cat.set(t.merchant, t.category); return t; }
       if (t.category === 'Other income' && cat.has(t.merchant) && !['internal', 'income'].includes(groupOf(cat.get(t.merchant)))) return {...t, category: cat.get(t.merchant), refund: true};
       return t;
+    });
+  }
+  // Capitec's "Refund +R..." alert often names no shop. The shop's own promise (the pending refund alert) names it, or else
+  // the last payment of exactly that amount in the 60 days before it. Then it counts against that spending, not as income.
+  function nameRefunds(rows, hints, before = []) {
+    const used = new Set();
+    return rows.map((t) => {
+      if (!(t.amount > 0) || t.refund || t.inferred || t.category !== 'Other income' || !/\brefund|\breversal/i.test(`${t.raw || ''} ${t.description || ''}`)) return t;
+      const same = (a) => Math.abs(a - t.amount) < 0.011, ago = (d) => (D(t.date) - D(d)) / 864e5;
+      const h = hints.find((x) => x.kind === 'refund' && !used.has(x) && same(x.amount) && ago(x.date) >= 0 && ago(x.date) <= 21);
+      const p = h ? null : [...before, ...rows].filter((x) => x.amount < 0 && !used.has(x.id) && same(-x.amount) && ago(x.date) >= 0 && ago(x.date) <= 60 && !['internal', 'income'].includes(groupOf(x.category))).sort((a, b) => (a.date < b.date ? -1 : 1)).pop();
+      const from = h || p; if (!from) return t;
+      used.add(h || p.id); return {...t, merchant: from.merchant, category: from.category, description: 'Refund', refund: true};
     });
   }
   // Price creep: a repeating charge whose latest amount is higher than the one before.
@@ -1974,6 +1991,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     const lastStmt = tx.length ? tx[tx.length - 1].date : '';
     const hints = (st.live || []).map((l) => ({kind: alertKind(l.raw), received: l.received, date: String(l.date || '').slice(0, 10), ...(alertFacts(l.raw) || {})})).filter((h) => h.amount && (h.kind === 'declined' || h.kind === 'refund'))
       .map((h) => ({...h, category: categorise(h.merchant, '', -h.amount, ov)})).sort((a, b) => (a.received < b.received ? -1 : 1));
+    liveTx = nameRefunds(liveTx, hints, tx);
     const gaps = balanceGaps(liveTx).filter((g) => g.date > lastStmt), gapIds = new Map(gaps.map((g) => [g.before, explainGap(g, liveTx, hints)]));
     if (gapIds.size) liveTx = liveTx.flatMap((t) => (gapIds.has(t.id) ? [...gapIds.get(t.id).map(mark), t] : [t]));
     const rc = reconcile(tx, liveTx), manual = manualTx(st.cash).map(mark);
@@ -3013,6 +3031,7 @@ async function dataSheet() {
   openSheet(`<h2 class="mb6" id="sheetTitle">Settings</h2>
     <p class="soft small" style="margin-bottom:16px">${CLOUD ? (REMOTE && /supabase\.co/.test(REMOTE.u) ? 'Your data lives on your own private server. Only you can open this app.' : `Your data lives in a Google Sheet in your Drive. Only you can open this app.`) : 'This copy keeps data in this browser only. Set up the Google version for automatic sync.'}</p>
     <button class="note look-row" data-open="look" style="width:100%;margin:0 0 18px;text-align:left;cursor:pointer;border-left-color:var(--sig)"><span class="f1"><b>Make it yours</b><br><span class="soft small">Name, icon, colour and what Today shows</span></span><span aria-hidden="true" style="font-size:20px;color:var(--soft)">›</span></button>
+    ${REMOTE && !S.sample ? `<button class="note look-row" id="openConn" style="width:100%;margin:0 0 18px;text-align:left;cursor:pointer;border-left-color:var(--good)"><span class="f1"><b>Connections</b><br><span class="soft small">Capitec, Gmail, iPhone Calendar, Home Screen widget</span></span><span aria-hidden="true" style="font-size:20px;color:var(--soft)">›</span></button>` : ''}
     ${REMOTE ? `<p class="sec-l">This device</p><div class="note" style="margin:0 0 18px;display:block"><h3>Notifications</h3>
     <p class="soft small m6-10" id="pushNote">Checking…</p>
     <div class="row8"><button class="btn f1" id="pushOn" hidden>Turn on notifications</button><button class="btn ghost f1" id="pushTest" hidden>Send a test</button></div>
@@ -3046,7 +3065,7 @@ async function dataSheet() {
     <div class="code"><span id="tok">${esc(info.token)}</span><button class="btn ghost" id="copyTok" style="min-height:36px">Copy token</button></div>
     <p class="soft small mt8">Anyone with this token could add fake entries, never read your data. <button class="link" id="newTok">Make a new token</button></p></details></details>` : ''}
     ${!CLOUD ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn danger" id="erase">Erase from this browser</button></div>` : ''}`, () => {
-    const drop = $('#drop');
+    const drop = $('#drop'); if ($('#openConn')) $('#openConn').onclick = () => connSheet();
     $('#file').onchange = (e) => e.target.files[0] && importFile(e.target.files[0]);
     ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('on'); }));
     ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('on'); }));
@@ -3072,7 +3091,7 @@ async function dataSheet() {
       try { await lockEnable(); toast('Face ID lock is on'); dataSheet(); } catch (e) { toast(e && e.name === 'NotAllowedError' ? 'Cancelled' : "Couldn't set up the lock on this device."); }
     };
     if ($('#unlink')) $('#unlink').onclick = (e) => { if (e.target.dataset.sure) { localStorage.removeItem(RKEY); localStorage.removeItem(SNAP); location.reload(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to disconnect'; } };
-    if ($('#newKey')) $('#newKey').onclick = async (e) => { if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = 'Tap again: every device signs out'; return; } try { const i = await gs('api_newAppKey'); if (REMOTE) { const h = new URLSearchParams(i.appLink.split('#')[1]); localStorage.setItem(RKEY, JSON.stringify({u: h.get('u'), k: h.get('k')})); } toast('Done. Open the new link on your other devices.'); closeSheet(); } catch (er) { toast(er.message); } };
+    if ($('#newKey')) $('#newKey').onclick = async (e) => { if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = 'Tap again: every device signs out'; return; } try { const i = await gs('api_newAppKey'); if (REMOTE) { const h = new URLSearchParams(i.appLink.split('#')[1]); localStorage.setItem(RKEY, JSON.stringify({u: h.get('u'), k: h.get('k')})); } toast('Done. Open the new link on your other devices. The calendar and widget need a new link too, under Connections.'); closeSheet(); } catch (er) { toast(er.message); } };
     if ($('#erase')) $('#erase').onclick = (e) => { if (e.target.dataset.sure) { local.set({}); location.reload(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to erase everything'; } };
   });
 }
@@ -3402,7 +3421,7 @@ const LOAN = {price: '', dep: '', rate: '', months: 72, balloon: 0, run: '', ext
 function loanSheet() {
   const f = (id, l, ph, v) => `<label class="field-l">${l}<input class="field w100" id="${id}" inputmode="decimal" placeholder="${ph}" value="${esc(v)}" autocomplete="off"></label>`;
   openSheet(`<h2 id="sheetTitle">Car or loan</h2><p class="soft small m4-14">What it costs a month, what the bank earns on it, and whether your own month can carry it.</p>
-    <div class="lgrid">${f('lnP', 'Price', '180 000', LOAN.price)}${f('lnD', 'Deposit', '0', LOAN.dep)}${f('lnR', 'Interest rate, % a year', 'From your quote', LOAN.rate)}${f('lnX', 'Running costs a month', 'Insurance, fuel', LOAN.run)}</div>
+    <div class="lgrid">${f('lnP', 'Price', '180 000', LOAN.price)}${f('lnD', 'Deposit', '0', LOAN.dep)}${f('lnR', 'Interest rate, % a year', 'From your quote', LOAN.rate)}${f('lnX', 'Running costs a month', 'Insurance, fuel', LOAN.run)}</div><p class="soft small mt8" id="lnPrime" hidden></p>
     <p class="small soft mb6 mt12">Pay it back over</p><div class="seg" role="group" id="lnM">${[24, 36, 48, 60, 72].map((m) => `<button type="button" data-v="${m}" aria-pressed="${m === LOAN.months}">${m / 12} yr</button>`).join('')}</div>
     <p class="small soft mb6">Balloon, left to pay at the end</p><div class="seg" role="group" id="lnB">${[0, 10, 20, 30].map((m) => `<button type="button" data-v="${m}" aria-pressed="${m === LOAN.balloon}">${m ? m + '%' : 'None'}</button>`).join('')}</div>
     <div id="lnOut" aria-live="polite"></div>`, () => {
@@ -3421,6 +3440,11 @@ function loanSheet() {
     for (const id of ['#lnP', '#lnD', '#lnR', '#lnX']) $(id).addEventListener('input', show);
     for (const [id, k] of [['#lnM', 'months'], ['#lnB', 'balloon']]) for (const b of $$(id + ' button')) b.onclick = () => { LOAN[k] = +b.dataset.v; for (const x of $$(id + ' button')) x.setAttribute('aria-pressed', x === b); show(); };
     show();
+    if (REMOTE && !S.sample) callServer('api_rates', []).then((q) => {
+      const el = $('#lnPrime'); if (!q || !q.prime || !el) return;
+      el.innerHTML = `The prime rate is <b class="num">${q.prime.toFixed(2)}%</b> (Reserve Bank, ${esc(fmtDay(q.date))}). Quotes are usually prime plus or minus something. <button class="link" id="lnUse">Use prime</button>`; el.hidden = false;
+      $('#lnUse').onclick = () => { $('#lnR').value = String(q.prime); show(); };
+    }).catch(() => {});
   });
 }
 
@@ -3490,6 +3514,56 @@ async function checkSheet() {
   if ($('#ckIn')) $('#ckIn').onchange = async (e) => { const fl = e.target.files[0]; if (!fl) return; try { let data; try { data = JSON.parse(await fl.text()); } catch { throw new Error("That file isn't a backup from this app."); } await done(await gs('api_restoreData', data)); } catch (er) { toast(er.message); } };
 }
 
+/* ---------- connections: what feeds the app, and where it can show up ---------- */
+const WI = {bank: 'M4 10l8-5 8 5M5.5 10v7M10 10v7M14 10v7M18.5 10v7M3.5 20h17', mail: 'M4 6h16v12H4zM4 7l8 6 8-6', rate: 'M4 18l5-6 4 3 7-9M15 6h5v5', bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5h4', cal: 'M4 6h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4', wid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', siri: 'M12 4v10M12 14a3 3 0 0 0 3-3V7a3 3 0 0 0-6 0v4a3 3 0 0 0 3 3zM6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5'};
+// The Home Screen widget, a script for the free Scriptable app. It holds a read-only link and nothing else.
+const widgetScript = (link) => `const LINK = ${JSON.stringify(link)};
+const R = (v) => (v < 0 ? '-R' : 'R') + String(Math.round(Math.abs(v))).replace(/\\B(?=(\\d{3})+$)/g, ',');
+let d = null, old = false;
+try { const q = new Request(LINK); q.timeoutInterval = 12; const j = await q.loadJSON(); if (!j.state) throw 0; d = j; Keychain.set('parrabellum-widget', JSON.stringify(j)); }
+catch (e) { if (Keychain.contains('parrabellum-widget')) { d = JSON.parse(Keychain.get('parrabellum-widget')); old = true; } }
+const big = !d ? '-' : d.state === 'over' ? R(-d.left) : d.state === 'unset' ? '-' : R(d.perDay);
+const what = !d ? 'No answer yet' : d.state === 'over' ? 'over budget' : d.state === 'unset' ? 'Set a budget' : 'a day is safe';
+const pay = !d ? '' : d.days === 1 ? 'Payday tomorrow' : d.days + ' days to payday';
+const bill = d && d.bill ? d.bill.label + ' ' + R(d.bill.amount) + ', ' + Number(d.bill.date.slice(8)) + '/' + Number(d.bill.date.slice(5, 7)) : '';
+const w = new ListWidget(), f = config.widgetFamily || 'small', lock = f.startsWith('accessory');
+const add = (t, font, c, min) => { const x = w.addText(t); x.font = font; if (!lock) x.textColor = new Color(c); x.lineLimit = 1; x.minimumScaleFactor = min || 0.7; return x; };
+if (f === 'accessoryInline') add(big + ' ' + what, Font.systemFont(12), '#ffffff');
+else if (lock) { add(big, Font.boldSystemFont(f === 'accessoryCircular' ? 15 : 22), '#ffffff', 0.5); if (f !== 'accessoryCircular') { add(what, Font.systemFont(12), '#ffffff'); add(pay, Font.systemFont(12), '#ffffff'); } }
+else {
+  const g = new LinearGradient(); g.colors = [new Color('#1b1310'), new Color('#08090b')]; g.locations = [0, 0.7]; w.backgroundGradient = g; w.setPadding(15, 15, 14, 15);
+  add('Safe to spend', Font.mediumSystemFont(12), '#ffffffa6'); w.addSpacer(4);
+  add(big, Font.heavySystemFont(34), d && d.state === 'over' ? '#ff6b5e' : '#ff8550', 0.5); add(what, Font.mediumSystemFont(13), '#ffffffd0'); w.addSpacer();
+  add(pay, Font.mediumSystemFont(12), '#ffffffa6'); if (bill) add(bill, Font.systemFont(12), '#ffffffa6'); if (old) add('Last known, offline', Font.systemFont(10), '#ffffff80');
+}
+w.refreshAfterDate = new Date(Date.now() + 30 * 60000);
+Script.setWidget(w); if (config.runsInApp) await w.presentSmall(); Script.complete();
+`;
+async function connSheet() {
+  openSheet('<h2 id="sheetTitle">Connections</h2><p class="soft small m4-14">What feeds the app, and where it can show up for you.</p><div id="cnBody"><div class="skel" style="height:320px"></div></div>');
+  let st, v, q, info; try { [st, v, q, info] = await Promise.all([callServer('api_status', []), callServer('api_views', []), callServer('api_rates', []).catch(() => null), Store.liveInfo()]); }
+  catch (e) { if ($('#cnBody')) $('#cnBody').innerHTML = `<div class="note warn"><p>${esc(/Unknown action/.test(e.message) ? 'Your server is on an older version.' : e.message)}</p></div>`; return; }
+  const body = $('#cnBody'); if (!body) return;
+  const d = derive(), f = feed(d), s = B.safeToSpend(d.all, S.plan, d.t), when = (ms) => esc(ago(new Date(ms).toISOString()));
+  const L = (ok, i, t, n, more = '') => `<li class="${ok === true ? 'on' : ok === false ? 'no' : ''}"><span class="wi">${svgI(WI[i])}</span><div><b>${t}</b><span class="ws">${n}</span>${more}</div></li>`;
+  const big = s.unset ? '-' : s.over ? R(-s.left) : R(s.perDay), days = s.cycle.days;
+  body.innerHTML = `<h3 class="sheet-sec">Coming in</h3><ul class="wire">
+    ${L(f.state === 'quiet' ? false : f.last ? true : null, 'bank', 'Capitec alerts', f.last ? `${f.state === 'quiet' ? 'Quiet. ' : ''}The last one came ${when(f.last)}.` : 'Not set up yet. The steps are in Settings, under iPhone Shortcuts.')}
+    ${L(st.gmail ? st.mailOk : null, 'mail', 'Statements from Gmail', st.gmail ? (st.mailOk ? `${st.mail ? `Last looked ${when(st.mail)}. ` : ''}${st.pending ? plural(st.pending, 'statement') + ' waiting.' : 'Nothing waiting.'}` : "Gmail couldn't be checked. It tries again tomorrow morning.") : 'Not connected.')}
+    ${L(q ? true : null, 'rate', 'Prime rate from the Reserve Bank', q ? `${q.prime.toFixed(2)}% on ${esc(fmtDay(q.date))}. Used in Car or loan.` : 'No answer right now. It tries again next time.')}</ul>
+    <h3 class="sheet-sec">Going out to you</h3><ul class="wire">
+    ${L(st.devices ? true : null, 'bell', 'Notifications', st.devices ? `On for ${plural(st.devices, 'device')}.` : 'Off. Turn them on in Settings.')}
+    ${L(v.calAt ? true : null, 'cal', 'iPhone Calendar', v.calAt ? `Your calendar last read it ${when(v.calAt)}.` : 'Your paydays and debit orders as all-day events, kept up to date by themselves. Amounts stay in the notes, not the titles.', `<a class="btn ghost sm" id="cnCal" href="webcal:${esc(v.cal.slice(6))}">${v.calAt ? 'Add it on this device' : 'Add to Calendar'}</a>`)}
+    ${L(v.widgetAt ? true : null, 'wid', 'Home Screen widget', v.widgetAt ? `The widget last asked ${when(v.widgetAt)}.` : "Today's amount on your Home or Lock Screen, without opening the app.", `<div class="wprev" role="img" aria-label="Preview: ${esc(big)} ${s.over ? 'over budget' : 'a day is safe'}"><small>Safe to spend</small><strong>${big}</strong><em>${s.unset ? 'Set a budget' : s.over ? 'over budget' : 'a day is safe'}</em><small>${days === 1 ? 'Payday tomorrow' : days + ' days to payday'}</small></div>
+      <button class="btn sm" id="cnWid">Copy the widget</button><details class="mt12"${v.widgetAt ? '' : ' open'}><summary class="soft small">How to put it up</summary><ol class="how"><li>In the App Store, get <b>Scriptable</b> (free, by Simon B. Støvring).</li><li>Tap <b>Copy the widget</b> above. In Scriptable tap <b>+</b>, paste, tap the name at the top and call it <b>Safe to spend</b>, then <b>Done</b>.</li><li>Hold your Home Screen, tap <b>Edit</b>, <b>Add Widget</b>, <b>Scriptable</b>, and add the small one.</li><li>Hold the new widget, tap <b>Edit Widget</b>, and choose <b>Safe to spend</b> as the script.</li></ol></details>`)}
+    ${L(null, 'siri', 'Siri', 'Say "Hey Siri, Safe to spend" and hear today\'s amount.', `<button class="btn ghost sm" id="cnSiri">Copy the Siri link</button><details class="mt12"><summary class="soft small">How to set it up</summary><ol class="how"><li>Open <b>Shortcuts</b> and tap <b>+</b>.</li><li>Add <b>Get Contents of URL</b> and paste the link.</li><li>Add <b>Speak Text</b>, or <b>Show Result</b> to read it.</li><li>Name it <b>Safe to spend</b>.</li></ol></details>`)}</ul>
+    <p class="soft small mt12">The calendar and widget use a link that can only read: your bills, and the numbers on the widget. It can't change anything. Shared it by mistake? <button class="link" id="cnNew">Make new links</button></p>`;
+  const copy = async (t, ok) => { try { await navigator.clipboard.writeText(t); toast(ok); } catch { toast('Copy failed. Try again.'); } };
+  $('#cnWid').onclick = () => copy(widgetScript(v.widget), 'Copied. Paste it in Scriptable.');
+  $('#cnSiri').onclick = () => copy(`${String(info.url).split('?')[0]}?t=${encodeURIComponent(info.token)}&q=today`, 'Copied. Paste it in Shortcuts.');
+  $('#cnNew').onclick = async (e) => { const b = e.target; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again: the calendar and widget stop until you add them again'; return; } try { await gs('api_newViews'); toast('New links made. Add the calendar and widget again.'); connSheet(); } catch (er) { toast(er.message); } };
+}
+
 /* ---------- bills calendar ---------- */
 let calOff = 0;
 function billMonth(d) {
@@ -3531,8 +3605,9 @@ async function lockPrompt() {
   $('#lockPromptNo').onclick = () => { try { localStorage.setItem('baobab:lockNo', '1'); } catch {} el.hidden = true; toast('You can turn it on any time in Settings'); };
 }
 setTimeout(lockPrompt, 1200);
+{ const b = $('#wnConn'); if (b) b.onclick = () => connSheet(); }
 // What's new: shown once per update, on every device, until you tap Got it.
-{ const W = 'baobab:new', V = '2026-12-23b'; try { if (localStorage.getItem(W) !== V && REMOTE) { $('#whatsNew').hidden = false; $('#wnOk').onclick = () => { localStorage.setItem(W, V); const c = $('#whatsNew'); c.style.transition = 'opacity .25s, transform .25s'; c.style.opacity = 0; c.style.transform = 'scale(.97)'; setTimeout(() => { c.hidden = true; }, 260); haptic(); }; } } catch {} }
+{ const W = 'baobab:new', V = '2026-12-31'; try { if (localStorage.getItem(W) !== V && REMOTE) { $('#whatsNew').hidden = false; $('#wnOk').onclick = () => { localStorage.setItem(W, V); const c = $('#whatsNew'); c.style.transition = 'opacity .25s, transform .25s'; c.style.opacity = 0; c.style.transform = 'scale(.97)'; setTimeout(() => { c.hidden = true; }, 260); haptic(); }; } } catch {} }
 { const f = $('#moreFold'); try { if (localStorage.getItem('baobab:fold') === '1') f.open = true; } catch {}
   f.addEventListener('toggle', () => { try { localStorage.setItem('baobab:fold', f.open ? '1' : '0'); } catch {} haptic(); if (f.open) requestAnimationFrame(() => render()); }); }
 // Leaving the app: your money is covered at once, so the iPhone app switcher never shows it. With the lock on, being
@@ -3999,7 +4074,7 @@ function palette() {
   if ($('#pal')) return;
   const d = derive();
   const acts = [['Today', 'Go to', () => go('today'), '1'], ['Spending', 'Go to', () => go('spending'), '2'], ['Pockets', 'Go to', () => go('pockets'), '3'], ['Activity', 'Go to', () => go('activity'), '4'],
-    ['Add a cash spend', 'Add', () => addSheet('spend'), 'N'], ['Add money owed', 'Add', () => addSheet('owed')], ['Can I afford it?', 'Ask', () => affordSheet()], ['Ask about your money', 'Ask', () => askSheet()], ['Bills that repeat', 'Tools', () => billsSheet()], ['Week by week to payday', 'Tools', () => weeksSheet()], ['Your year', 'Tools', () => yearSheet()], ['Car or loan', 'Tools', () => loanSheet()], ['Trips and events', 'Tools', () => eventsSheet()], ['Bank fees', 'Tools', () => feesSheet()], ['Tax-free limits', 'Tools', () => taxSheet()], ['Backup and check', 'Tools', () => checkSheet()], ['Set a category limit', 'Plan', () => limitSheet()],
+    ['Add a cash spend', 'Add', () => addSheet('spend'), 'N'], ['Add money owed', 'Add', () => addSheet('owed')], ['Can I afford it?', 'Ask', () => affordSheet()], ['Ask about your money', 'Ask', () => askSheet()], ['Bills that repeat', 'Tools', () => billsSheet()], ['Week by week to payday', 'Tools', () => weeksSheet()], ['Your year', 'Tools', () => yearSheet()], ['Car or loan', 'Tools', () => loanSheet()], ['Trips and events', 'Tools', () => eventsSheet()], ['Bank fees', 'Tools', () => feesSheet()], ['Tax-free limits', 'Tools', () => taxSheet()], ['Backup and check', 'Tools', () => checkSheet()], ...(REMOTE && !S.sample ? [['Connections', 'Settings', () => connSheet()]] : []), ['Set a category limit', 'Plan', () => limitSheet()],
     ['New goal', 'Plan', () => goalSheet()], ['Edit plan', 'Plan', () => planSheet()], ['Cash wallet', 'Plan', () => walletSheet()], ['Export transactions (CSV)', 'Data', () => exportCSV(d.all.slice().reverse())],
     ['Make it yours', 'Settings', () => lookSheet()], ['Settings', 'Settings', () => dataSheet()],
     ...B.CATEGORIES.filter((c) => d.all.some((t) => t.category === c)).map((c) => [c, 'Category', () => { go('spending'); S.month ||= d.cur; catSheet(c); }])];

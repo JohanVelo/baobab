@@ -526,6 +526,19 @@
       return t;
     });
   }
+  // Capitec's "Refund +R..." alert often names no shop. The shop's own promise (the pending refund alert) names it, or else
+  // the last payment of exactly that amount in the 60 days before it. Then it counts against that spending, not as income.
+  function nameRefunds(rows, hints, before = []) {
+    const used = new Set();
+    return rows.map((t) => {
+      if (!(t.amount > 0) || t.refund || t.inferred || t.category !== 'Other income' || !/\brefund|\breversal/i.test(`${t.raw || ''} ${t.description || ''}`)) return t;
+      const same = (a) => Math.abs(a - t.amount) < 0.011, ago = (d) => (D(t.date) - D(d)) / 864e5;
+      const h = hints.find((x) => x.kind === 'refund' && !used.has(x) && same(x.amount) && ago(x.date) >= 0 && ago(x.date) <= 21);
+      const p = h ? null : [...before, ...rows].filter((x) => x.amount < 0 && !used.has(x.id) && same(-x.amount) && ago(x.date) >= 0 && ago(x.date) <= 60 && !['internal', 'income'].includes(groupOf(x.category))).sort((a, b) => (a.date < b.date ? -1 : 1)).pop();
+      const from = h || p; if (!from) return t;
+      used.add(h || p.id); return {...t, merchant: from.merchant, category: from.category, description: 'Refund', refund: true};
+    });
+  }
   // Price creep: a repeating charge whose latest amount is higher than the one before.
   function priceRises(tx) {
     const by = new Map();
@@ -1301,6 +1314,7 @@
     const lastStmt = tx.length ? tx[tx.length - 1].date : '';
     const hints = (st.live || []).map((l) => ({kind: alertKind(l.raw), received: l.received, date: String(l.date || '').slice(0, 10), ...(alertFacts(l.raw) || {})})).filter((h) => h.amount && (h.kind === 'declined' || h.kind === 'refund'))
       .map((h) => ({...h, category: categorise(h.merchant, '', -h.amount, ov)})).sort((a, b) => (a.received < b.received ? -1 : 1));
+    liveTx = nameRefunds(liveTx, hints, tx);
     const gaps = balanceGaps(liveTx).filter((g) => g.date > lastStmt), gapIds = new Map(gaps.map((g) => [g.before, explainGap(g, liveTx, hints)]));
     if (gapIds.size) liveTx = liveTx.flatMap((t) => (gapIds.has(t.id) ? [...gapIds.get(t.id).map(mark), t] : [t]));
     const rc = reconcile(tx, liveTx), manual = manualTx(st.cash).map(mark);
