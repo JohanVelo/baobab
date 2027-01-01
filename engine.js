@@ -143,6 +143,7 @@
     hypermar: 'hypermarket', bakry: 'bakery', btlstr: 'bottle store', liq: 'liquor', grill: 'grill', kitc: 'kitchen', kitch: 'kitchen', boo: 'books', bks: 'books', intl: 'international', svc: 'service', stn: 'station'};
   function labelOf(m) {
     if (NAMES[m]) return NAMES[m];
+    const mv = /^transfer (from|to) (.+)$/i.exec(m || ''); if (mv) return (mv[1].toLowerCase() === 'from' ? 'From ' : 'To ') + mv[2].toLowerCase().replace(/^./, (c) => c.toUpperCase());
     if (m === 'uber one') return 'Uber One';
     for (const [k, v] of Object.entries(BRANDS)) if (k.replace(/[ (]+$/, '') === m) return v;
     let w = m.split(' ');
@@ -871,6 +872,35 @@
     return {points: pts, low, end: pts[pts.length - 1], daily: Math.round(daily), bills, start, asOf: last.date, bankAsOf};
   }
 
+  // Two devices changed the same settings: keep both changes. base = what both started from, mine = this device,
+  // theirs = what is stored now. Only a clash on the very same setting is decided, for this device.
+  function merge3(base, mine, theirs) {
+    const str = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((y) => [y, x[y]])) : x)), eq = (a, b) => str(a) === str(b);
+    if (eq(mine, theirs) || eq(theirs, base)) return mine; if (eq(mine, base)) return theirs;
+    const obj = (v) => v && typeof v === 'object' && !Array.isArray(v), idOf = (x) => (obj(x) ? x.id ?? x.key : null);
+    if (obj(mine) && obj(theirs)) {
+      const b = obj(base) ? base : {}, out = {}, has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+      for (const k of new Set([...Object.keys(theirs), ...Object.keys(mine)])) {
+        if (k === '__proto__') continue;
+        if (has(mine, k) && has(theirs, k)) out[k] = merge3(has(b, k) ? b[k] : null, mine[k], theirs[k]);
+        else if (has(mine, k)) { if (!has(b, k) || !eq(mine[k], b[k])) out[k] = mine[k]; }  // gone there: stays gone unless changed here
+        else if (!has(b, k) || !eq(theirs[k], b[k])) out[k] = theirs[k];
+      }
+      return out;
+    }
+    if (Array.isArray(mine) && Array.isArray(theirs)) {
+      const b = Array.isArray(base) ? base : [], all = [...b, ...mine, ...theirs];
+      if (all.every((x) => x == null || typeof x !== 'object')) return [...mine.filter((x) => theirs.includes(x) || !b.includes(x)), ...theirs.filter((x) => !mine.includes(x) && !b.includes(x))];
+      if (all.every((x) => idOf(x) != null)) {
+        const map = (l) => new Map(l.map((x) => [String(idOf(x)), x])), B0 = map(b), M = map(mine), T = map(theirs), out = [];
+        for (const [k, x] of M) if (T.has(k)) out.push(merge3(B0.get(k) ?? null, x, T.get(k))); else if (!B0.has(k) || !eq(x, B0.get(k))) out.push(x);
+        for (const [k, x] of T) if (!M.has(k) && (!B0.has(k) || !eq(x, B0.get(k)))) out.push(x);
+        return out;
+      }
+    }
+    return mine;
+  }
+
   // Repeating charges that first appeared in the last 75 days.
   function newCharges(tx) {
     const last = tx.length ? D(tx[tx.length - 1].date) : null; if (!last) return [];
@@ -1384,7 +1414,7 @@
     const refundsDue = hints.filter((h) => h.kind === 'refund' && h.date >= from && !all.some((t) => t.amount > 0 && t.date >= h.date && Math.abs(t.amount - h.amount) < 0.011 && (t.refund || t.merchant === h.merchant)));
     return {tx, liveTx, rc, manual, all, gaps, refundsDue, pay: salaryLanded(all, plan, today), suspects: rc.open.filter((x) => x.suspect)};
   }
-  const api = {netBy, feedHealth, billBook, DISPUTE_DAYS, feeBook, interestYear, INTEREST_FREE, yearStory, shopStory, eventBook, loan, carries, weekPlan, tomorrow, ask, movedIn, tickMoves, alertKind, alertFacts, covered, salaryLanded, view, doubles, tfsaUsed, TFSA_YEAR, livePocket, passOn, balanceGaps, endBalance, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
+  const api = {merge3, netBy, feedHealth, billBook, DISPUTE_DAYS, feeBook, interestYear, INTEREST_FREE, yearStory, shopStory, eventBook, loan, carries, weekPlan, tomorrow, ask, movedIn, tickMoves, alertKind, alertFacts, covered, salaryLanded, view, doubles, tfsaUsed, TFSA_YEAR, livePocket, passOn, balanceGaps, endBalance, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
     nextPayday, project, checklist, monthsOf, fullMonths, categoryAverages, recurring, funSpend, budgetStatus, nudges,
     toTransactions, merge, monthName, MONTHS, iso, D,
     cycle, liveToTx, reconcile, allTx, spentBetween, upcoming, safeToSpend, forecast, newCharges, goalDates, weekSummary, paydayOn, billOn};

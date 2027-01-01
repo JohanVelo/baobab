@@ -1,12 +1,18 @@
-const C = 'baobab-' + 'da3b014733';
-self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => c.addAll(['./', 'manifest.webmanifest', 'icon-192.png', 'fonts/schibsted-grotesk-latin-400-normal.woff2', 'fonts/schibsted-grotesk-latin-500-normal.woff2', 'fonts/schibsted-grotesk-latin-600-normal.woff2', 'fonts/schibsted-grotesk-latin-700-normal.woff2', 'fonts/schibsted-grotesk-latin-800-normal.woff2', 'fonts/geist-mono-latin-400-normal.woff2', 'fonts/geist-mono-latin-500-normal.woff2', 'fonts/geist-mono-latin-600-normal.woff2', 'fonts/big-shoulders-display-latin-700-normal.woff2', 'fonts/big-shoulders-display-latin-800-normal.woff2', 'fonts/big-shoulders-display-latin-900-normal.woff2']))); });
+const C = 'baobab-' + '91b1398c33';
+self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => c.addAll([new Request('./', {cache: 'reload'}), 'manifest.webmanifest', 'icon-192.png', 'fonts/schibsted-grotesk-latin-400-normal.woff2', 'fonts/schibsted-grotesk-latin-500-normal.woff2', 'fonts/schibsted-grotesk-latin-600-normal.woff2', 'fonts/schibsted-grotesk-latin-700-normal.woff2', 'fonts/schibsted-grotesk-latin-800-normal.woff2', 'fonts/geist-mono-latin-400-normal.woff2', 'fonts/geist-mono-latin-500-normal.woff2', 'fonts/geist-mono-latin-600-normal.woff2', 'fonts/big-shoulders-display-latin-700-normal.woff2', 'fonts/big-shoulders-display-latin-800-normal.woff2', 'fonts/big-shoulders-display-latin-900-normal.woff2']))); });
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C && k !== 'baobab-push').map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+const keep = (key, r) => { if (r.ok) { const k = r.clone(); return caches.open(C).then((c) => c.put(key, k)).then(() => r, () => r); } return r; };
 self.addEventListener('fetch', (e) => {
-  const u = new URL(e.request.url);
+  const u = new URL(e.request.url), home = new URL('./', location.href).pathname;
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  // Fonts never change: straight from the cache, so text draws in its real face from the first frame.
-  if (u.pathname.includes('/fonts/')) return e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then((x) => { const k = x.clone(); caches.open(C).then((c) => c.put(e.request, k)); return x; })));
-  e.respondWith(fetch(e.request).then((r) => { const k = r.clone(); caches.open(C).then((c) => c.put(e.request, k)); return r; }).catch(() => caches.match(e.request).then((r) => r || caches.match('./'))));
+  // Fonts and the PDF reader never change: straight from the cache.
+  if (/[/](fonts|pdf)[/]/.test(u.pathname)) return e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then((x) => keep(e.request, x))));
+  if (e.request.mode === 'navigate' && (u.pathname === home || u.pathname === home + 'index.html')) {
+    const fresh = fetch('./', {cache: 'no-cache'}).then((r) => keep('./', r));
+    e.waitUntil(fresh.catch(() => {}));
+    return e.respondWith(caches.match('./').then((r) => r || fresh));
+  }
+  e.respondWith(fetch(e.request).then((r) => keep(e.request, r)).catch(() => caches.match(e.request).then((r) => r || caches.match('./'))));
 });
 // Notifications: the push is empty; ask your Baobab script what to say, then show it (iPhone requires a notification for every push).
 self.addEventListener('push', (e) => e.waitUntil((async () => {

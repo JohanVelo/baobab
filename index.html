@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-ZA">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self' blob: data:; connect-src 'self' https://*.supabase.co https://script.google.com https://script.googleusercontent.com https://api.frankfurter.dev; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="build" content="91b1398c33">
 <script>try { if (localStorage.getItem('baobab:lock')) document.documentElement.classList.add('locked'); } catch (e) {}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090b">
@@ -92,7 +92,7 @@ main{padding:22px clamp(16px,3vw,40px) 56px 4px;max-width:1180px;width:100%}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.chips>.chip{flex:none;scroll-snap-align:start}
 .tag{display:inline-block;font:600 11px/1.6 var(--mono);padding:1px 7px;border-radius:6px;white-space:nowrap;background:color-mix(in oklab,var(--soft) 14%,transparent);color:var(--soft);vertical-align:1px}
-.tag.good{background:color-mix(in oklab,var(--good) 15%,transparent);color:var(--good)}
+.tag.good{background:color-mix(in oklab,var(--good) 15%,transparent);color:color-mix(in oklab,var(--good) 82%,var(--ink))}
 .tag.bad{background:color-mix(in oklab,var(--bad) 14%,transparent);color:var(--bad)}
 .tag.warn{background:color-mix(in oklab,var(--warn,#e8a33d) 20%,transparent);color:var(--warn,#e8a33d)}
 .tag.gap{background:none;color:var(--soft);font-weight:500;border:1px dashed color-mix(in oklab,var(--soft) 55%,transparent);padding:0 6px;margin-left:6px}
@@ -102,6 +102,7 @@ main{padding:22px clamp(16px,3vw,40px) 56px 4px;max-width:1180px;width:100%}
 .recon:focus-visible{outline:2px solid var(--accent,var(--good));outline-offset:2px}
 .proof{border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin-top:12px}.proof>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.9rem}.proof>div span{color:var(--soft)}
 .proof .hi b{color:var(--text,inherit)}.proof .gap-row{border-bottom:0;border-top:1px dashed var(--line);margin-top:-1px}.proof .gap-row b{color:var(--warn,#e8a33d)}
+.late{font-style:normal;font-weight:600;color:var(--warn,#b7791f)}.livedot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--good);margin-left:7px;vertical-align:2px}.livekey{margin:8px 0 0;color:var(--soft);font-size:13px}.livekey .livedot{margin:0 7px 0 2px}
 .tag.live{background:none;color:var(--soft);font-weight:500;position:relative;padding:1px 0 1px 13px;margin-left:8px}.tag.live::before{content:"";position:absolute;left:1px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px color-mix(in oklab,var(--good) 20%,transparent)}
 .track{position:relative;height:8px;border-radius:99px;background:color-mix(in oklab,var(--ink) 8%,transparent);overflow:hidden}
 .fill{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--acc);transform-origin:left;animation:grow var(--d3) var(--e-out) both}
@@ -172,7 +173,7 @@ button.mini{background:none;border:0;color:inherit;font:inherit;text-align:left;
 .tl-paid[open] summary{color:var(--ink)}.tl-paid .tl{margin-bottom:4px}
 .tl-sum{display:flex;justify-content:space-between;gap:8px;font:12px var(--mono);color:var(--soft);margin:2px 0 6px}
 .rule{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
-.oneoff{background:color-mix(in oklab,var(--sig) 14%,transparent);color:var(--sig)}
+.tag.oneoff{background:color-mix(in oklab,var(--sig) 14%,transparent);color:color-mix(in oklab,var(--sig) 70%,var(--ink))}
 @media(max-width:560px){.money .mn-top{flex-direction:column;align-items:stretch}.spark{flex-basis:56px;max-width:none}.mn-grid{grid-template-columns:1fr 1fr}.mn-ahead b{font-size:16px}}
 .pacechart{height:150px;margin:-4px 0 14px;position:relative}.pacechart svg{width:100%;height:100%;overflow:visible}.pacechart text{font:11px var(--mono);fill:var(--soft)}.pacechart .lab{fill:var(--ink);font-weight:600}
 .health .hz{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}@media(max-width:560px){.health .hz{grid-template-columns:1fr;justify-items:center}.health .hz>div:last-child{width:100%}}
@@ -182,6 +183,9 @@ button.mini{background:none;border:0;color:inherit;font:inherit;text-align:left;
 .hrow b{font-size:14px}.hrow .num{font-weight:700}.hrow .track{grid-column:1/-1;height:6px}.hrow p{grid-column:1/-1;margin:0;font-size:12px;color:var(--soft)}
 .sheet-sec{margin:18px 0 6px;padding-top:14px;border-top:1px solid var(--line)}
 .afford-btn{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-top:16px;min-height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--bandline);background:color-mix(in oklab,var(--bandink) 8%,transparent);color:var(--bandink);font:600 14px "Schibsted Grotesk",sans-serif;transition:background 160ms,transform 160ms var(--e-out)}
+.hero-acts{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:16px}.hero-acts .afford-btn{margin-top:0}.why-btn{all:unset;box-sizing:border-box;min-height:44px;display:inline-flex;align-items:center;cursor:pointer;font-weight:600;font-size:14px;color:var(--bandink);text-decoration:underline;text-decoration-color:color-mix(in oklab,var(--bandink) 35%,transparent);text-underline-offset:5px}.why-btn[hidden]{display:none}.why-btn:focus-visible{outline:2px solid var(--sig);outline-offset:3px;border-radius:6px}#safe.tap{cursor:pointer}#calm{margin:0}
+.newrow{display:flex;align-items:stretch;border:1px solid color-mix(in oklab,var(--sig) 30%,var(--line));border-radius:var(--r);background:var(--raise)}.newrow[hidden]{display:none}.newrow button{all:unset;box-sizing:border-box;cursor:pointer}.newrow button:focus-visible{outline:2px solid var(--sig);outline-offset:-3px;border-radius:var(--r)}#wnOpen{flex:1;min-width:0;padding:13px 0 13px 18px}#wnOpen b{display:block;font-size:15px}#wnOpen span{display:block;font-size:13.5px;color:var(--soft)}.newrow .nr-x{width:52px;text-align:center;display:grid!important;place-items:center;color:var(--soft)}
+.whybar{display:flex;gap:3px;height:34px;margin:16px 0 4px}.whybar i{min-width:3px;border-radius:5px;transform-origin:left;animation:whyGrow .7s var(--e-out) both}@keyframes whyGrow{from{transform:scaleX(0)}}.sum{margin:0;display:grid}.sum div{display:flex;align-items:baseline;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.sum div:first-child{border-top:0}.sum dt{flex:1;min-width:0}.sum dt i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:9px}.sum dt small{display:block;color:var(--soft);font-size:13px;line-height:1.4}.sum dd{margin:0;font-weight:600;white-space:nowrap}.sum .tot{border-top:2px solid var(--ink)}.sum .tot dt,.sum .tot dd{font-weight:700;font-size:17px}.sum .tot dt small{font-weight:400}
 .afford-btn:active{transform:scale(.96)}@media(hover:hover){.afford-btn:hover{background:color-mix(in oklab,var(--bandink) 14%,transparent)}}
 .aff-in{display:flex;align-items:baseline;gap:6px;border-bottom:2px solid var(--line);padding:4px 0 8px}.aff-in:focus-within{border-color:var(--sig)}
 .aff-in span{font:700 34px "Schibsted Grotesk",sans-serif;color:var(--soft)}.aff-in input{flex:1;min-width:0;border:0;background:none;outline:0;color:var(--ink);font:700 44px/1.1 "Schibsted Grotesk",sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
@@ -584,16 +588,12 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
           <div class="big num" id="safe">R0</div>
           <p class="sub" id="safeSub"></p>
           <div class="minis" id="minis"></div>
-          <button class="afford-btn" data-open="afford"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Can I afford it?</button>
+          <div class="hero-acts"><button class="afford-btn" data-open="afford"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Can I afford it?</button><button class="why-btn" id="whyBtn" data-open="why" hidden>How it's worked out</button></div>
         </div>
         <div class="tree" id="tree" role="img" aria-label="This pay cycle, day by day"></div>
       </div>
-      <div class="card whatsnew" id="whatsNew" hidden><div class="card-h"><h2>New in this update</h2><button class="link" id="wnOk">Got it</button></div>
-        <ul class="wn"><li><i style="--cc:var(--em)"></i><span><b>Name the unknown ones.</b> Tap a payment without an alert and say what it was, or what part of it you know.</span></li>
-        <li><i style="--cc:var(--go)"></i><span><b>Ready for the new year.</b> Your 2026 story stays up through January, and a finished month counts in your averages from day one.</span></li>
-        <li><i style="--cc:var(--sig)"></i><span><b>Statement steps.</b> The exact dates to pick, and a reminder when it's time for a new one.</span></li><li><i style="--cc:var(--sig)"></i><span><b>Statements join up exactly.</b> When a statement replaces your alerts, every payment counts once, and card payments still on their way are kept.</span></li>
-        <li><i style="--cc:var(--good)"></i><span><b>Refunds come off everywhere.</b> The rings, top places, limits and Ask now all agree with the month's total.</span></li>
-        <li><i style="--cc:var(--sig)"></i><span><b>On your Home Screen.</b> A widget with today's amount, without opening the app.</span></li></ul><button class="btn ghost sm mt12" id="wnConn">Open Connections</button></div>
+      <div class="notice" id="calm" hidden aria-live="polite"></div>
+      <div class="newrow" id="whatsNew" hidden><button id="wnOpen"><b>New in this update</b><span>Opens faster, and shows how your daily amount is worked out</span></button><button class="nr-x" id="wnOk" aria-label="Hide what's new">✕</button></div>
       <div class="card lockp" id="lockPrompt" hidden><div class="lockp-i" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.6 1 4.4 1 6 0"/></svg></div>
         <div style="flex:1;min-width:0"><b>Lock it with Face ID</b><p class="soft small">Only your face opens your money on this phone. Leave the app for 30 seconds and it locks again.</p>
         <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sm" id="lockPromptOn">Turn on Face ID</button><button class="btn ghost sm" id="lockPromptNo">Not now</button></div></div></div>
@@ -821,6 +821,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     hypermar: 'hypermarket', bakry: 'bakery', btlstr: 'bottle store', liq: 'liquor', grill: 'grill', kitc: 'kitchen', kitch: 'kitchen', boo: 'books', bks: 'books', intl: 'international', svc: 'service', stn: 'station'};
   function labelOf(m) {
     if (NAMES[m]) return NAMES[m];
+    const mv = /^transfer (from|to) (.+)$/i.exec(m || ''); if (mv) return (mv[1].toLowerCase() === 'from' ? 'From ' : 'To ') + mv[2].toLowerCase().replace(/^./, (c) => c.toUpperCase());
     if (m === 'uber one') return 'Uber One';
     for (const [k, v] of Object.entries(BRANDS)) if (k.replace(/[ (]+$/, '') === m) return v;
     let w = m.split(' ');
@@ -1549,6 +1550,35 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     return {points: pts, low, end: pts[pts.length - 1], daily: Math.round(daily), bills, start, asOf: last.date, bankAsOf};
   }
 
+  // Two devices changed the same settings: keep both changes. base = what both started from, mine = this device,
+  // theirs = what is stored now. Only a clash on the very same setting is decided, for this device.
+  function merge3(base, mine, theirs) {
+    const str = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((y) => [y, x[y]])) : x)), eq = (a, b) => str(a) === str(b);
+    if (eq(mine, theirs) || eq(theirs, base)) return mine; if (eq(mine, base)) return theirs;
+    const obj = (v) => v && typeof v === 'object' && !Array.isArray(v), idOf = (x) => (obj(x) ? x.id ?? x.key : null);
+    if (obj(mine) && obj(theirs)) {
+      const b = obj(base) ? base : {}, out = {}, has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+      for (const k of new Set([...Object.keys(theirs), ...Object.keys(mine)])) {
+        if (k === '__proto__') continue;
+        if (has(mine, k) && has(theirs, k)) out[k] = merge3(has(b, k) ? b[k] : null, mine[k], theirs[k]);
+        else if (has(mine, k)) { if (!has(b, k) || !eq(mine[k], b[k])) out[k] = mine[k]; }  // gone there: stays gone unless changed here
+        else if (!has(b, k) || !eq(theirs[k], b[k])) out[k] = theirs[k];
+      }
+      return out;
+    }
+    if (Array.isArray(mine) && Array.isArray(theirs)) {
+      const b = Array.isArray(base) ? base : [], all = [...b, ...mine, ...theirs];
+      if (all.every((x) => x == null || typeof x !== 'object')) return [...mine.filter((x) => theirs.includes(x) || !b.includes(x)), ...theirs.filter((x) => !mine.includes(x) && !b.includes(x))];
+      if (all.every((x) => idOf(x) != null)) {
+        const map = (l) => new Map(l.map((x) => [String(idOf(x)), x])), B0 = map(b), M = map(mine), T = map(theirs), out = [];
+        for (const [k, x] of M) if (T.has(k)) out.push(merge3(B0.get(k) ?? null, x, T.get(k))); else if (!B0.has(k) || !eq(x, B0.get(k))) out.push(x);
+        for (const [k, x] of T) if (!M.has(k) && (!B0.has(k) || !eq(x, B0.get(k)))) out.push(x);
+        return out;
+      }
+    }
+    return mine;
+  }
+
   // Repeating charges that first appeared in the last 75 days.
   function newCharges(tx) {
     const last = tx.length ? D(tx[tx.length - 1].date) : null; if (!last) return [];
@@ -2062,7 +2092,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     const refundsDue = hints.filter((h) => h.kind === 'refund' && h.date >= from && !all.some((t) => t.amount > 0 && t.date >= h.date && Math.abs(t.amount - h.amount) < 0.011 && (t.refund || t.merchant === h.merchant)));
     return {tx, liveTx, rc, manual, all, gaps, refundsDue, pay: salaryLanded(all, plan, today), suspects: rc.open.filter((x) => x.suspect)};
   }
-  const api = {netBy, feedHealth, billBook, DISPUTE_DAYS, feeBook, interestYear, INTEREST_FREE, yearStory, shopStory, eventBook, loan, carries, weekPlan, tomorrow, ask, movedIn, tickMoves, alertKind, alertFacts, covered, salaryLanded, view, doubles, tfsaUsed, TFSA_YEAR, livePocket, passOn, balanceGaps, endBalance, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
+  const api = {merge3, netBy, feedHealth, billBook, DISPUTE_DAYS, feeBook, interestYear, INTEREST_FREE, yearStory, shopStory, eventBook, loan, carries, weekPlan, tomorrow, ask, movedIn, tickMoves, alertKind, alertFacts, covered, salaryLanded, view, doubles, tfsaUsed, TFSA_YEAR, livePocket, passOn, balanceGaps, endBalance, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
     nextPayday, project, checklist, monthsOf, fullMonths, categoryAverages, recurring, funSpend, budgetStatus, nudges,
     toTransactions, merge, monthName, MONTHS, iso, D,
     cycle, liveToTx, reconcile, allTx, spentBetween, upcoming, safeToSpend, forecast, newCharges, goalDates, weekSummary, paydayOn, billOn};
@@ -2130,8 +2160,8 @@ const KEY = 'baobab:v2';
 const local = {get() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } },
   set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch { return false; } }};
 const Store = CLOUD ? {
-  load: () => gs('api_load'),
-  saveState: (p) => gs('api_saveState', p),
+  load: (have) => (have ? gs('api_load', have) : gs('api_load')),
+  saveState: (p, base) => (base && REMOTE && /supabase/.test(REMOTE.u) ? gs('api_saveState', p, base) : gs('api_saveState', p)),
   pending: () => gs('api_pendingStatements'),
   importStatement: (p) => gs('api_importStatement', p),
   skip: (id, thread, name, reason, quiet) => gs('api_skipStatement', id, thread, name, reason, !!quiet),
@@ -2151,6 +2181,8 @@ const Store = CLOUD ? {
 
 const S = {tx: [], live: [], plan: B.clonePlan(B.DEFAULT_PLAN), overrides: {}, ticks: [], cash: [], owed: [], view: 'loading', month: null, drawn: false, sample: false, meta: {}, failed: [], busy: false, busyName: '', loadError: ''};
 let saveTimer;
+// What your server had when this screen was filled: sent along with a save, so a change made on another device stays.
+const BASE = {}, SHARED = ['plan', 'overrides', 'ticks', 'cash', 'owed'];
 // Every save remembers how things were just before, so the toast that follows can offer Undo.
 const LAST = {}; let UNDO = null;
 const remember = (keys) => { for (const k of keys) LAST[k] = JSON.stringify(S[k] ?? null); };
@@ -2164,14 +2196,23 @@ function persist(keys = ['plan', 'overrides', 'ticks'], undo) {
 // Saves queue up: keys saved close together go out together (none lost), a failed save is kept on this phone and
 // retried with growing gaps, when the phone is back online, and on the next open. A refused save (bad data) isn't retried.
 const UNSAVED = 'baobab:unsaved', unsaved = new Set(); let saving = false, retryMs = 0, saveWarned = false;
-function keepUnsaved() { try { if (unsaved.size) localStorage.setItem(UNSAVED, JSON.stringify({at: Date.now(), values: Object.fromEntries([...unsaved].map((k) => [k, S[k]]))})); else localStorage.removeItem(UNSAVED); } catch {} }
+function keepUnsaved() { try { if (unsaved.size) localStorage.setItem(UNSAVED, JSON.stringify({at: Date.now(), values: Object.fromEntries([...unsaved].map((k) => [k, S[k]])), base: Object.fromEntries([...unsaved].filter((k) => k in BASE).map((k) => [k, JSON.parse(BASE[k])]))})); else localStorage.removeItem(UNSAVED); } catch {} }
 function scheduleSave(ms) { clearTimeout(saveTimer); saveTimer = setTimeout(flushSave, ms); }
 async function flushSave() {
   if (saving) return scheduleSave(300);
   if (!unsaved.size || S.sample) return;
   const keys = [...unsaved]; unsaved.clear(); saving = true;
+  const sent = Object.fromEntries(keys.map((k) => [k, JSON.stringify(S[k] ?? null)]));
   try {
-    await Store.saveState(Object.fromEntries(keys.map((k) => [k, S[k]])));
+    const r = await Store.saveState(Object.fromEntries(keys.map((k) => [k, S[k]])), Object.fromEntries(keys.filter((k) => k in BASE).map((k) => [k, JSON.parse(BASE[k])])));
+    let other = false;
+    for (const k of keys) {
+      const now = r && r.state && k in r.state ? JSON.stringify(r.state[k]) : sent[k]; BASE[k] = now;
+      if (now !== sent[k] && !sameJSON(now, sent[k])) { S[k] = B.merge3(JSON.parse(sent[k]), S[k], JSON.parse(now)); other = true; }  // changed elsewhere too: show both
+    }
+    // Your own save moves the counter by one: nothing new to fetch. Any other jump means someone else changed something.
+    if (r && r.rev && S.rev != null && +r.rev === +S.rev + 1) S.rev = String(r.rev);
+    if (other && !$('#sheet').classList.contains('on')) render(); else saveSnap();
     retryMs = 0; if (saveWarned) { saveWarned = false; toast('Saved. Your changes are on your server now.'); }
   } catch (e) {
     if (e.code === 'bad_request' || e.code === 'too_large' || e.code === 'auth') { toast(e.message); }
@@ -2184,9 +2225,12 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 function restoreUnsaved() {
   // Changes made offline (or when the app was closed mid-save) win over the server's older copy, then get saved.
   try { const u = JSON.parse(localStorage.getItem(UNSAVED) || 'null'); if (!u || !u.values || Date.now() - u.at > 7 * 864e5) return localStorage.removeItem(UNSAVED);
-    for (const [k, v] of Object.entries(u.values)) if (k in S && v != null) { S[k] = v; unsaved.add(k); }
+    for (const [k, v] of Object.entries(u.values)) if (k in S && v != null) { S[k] = u.base && k in u.base && k in BASE ? B.merge3(u.base[k], v, S[k] ?? null) : v; unsaved.add(k); }
     if (unsaved.size) scheduleSave(500); } catch {}
 }
+
+// Same content, whatever order the settings come back in.
+const sameJSON = (a, b) => { const o = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((y) => [y, x[y]])) : x)); return o(JSON.parse(a)) === o(JSON.parse(b)); };
 
 /* ---------- derived data ---------- */
 function derive() {
@@ -2308,7 +2352,7 @@ function worthParts(d) {
 let pdfReady;
 function loadPdfJs() {
   if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
-  const base = window.BAOBAB_PDFJS || 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  const base = window.BAOBAB_PDFJS || (GAS ? 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/' : 'pdf/');
   const add = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error("Couldn't load the PDF reader. Check your connection.")); document.head.append(s); });
   // Statements are read off the screen's thread: a worker can't load from another site directly, so it starts from
   // a copy made here. If that fails, the reader still works, just on the main thread.
@@ -2379,7 +2423,7 @@ function stmtSheet() {
 }
 function renderNotice() {
   const el = $('#notice'), cg = $('#checkGmail'); if (cg) cg.hidden = !CLOUD || S.sample;
-  const items = [];
+  const items = [], calm = [];  // calm: can wait, so it sits under the daily amount
   if (S.loadError) items.push(`<div class="note bad"><p>${esc(S.loadError)}</p><button class="btn ghost" data-reload>Try again</button></div>`);
   // Reading a statement floats over the screen, so nothing jumps down and back up while it happens.
   const bp = $('#busyPill'); if (bp) { if (S.busy) bp.innerHTML = `<span class="spin" aria-hidden="true"></span>Reading ${S.busyName ? esc(S.busyName) : 'your statement'} from Gmail…`; bp.classList.toggle('on', !!S.busy && !['empty', 'loading'].includes(S.view)); }
@@ -2390,8 +2434,8 @@ function renderNotice() {
     if (f.state === 'quiet' && seen !== String(f.last)) items.push(`<div class="note warn"><p><b>No Capitec alerts for ${Math.floor(f.hours / 24)} days.</b> If you've spent anything, today's amount is too high.</p><button class="btn ghost" data-tool="check">Check it</button><button class="btn ghost" data-quietok="${f.last}">Nothing spent</button></div>`); } catch {}
   // A statement is the bank's own word. Past five weeks without one, offer the steps; "Later" keeps quiet for a week.
   if (CLOUD && !S.sample && S.tx.length && S.view === 'today' && !S.busy) { const age = stmtAge(); let hush = 0; try { hush = +localStorage.getItem('baobab:stmt') || 0; } catch {}
-    if (age > 35 && Date.now() > hush) items.push(`<div class="note"><p><b>Time for a new statement.</b> The last one ends ${fmtDay(S.tx[S.tx.length - 1].date)}. It takes a minute.</p><button class="btn ghost" data-open="stmt">Show me how</button><button class="btn ghost" data-stmtlater>Later</button></div>`); }
-  el.innerHTML = items.join(''); el.hidden = !items.length;
+    if (age > 35 && Date.now() > hush) calm.push(`<div class="note"><p><b>Time for a new statement.</b> The last one ends ${fmtDay(S.tx[S.tx.length - 1].date)}. It takes a minute.</p><button class="btn ghost" data-open="stmt">Show me how</button><button class="btn ghost" data-stmtlater>Later</button></div>`); }
+  el.innerHTML = items.join(''); el.hidden = !items.length; $('#calm').innerHTML = calm.join(''); $('#calm').hidden = !calm.length;
   for (const b of $$('[data-stmtlater]')) b.onclick = () => { try { localStorage.setItem('baobab:stmt', String(Date.now() + 7 * 864e5)); } catch {} renderNotice(); };
   for (const b of $$('[data-quietok]')) b.onclick = () => { try { localStorage.setItem('baobab:quiet', b.dataset.quietok); } catch {} renderNotice(); };
   if (S.view === 'empty' && $('#emptyText') && $('#connect').hidden) $('#emptyText').textContent = S.busy ? 'Found a statement in Gmail. Reading it now, this takes a few seconds…' : `In the Capitec app, open your main account, tap Email statement and send it to ${S.meta.me || 'your Gmail'}. Jaeger picks it up from Gmail by itself. Or add a PDF here.`;
@@ -2649,6 +2693,7 @@ function renderToday(d) {
     $('#safeSub').insertAdjacentHTML('beforeend', `<span class="nextplan" style="color:var(--warn,#e8a33d)">${d.suspects.length === 1 ? `A payment of ${R(-x.amount, 2)} at ${esc(B.labelOf(x.merchant))} looks misread and isn't counted.` : `${d.suspects.length} payments look misread and aren't counted.`} <button class="link" data-tx="${esc(x.id)}">Check it</button></span>`); }
   if (!s.over && !s.suspect && !s.unset && c.planStarted && s.mode !== 'steady') { const tm = B.tomorrow(d.all, S.plan, d.t); if (tm > s.perDay * 1.04 && tm - s.perDay >= 5) $('#safeSub').insertAdjacentHTML('beforeend', `<span class="nextplan">Spend nothing more today and tomorrow is <b>${R(tm)}</b></span>`); }
   for (const x of d.refundsDue || []) $('#safeSub').insertAdjacentHTML('beforeend', `<span class="nextplan due"><b>${R(x.amount)}</b> refund from ${esc(B.labelOf(x.merchant))} is on its way. It counts once it lands.</span>`);
+  const why = !!S.plan.take_home && !s.unset && !s.suspect && c.planStarted; $('#whyBtn').hidden = !why; $('#safe').classList.toggle('tap', why);
   const bal = d.fc ? d.fc.start : null;
   $('#minis').innerHTML = `<div class="mini"><span>Saved</span><b class="num" data-to="${Math.round(d.stored)}">${R(d.stored)}</b><span>in ${S.plan.pockets.filter((p) => p.kind !== 'spend' && p.balance > 0).length} pockets</span></div>
     <div class="mini"><span>Main account</span><b class="num" ${bal == null ? '' : `data-to="${Math.round(bal)}"`}>${bal == null ? '—' : R(bal)}</b><span>${d.fc && d.fc.bankAsOf ? 'at ' + (String(d.fc.bankAsOf).length > 10 ? new Date(d.fc.bankAsOf).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hour12: false}) : fmtDay(d.fc.bankAsOf)) : d.liveOpen.length ? `incl. ${d.liveOpen.length} live` : d.fc ? fmtDay(d.fc.asOf) : ''}</span></div>
@@ -2679,7 +2724,7 @@ function renderToday(d) {
   const pn = (k) => (k === 'main' ? 'Main account' : (S.plan.pockets.find((p) => p.key === k) || {name: k}).name);
   $('#steps').innerHTML = d.cl.steps.map((x, i, a) => `<li class="step ${x.done ? 'done' : ''}" data-id="${esc(x.id)}"><div class="when${i && a[i - 1].date === x.date ? ' same' : ''}">${B.D(x.date).getUTCDate()}<small>${MON[B.D(x.date).getUTCMonth()]}</small></div>
     <button class="tick" aria-pressed="${x.done}" aria-label="Mark done: ${esc(x.label)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-    <div class="what"><b>${esc(x.label)}</b><span>${esc(pn(x.from))} → ${esc(pn(x.to))}</span></div><div class="amt num">${R(x.amount)}</div></li>`).join('') || '<li class="soft">No moves yet. Add how much goes into each pocket in your plan.</li>';
+    <div class="what"><b>${esc(x.label)}</b><span>${!x.done && x.date < todayISO() ? '<em class="late">Still open</em> ' : ''}${esc(pn(x.from))} → ${esc(pn(x.to))}</span></div><div class="amt num">${R(x.amount)}</div></li>`).join('') || '<li class="soft">No moves yet. Add how much goes into each pocket in your plan.</li>';
   // cycle meters with pace marker
   const k = c.length ? Math.min(1, (c.length - c.days) / c.length) : 0;
   $('#cycleNote').textContent = c.planStarted ? `${fmtDay(c.start)} to ${fmtDay(c.end)}` : `${fmtDay(c.start)} to ${fmtDay(c.end)}, before your plan starts`;
@@ -2903,6 +2948,8 @@ function drawHeat(d) {
     html += `<button class="hc l${lvl(v)}${ds === todayISO() ? ' now' : ''}" style="grid-column:${wk};grid-row:${row}" data-day="${ds}" title="${fmtDow(ds)}: ${v ? R(v) : 'nothing'}" aria-label="${fmtDow(ds)}, ${v ? R(v) : 'nothing spent'}"></button>`;
   }
   $('#heat').innerHTML = html;
+  // The squares are smaller than a fingertip: a tap anywhere on the calendar picks the closest one.
+  $('#heat').onclick = (e) => { if (e.target.closest('[data-day]') || !e.clientX) return; let best = null, bd = 400; for (const b of $$('#heat [data-day]')) { const q = b.getBoundingClientRect(), dd = (q.x + q.width / 2 - e.clientX) ** 2 + (q.y + q.height / 2 - e.clientY) ** 2; if (dd < bd) { bd = dd; best = b; } } if (best) { e.stopPropagation(); best.click(); } };
   $('#heatLegend').innerHTML = `less ${[0, 1, 2, 3, 4, 5].map((i) => `<i class="hc l${i}" style="display:inline-block;margin:0 1px;vertical-align:-1px"></i>`).join('')} more`;
 }
 function renderYear(d) {
@@ -2995,7 +3042,7 @@ const FX = {rates: null};
 async function fxRates() {
   if (FX.rates) return FX.rates;
   try { const c = JSON.parse(localStorage.getItem('baobab:fx') || 'null'); if (c && c.day === todayISO()) return (FX.rates = c.rates); } catch {}
-  try { const r = await (await fetch('https:' + '//api.frankfurter.app/latest?from=ZAR&to=USD,EUR,GBP')).json(); const rates = {ZAR: 1}; for (const [k, v] of Object.entries(r.rates || {})) rates[k] = 1 / v;
+  try { const r = await (await fetch('https:' + '//api.frankfurter.dev/v1/latest?base=ZAR&symbols=USD,EUR,GBP')).json(); const rates = {ZAR: 1}; for (const [k, v] of Object.entries(r.rates || {})) rates[k] = 1 / v;
     FX.rates = rates; try { localStorage.setItem('baobab:fx', JSON.stringify({day: todayISO(), rates})); } catch {} return rates; } catch { return null; }
 }
 function renderWorth(d) {
@@ -3080,17 +3127,33 @@ function renderActivity(d) {
   const outSum = -list.reduce((a, t) => a + (t.amount < 0 && !t.suspect && B.groupOf(t.category) !== 'internal' ? t.amount : 0), 0), inSum = list.reduce((a, t) => a + (t.amount > 0 && B.groupOf(t.category) !== 'internal' ? t.amount : 0), 0);
   $('#exportBtn').onclick = () => exportCSV(list);
   $('#txCount').textContent = `${list.length} ${q.startsWith('#') ? 'tagged' : list.length === 1 ? 'transaction' : 'transactions'}${outSum ? ' · ' + R(outSum) + ' out' : ''}${inSum ? ' · ' + R(inSum) + ' in' : ''}`;
-  let html = '', lastDay = '';
+  let html = list.slice(0, S.txLimit || 80).some((t) => t.live && !t.inferred) ? '<p class="livekey"><span class="livedot"></span>From an alert, not on a statement yet</p>' : '', lastDay = '';
   S.txLimit ||= 80;
   for (let t of list.slice(0, S.txLimit)) {
     if (t.date !== lastDay) { const v = dayNet.get(t.date); html += `<div class="day"><span>${t.date === todayISO() ? 'Today' : t.date === B.iso(new Date(B.D(todayISO()).getTime() - 864e5)) ? 'Yesterday' : fmtDow(t.date) + (t.date.slice(0, 4) !== todayISO().slice(0, 4) ? ' ' + t.date.slice(0, 4) : '')}</span>${v ? `<span class="num">${R(v)} spent</span>` : ''}</div>`; lastDay = t.date; }
-    const label = t.inferred ? t.description : B.labelOf(t.merchant);
+    const label = t.inferred ? t.description.replace(/ \(no alert for it\)$/, '') : B.labelOf(t.merchant);
     const pk = S.sel && S.sel.has(t.id);
-    html += `<button class="tx${pk ? ' picked' : ''}" data-tx="${esc(t.id)}"${S.sel ? ` aria-pressed="${!!pk}"` : ''}><span class="ic cc g-${t.amount > 0 ? 'in' : B.groupOf(t.category)}" style="--cc:${t.amount > 0 && t.category !== 'Pocket transfer' ? 'var(--good)' : catCol(t.category)}" aria-hidden="true">${catIcon(t)}</span><span><b>${esc(label)}</b><span>${esc(t.category)}${t.inferred ? ' <span class="tag gap">From balance</span>' : t.hold ? ' <span class="tag gap" title="The shop is holding this. The final amount can still change.">On hold</span>' : t.live ? ' <span class="tag live">Live</span>' : ''}${t.refund ? ' <span class="tag good">Refund</span>' : ''}${t.split ? ' <span class="tag">Your share</span>' : ''}${t.manual ? ` <span class="tag">${t.via === 'cash' ? 'Cash' : 'Added'}</span>` : ''}${t.suspect ? ' <span class="tag warn">Check amount</span>' : t.oneoff ? ' <span class="tag oneoff">One-off</span>' : ''}${t.tag ? ` <span class="tag live">#${esc(t.tag)}</span>` : ''}</span></span><span class="num ${t.amount > 0 ? 'in' : ''} fw6">${t.amount > 0 ? '+' : ''}${R(t.amount, 2)}</span></button>`;
+    html += `<button class="tx${pk ? ' picked' : ''}" data-tx="${esc(t.id)}"${S.sel ? ` aria-pressed="${!!pk}"` : ''}><span class="ic cc g-${t.amount > 0 ? 'in' : B.groupOf(t.category)}" style="--cc:${t.amount > 0 && t.category !== 'Pocket transfer' ? 'var(--good)' : catCol(t.category)}" aria-hidden="true">${catIcon(t)}</span><span><b>${esc(label)}</b><span>${esc(t.category)}${t.inferred ? ' <span class="tag gap">From balance</span>' : t.hold ? ' <span class="tag gap" title="The shop is holding this. The final amount can still change.">On hold</span>' : t.live ? ' <span class="livedot" role="img" aria-label="live, not on a statement yet" title="Not on a statement yet"></span>' : ''}${t.refund ? ' <span class="tag good">Refund</span>' : ''}${t.split ? ' <span class="tag">Your share</span>' : ''}${t.manual ? ` <span class="tag">${t.via === 'cash' ? 'Cash' : 'Added'}</span>` : ''}${t.suspect ? ' <span class="tag warn">Check amount</span>' : t.oneoff ? ' <span class="tag oneoff">One-off</span>' : ''}${t.tag ? ` <span class="tag live">#${esc(t.tag)}</span>` : ''}</span></span><span class="num ${t.amount > 0 ? 'in' : ''} fw6">${t.amount > 0 ? '+' : ''}${R(t.amount, 2)}</span></button>`;
   }
   $('#txList').innerHTML = html || '<p class="soft" style="padding:20px 0">Nothing matches.</p>';
   S.listed = list; $('#selBtn').setAttribute('aria-pressed', !!S.sel); $('#selBtn').textContent = S.sel ? 'Done' : 'Select'; $('#selBtn').onclick = () => { S.sel = S.sel ? null : new Set(); renderActivity(); }; selBar();
   $('#txMore').hidden = list.length <= S.txLimit; $('#txMore').textContent = `Show more (${list.length - S.txLimit} left)`;
+}
+
+// The sum behind the daily amount, line by line, and why it isn't simply your balance.
+function whySheet() {
+  const d = derive(), s = d.safe, c = s.cycle, month = (S.plan.budget.everyday || 0) + (S.plan.budget.wants || 0), ev = s.spent.everyday, wa = s.spent.wants, cap = Math.max(s.budget, ev + wa, 1);
+  const line = (t, v, col, note, cls) => `<div${cls ? ` class="${cls}"` : ''}><dt>${col ? `<i style="background:${col}"></i>` : ''}${t}${note ? `<small>${note}</small>` : ''}</dt><dd class="num">${v}</dd></div>`, minus = (v) => (v < 0 ? '+' + R(-v) : v ? '−' + R(v) : R(0)), days = c.days === 1 ? '1 day' : c.days + ' days';
+  const inCyc = d.all.filter((t) => t.date >= c.start && t.date < c.end && t.amount < 0 && !t.suspect && ['everyday', 'wants'].includes(B.groupOf(t.category))), off = -inCyc.filter((t) => t.oneoff).reduce((a, t) => a + t.amount, 0), back = d.all.filter((t) => t.refund && t.amount > 0), big = inCyc.filter((t) => !t.oneoff && !back.some((x) => x.merchant === t.merchant && x.date >= t.date && Math.abs(x.amount + t.amount) < 0.011)).sort((a, b) => a.amount - b.amount).slice(0, 4);
+  const steady = s.mode === 'steady', wk = +S.plan.weekend > 1;
+  const bills = d.fc ? d.fc.bills.reduce((a, b) => a + b.amount, 0) : 0, rest = d.fc ? Math.round(d.fc.start) - Math.round(bills) - Math.max(0, s.left) : 0;
+  openSheet(`<h2 id="sheetTitle">${s.over ? `Why it says ${R(-s.left)} over` : `Where ${R(s.perDay)} a day comes from`}</h2><p class="soft small m0">Your pay cycle, ${fmtDay(c.start)} to ${fmtDay(c.end)}.</p>
+    <div class="whybar" role="img" aria-label="${R(ev)} everyday, ${R(wa)} wants, ${s.over ? 'nothing' : R(s.left)} left of ${R(s.budget)}">${ev > 0 ? `<i style="flex:${ev / cap};background:var(--em)"></i>` : ''}${wa > 0 ? `<i style="flex:${wa / cap};background:var(--go);animation-delay:.08s"></i>` : ''}${s.left > 0 ? `<i style="flex:${s.left / cap};background:var(--sig);animation-delay:.16s"></i>` : ''}</div>
+    <dl class="sum">${line('Your budget', R(s.budget), '', c.length > 33 ? `${R(month)} a month, stretched over ${c.length} days` : 'Everyday and wants together')}${line('Everyday so far', minus(ev), 'var(--em)')}${line('Wants so far', minus(wa), 'var(--go)', off > 0 ? `${R(off)} marked one-off isn't counted` : '')}
+      ${line(s.over ? 'Over' : 'Left', R(Math.abs(s.left)), s.over ? '' : 'var(--sig)', '', 'tot')}${s.over ? '' : line(steady ? 'Your allowance a day' : `Shared over ${days}`, R(s.perDay), '', steady ? 'The same every day. What you save stays aside.' : wk ? 'Weekend days get a bigger share' : '')}</dl>
+    ${d.fc && !s.over ? `<h3 class="sheet-sec">And the ${R(d.fc.start)} in your account?</h3><dl class="sum">${line('Main account now', R(d.fc.start))}${line('Debit orders before payday', minus(Math.round(bills)))}${line('Left to spend in your plan', minus(Math.max(0, s.left)))}${line(rest >= 0 ? 'Not in your plan' : 'Short', R(Math.abs(rest)), '', rest >= 0 ? "Your budget doesn't give this money a job, so it isn't counted as safe to spend." : 'Your account holds less than your plan and debit orders need.', 'tot')}</dl>` : ''}
+    ${big.length ? `<h3 class="sheet-sec">What used the most</h3>${big.map(txLine).join('')}` : ''}
+    <button class="btn ghost w100 mt12" data-open="plan">Change the budget</button>`);
 }
 
 /* ---------- sheets ---------- */
@@ -3105,6 +3168,7 @@ function closeSheet() {
   if ($('#sheet').contains(document.activeElement)) document.activeElement.blur();
   $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on');
   if (sheetFrom && sheetFrom.focus && document.contains(sheetFrom)) sheetFrom.focus({preventScroll: true}); sheetFrom = null;
+  if (S.behind) { S.behind = false; S.rev = null; livePoll(true); }
 }
 async function dataSheet() {
   const info = CLOUD ? await Store.liveInfo().catch(() => null) : null;
@@ -3591,6 +3655,7 @@ async function checkSheet() {
     rows.push(age == null ? L(false, 'No statement yet', 'Email yourself one from the Capitec app.') : L(age <= 35, age <= 35 ? 'Your statement is recent' : `Your last statement ends ${fmtDay(lastTx)}`, age <= 35 ? `It confirms everything up to ${fmtDay(lastTx)}.` : `That's ${age} days ago. Email yourself a new one from the Capitec app and it adds itself.`));
     if (st) {
       rows.push(L(st.mailOk, st.mailOk ? 'Gmail is being checked' : "Gmail couldn't be checked", st.mailOk ? (st.mail ? `Last looked ${esc(ago(new Date(st.mail).toISOString()))}. ${st.pending ? plural(st.pending, 'statement') + ' waiting.' : 'Nothing waiting.'}` : 'It looks every morning.') : 'It tries again tomorrow morning. You can still add a statement PDF in Settings.'));
+      if (st.errors != null) rows.push(L(st.errors ? null : true, st.errors ? `${plural(st.errors, 'hiccup')} on the server this week` : 'No server errors this week', st.errors ? `The last one ${esc(ago(new Date(st.lastError.at).toISOString()))}, in ${esc(st.lastError.where.replace(/^api_/, ''))}. If something looked off then, pull down on Today to refresh.` : 'Every request went through cleanly.'));
       rows.push(L(st.devices > 0 ? true : null, st.devices ? `Notifications go to ${plural(st.devices, 'device')}` : 'Notifications are off', st.devices ? 'Send yourself a test in Settings.' : 'Turn them on in Settings.'));
       rows.push(L(st.copy ? Date.now() - new Date(st.copy.made) < 3 * day : null, st.copy ? 'Backed up' : 'First backup tonight', st.copy ? `Last copy ${esc(ago(st.copy.made))}. One is made every morning.` : 'Or make one now, below.'));
     }
@@ -3702,9 +3767,9 @@ async function lockPrompt() {
   $('#lockPromptNo').onclick = () => { try { localStorage.setItem('baobab:lockNo', '1'); } catch {} el.hidden = true; toast('You can turn it on any time in Settings'); };
 }
 setTimeout(lockPrompt, 1200);
-{ const b = $('#wnConn'); if (b) b.onclick = () => connSheet(); }
+$('#wnOpen').onclick = () => openSheet(`<h2 id="sheetTitle">New in this update</h2><ul class="wn mt12">${[['sig', 'Where the amount comes from.', 'Tap your daily amount to see the sum behind it, and what the rest of your balance is for.'], ['good', 'Opens at once.', 'Also on a weak signal. Nothing is downloaded when nothing changed.'], ['go', 'Phone and laptop together.', 'Change something on both and both changes stay.'], ['em', 'A calmer Today and Activity.', 'Things that can wait sit under your amount, and entries have shorter names.'], ['sig', 'Locked down further.', 'The app now only runs its own code and only talks to your own server and an exchange rate service.']].map(([c, t, n]) => `<li><i style="--cc:var(--${c})"></i><span><b>${t}</b> ${n}</span></li>`).join('')}</ul>`);
 // What's new: shown once per update, on every device, until you tap Got it.
-{ const W = 'baobab:new', V = '2027-01-01'; try { if (localStorage.getItem(W) !== V && REMOTE) { $('#whatsNew').hidden = false; $('#wnOk').onclick = () => { localStorage.setItem(W, V); const c = $('#whatsNew'); c.style.transition = 'opacity .25s, transform .25s'; c.style.opacity = 0; c.style.transform = 'scale(.97)'; setTimeout(() => { c.hidden = true; }, 260); haptic(); }; } } catch {} }
+{ const W = 'baobab:new', V = '2027-01-01b'; try { if (localStorage.getItem(W) !== V && REMOTE) { $('#whatsNew').hidden = false; $('#wnOk').onclick = () => { localStorage.setItem(W, V); const c = $('#whatsNew'); c.style.transition = 'opacity .25s, transform .25s'; c.style.opacity = 0; c.style.transform = 'scale(.97)'; setTimeout(() => { c.hidden = true; }, 260); haptic(); }; } } catch {} }
 { const f = $('#moreFold'); try { if (localStorage.getItem('baobab:fold') === '1') f.open = true; } catch {}
   f.addEventListener('toggle', () => { try { localStorage.setItem('baobab:fold', f.open ? '1' : '0'); } catch {} haptic(); if (f.open) requestAnimationFrame(() => render()); }); }
 // Leaving the app: your money is covered at once, so the iPhone app switcher never shows it. With the lock on, being
@@ -3747,6 +3812,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-open=goal]')) return goalSheet();
   if (e.target.closest('[data-open=look]')) return lookSheet();
   if (e.target.closest('[data-open=wallet]')) return walletSheet();
+  if (e.target.closest('[data-open=why]') || e.target.closest('#safe.tap')) return whySheet();
   const ad = e.target.closest('[data-add]'); if (ad) { haptic(); return addSheet(ad.dataset.add); }
   const li = e.target.closest('[data-lim]'); if (li) return limitSheet(li.dataset.lim);
   if (e.target.closest('#palBtn')) return palette();
@@ -4233,17 +4299,22 @@ if (!GAS && !REMOTE && location.protocol === 'https:') {
   $('#linkIn').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.value.trim()) connectWith(e.target.value); });
 }
 // Updates: every new version I publish is picked up by itself. The worker checks on open and whenever you come back
-// to the app; when a new version takes over, the page reloads once (not while a sheet is open).
+// to the app.
 if (!GAS && 'serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').then((reg) => {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
   }).catch(() => {});
-  let reloading = false; const had = !!navigator.serviceWorker.controller;
-  // The worker serves the page network-first, so this open is already the newest version: no reload (it looked
-  // like a glitch). Only a copy opened offline from the cache reloads, once, when a newer one takes over.
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reloading || !had || navigator.onLine) return; reloading = true;
-    const go = () => ($('#sheet').classList.contains('on') ? setTimeout(go, 1500) : location.reload()); go();
+  const had = !!navigator.serviceWorker.controller;
+  // The worker opens the app from the copy on this phone, so it never waits for the network, and fetches a newer version
+  // in the background. That one is used from the next open, or at once if you tap the message.
+  navigator.serviceWorker.addEventListener('controllerchange', async () => {
+    const mine = (document.querySelector('meta[name=build]') || {}).content; if (!had || !mine) return;
+    try { const r = await caches.match('./'), t = r && await r.text(); if (!t || t.includes(`name="build" content="${mine}"`)) return; } catch { return; }
+    const offer = () => {
+      if (document.visibilityState !== 'visible') return document.addEventListener('visibilitychange', offer, {once: true});
+      toast('A new version is ready'); const el = $('#toast'); el.insertAdjacentHTML('beforeend', '<button class="tu" id="tuNew">Use it</button>'); el.classList.add('act');
+      clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 8000); $('#tuNew').onclick = () => location.reload();
+    }; offer();
   });
 }
 // Pull down at the top to refresh (phones).
@@ -4254,7 +4325,7 @@ if (!GAS && 'serviceWorker' in navigator && location.protocol === 'https:') {
   addEventListener('touchmove', () => { if (y0 != null && dy > 80 && !ind.dataset.felt) { ind.dataset.felt = 1; haptic(); } else if (dy <= 80) delete ind.dataset.felt; }, {passive: true});
   addEventListener('touchend', async () => {
     if (y0 == null) return; y0 = null;
-    if (dy > 80 && CLOUD && !S.sample) { ind.classList.add('busy'); await boot(true); toast('Up to date'); }
+    if (dy > 80 && CLOUD && !S.sample) { ind.classList.add('busy'); if (await boot(true)) toast('Up to date'); }
     ind.classList.remove('busy', 'ready'); ind.style.transform = ''; ind.style.opacity = 0;
   });
 })();
@@ -4287,14 +4358,18 @@ const SNAP = 'baobab:snap';
 let snapT;
 function saveSnap() { // the copy this device opens with next time (stand-alone app only)
   if (!REMOTE || S.sample) return; clearTimeout(snapT);
-  snapT = setTimeout(() => { try { localStorage.setItem(SNAP, JSON.stringify({tx: S.tx, live: S.live, me: S.meta.me, state: {plan: S.plan, overrides: S.overrides, ticks: S.ticks, cash: S.cash, owed: S.owed, liveUrl: S.liveUrl, lastStatement: S.lastStatement}})); } catch {} }, 800);
+  snapT = setTimeout(() => { try { localStorage.setItem(SNAP, JSON.stringify({at: S.fullAt || 0, rev: unsaved.size || saving || S.behind ? undefined : S.rev, tx: S.tx, live: S.live, me: S.meta.me, state: {plan: S.plan, overrides: S.overrides, ticks: S.ticks, cash: S.cash, owed: S.owed, liveUrl: S.liveUrl, lastStatement: S.lastStatement, worth: S.worth, failed: S.failed, welcomed: S.welcomed}})); } catch {} }, 800);
 }
 function apply(r, keepMine) {
   S.tx = (r.tx || []).map((t) => ({...t, amount: +t.amount, balance: t.balance == null || t.balance === '' ? null : +t.balance}));
-  S.live = r.live || []; const st = r.state || {};
-  // While you're editing (a sheet is open, or you changed something in the last 20 s) your plan on screen wins.
-  if (!keepMine) { S.plan = st.plan || S.plan; S.overrides = st.overrides || {}; S.ticks = st.ticks || []; S.cash = Array.isArray(st.cash) ? st.cash : []; S.owed = Array.isArray(st.owed) ? st.owed : []; remember(['plan', 'overrides', 'ticks', 'cash', 'owed']); } S.worth = Array.isArray(st.worth) ? st.worth : (S.worth || []); S.liveUrl = st.liveUrl || ''; S.failed = (st.failed || []).filter((f) => f.messageId); S.lastStatement = st.lastStatement || null;
+  S.live = r.live || []; const st = {...(r.state || {})};
+  // While a sheet is open, what you're editing stays as it is and the rest follows when it closes. Changes on their way
+  // to the server are put on top of what came back, so neither side is lost.
+  S.behind = !!keepMine;
+  if (!keepMine) { for (const k of SHARED) { if ((unsaved.has(k) || saving) && k in BASE) st[k] = B.merge3(JSON.parse(BASE[k]), S[k] ?? null, st[k] ?? null); }
+    const srv = r.state || {}; for (const k of SHARED) BASE[k] = JSON.stringify(srv[k] ?? null); S.plan = st.plan || S.plan; S.overrides = st.overrides || {}; S.ticks = st.ticks || []; S.cash = Array.isArray(st.cash) ? st.cash : []; S.owed = Array.isArray(st.owed) ? st.owed : []; remember(['plan', 'overrides', 'ticks', 'cash', 'owed']); } S.worth = Array.isArray(st.worth) ? st.worth : (S.worth || []); S.liveUrl = st.liveUrl || ''; S.failed = (st.failed || []).filter((f) => f.messageId); S.lastStatement = st.lastStatement || null;
   S.meta = {pending: r.pending || 0, me: r.me}; S.welcomed = !!st.welcomed; if (r.rev != null) S.rev = String(r.rev);
+  if (unsaved.size) keepUnsaved();
   if (st.look && typeof st.look === 'object' && JSON.stringify(st.look) !== JSON.stringify(LOOK)) useLook(st.look, false).catch(() => {});
 }
 // New statements in Gmail are found by themselves: asked when the app opens, at most every 3 hours, without slowing it down.
@@ -4303,17 +4378,24 @@ async function checkMail() {
   S.mailAt = Date.now();
   try { const r = await callServer('api_checkMail', []); if (r && r.pending) { S.meta.pending = r.pending; autoImport(); } } catch {}
 }
+// Says whether it worked: a check that failed is tried again, never marked as done.
 async function boot(quiet) {
   if (!quiet && REMOTE && STANDALONE && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   S.started = Date.now();
   // The app on its own address opens instantly from the last copy on this device, then refreshes from Google.
-  if (!quiet && REMOTE) try { const snap = JSON.parse(localStorage.getItem(SNAP) || 'null'); if (snap && Array.isArray(snap.tx) && snap.tx.length) { apply(snap); const v = location.hash.slice(1); go(['today', 'spending', 'pockets', 'activity'].includes(v) ? v : 'today'); setSync('Updating…'); quiet = true; } } catch {}
+  let have = null;
+  if (!quiet && REMOTE) try { const snap = JSON.parse(localStorage.getItem(SNAP) || 'null'); if (snap && Array.isArray(snap.tx) && snap.tx.length) { apply(snap); S.fullAt = snap.at || 0; if (snap.rev && Date.now() - S.fullAt < 864e5) have = String(snap.rev); const v = location.hash.slice(1); go(['today', 'spending', 'pockets', 'activity'].includes(v) ? v : 'today'); setSync('Updating…'); quiet = true; } } catch {}
   try {
-    const r = await Store.load();
+    // The copy on this phone is still the newest? Then the server says so, and nothing is downloaded (a full copy once a day).
+    const r = await Store.load(have);
+    if (have && r && r.same) {
+      S.loadError = ''; S.rev = String(r.rev); S.meta = {pending: r.pending || 0, me: r.me || S.meta.me}; S.loadedAt = Date.now(); restoreUnsaved(); if (unsaved.size) after();
+      renderSync(); try { logWorthNow(derive()); } catch {} renderNotice(); autoImport(); livePoll(); checkMail(); return true;
+    }
     if (!r || !Array.isArray(r.tx)) throw new Error('the server sent nothing back');
     S.loadError = '';
     const was = quiet && JSON.stringify([S.tx.length, S.live.map((l) => l.id), S.plan, S.ticks, S.overrides, S.cash, S.owed]), seen = new Set(S.live.map((l) => l.id));
-    const t0 = S.started || 0; apply(r, quiet && ($('#sheet').classList.contains('on') || (S.dirtyAt || 0) > t0 - 20000)); S.loadedAt = Date.now();
+    apply(r, quiet && $('#sheet').classList.contains('on')); S.loadedAt = S.fullAt = Date.now();
     if (!S.sample) restoreUnsaved();
     // Opening shows the saved copy at once; when Google answers, redraw only if something changed (no flicker).
     const changed = quiet && was !== JSON.stringify([S.tx.length, S.live.map((l) => l.id), S.plan, S.ticks, S.overrides, S.cash, S.owed]);
@@ -4329,11 +4411,12 @@ async function boot(quiet) {
     else { renderSync(); try { logWorthNow(derive()); } catch {} }
     renderNotice();
     if (CLOUD && !S.sample && !S.welcomed && !S.tx.length && !S.plan.take_home && !$('#sheet').classList.contains('on')) welcomeSheet();
-    autoImport(); livePoll(); checkMail();
+    autoImport(); livePoll(); checkMail(); return true;
   } catch (e) {
     // Keep what's on screen if we already had data (a network blip on returning to the app).
     S.loadError = e.code === 'auth' ? 'This phone is no longer connected. Open Parrabellum from your link again (Settings on another device → Make it yours).' : /authori[sz]|permission|log ?in/i.test(e.message) ? 'Your Google sign-in expired. Close Jaeger and open it again.' : `Couldn't reach your server: ${e.message}`;
     setSync('Offline'); if (!S.tx.length && !S.live.length) go(S.sample ? 'today' : 'empty'); else renderNotice();
+    return false;
   }
 }
 // Sheets close with a swipe down, following your finger (from the handle, or anywhere once scrolled to the top).
@@ -4380,7 +4463,7 @@ async function livePoll(now) {
     polling = true;
     try {
       if (S.noRev) { if (Date.now() - (S.loadedAt || 0) > 60000) await boot(true); }
-      else { const rev = String(await Store.rev()); if (S.rev == null) S.rev = rev; else if (rev !== S.rev) { await boot(true); S.rev = rev; } }
+      else { const rev = String(await Store.rev()); if (rev !== S.rev && !saving) { const had = S.rev; if (await boot(true) && S.rev === had) S.rev = rev; } else if (rev === S.rev) S.loadedAt = Date.now(); }
     } catch (e) { if (/Unknown action/.test(e.message)) S.noRev = true; }
     polling = false; renderSync();
   }
