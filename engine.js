@@ -417,7 +417,14 @@
     for (const [k, v] of by) if (!(v > 0.005)) by.delete(k);
     return by;
   }
-  const fullMonths = (tx) => [...new Set(tx.map((t) => t.date.slice(0, 7)))].sort().slice(0, -1);
+  // The newest month is whole once the calendar has moved on and the rows run to its last days. A statement that stops
+  // on the 18th leaves its month half told, however long ago that was. NOW: the day view() was last asked about.
+  let NOW = null;
+  const fullMonths = (tx) => {
+    const ms = [...new Set(tx.map((t) => t.date.slice(0, 7)))].sort(), m = ms[ms.length - 1]; if (!m) return [];
+    const end = tx.reduce((a, t) => (t.date > a ? t.date : a), ''), len = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).getUTCDate();
+    return NOW && NOW.slice(0, 7) > m && +end.slice(8, 10) >= len - 4 ? ms : ms.slice(0, -1);
+  };
 
   function categoryAverages(tx, n = 3) {
     tx = tx.filter((t) => !t.oneoff);
@@ -1116,6 +1123,14 @@
     if (f) return [{...base, description: 'Refund', merchant: f.merchant, category: f.category, refund: true, amount: f.amount}, ...rest(g.amount - f.amount)];
     return [base];
   }
+  // You said what a payment without an alert was (plan.gaps, by its id): {name, cat, m: the shop's own key, amount: if it
+  // explains only part}. It counts there until the statement's own row replaces it; what it doesn't explain stays open.
+  function nameGap(x, said) {
+    const g = said && said[x.id]; if (!g || !(g.name || g.m) || x.refund || !(x.amount < 0)) return [x];
+    const full = -x.amount, part = +g.amount > 0 && +g.amount < full - 0.005 ? +g.amount : full, left = Math.round((full - part) * 100) / 100, m = g.m || merchantOf(String(g.name));
+    const mine = {...x, merchant: m, description: 'Named by you (no alert for it)', category: CATEGORIES.includes(g.cat) ? g.cat : x.category, amount: -part, named: true};
+    return left ? [mine, {...x, id: x.id + ':left', amount: -left}] : [mine];
+  }
   function gapTx(g) {
     // The bank took exactly that payment's amount once more, with no alert: almost always a second charge.
     if (g.by && g.amount < -5 && Math.abs(g.amount - g.by.amount) < 0.011)
@@ -1128,7 +1143,7 @@
   }
   // Everything the app and the server reason with, built the same way in both: your statements with your own fixes,
   // live alerts (pocket moves, misreads held back), cash you logged, and money you only passed on.
-  // st: {tx, live, plan, overrides, cash}. Side-effect free.
+  // st: {tx, live, plan, overrides, cash}. It changes nothing it is given.
   // Tax-free savings: SARS counts what you put in from 1 March to end February (R46,000 from March 2026), never growth.
   // Counted from debit orders and transfers into the tax-free pocket that the app can see.
   const TFSA_YEAR = 46000;
@@ -1341,6 +1356,7 @@
     return ans(`${$r(tot, tot < 1000 ? 2 : 0)}${where}`, note);
   }
   function view(st, today) {
+    NOW = iso(today);
     const plan = st.plan || DEFAULT_PLAN, ov = st.overrides || {}, sp = plan.splits || {}, oo = plan.oneoff || {}, tg = plan.tags || {}, rules = plan.rules || [];
     const mark = (x) => (oo[x.id] || tg[x.id] ? {...x, ...(oo[x.id] ? {oneoff: true} : {}), ...(tg[x.id] ? {tag: tg[x.id]} : {})} : x);
     const hints = (st.live || []).map((l) => ({kind: alertKind(l.raw), received: l.received, date: String(l.date || '').slice(0, 10), ...(alertFacts(l.raw) || {})})).filter((h) => h.amount && (h.kind === 'declined' || h.kind === 'refund'))
@@ -1360,7 +1376,7 @@
     const op = tx.length ? reconcile(tx, liveTx).open.filter((t) => !t.between && !t.acct) : liveTx, after = op.filter((t) => t.date > lastStmt), end = endBalance(tx), first = after.find((t) => t.avail != null);
     const seed = end && end.date === lastStmt && first && (D(first.date) - D(lastStmt)) / 864e5 <= 7 ? end.balance + op.filter((t) => t.date <= lastStmt && !t.suspect).reduce((a, t) => a + t.amount, 0) : null;
     const gaps = balanceGaps(after, seed), gapIds = new Map(gaps.map((g) => [g.before, explainGap(g, liveTx, hints)]));
-    if (gapIds.size) liveTx = liveTx.flatMap((t) => (gapIds.has(t.id) ? [...gapIds.get(t.id).map(mark), t] : [t]));
+    if (gapIds.size) liveTx = liveTx.flatMap((t) => (gapIds.has(t.id) ? [...gapIds.get(t.id).flatMap((x) => nameGap(x, plan.gaps)).map(mark), t] : [t]));
     const rc = reconcile(tx, liveTx), manual = manualTx(st.cash).map(mark);
     const all = passOn(refunds(allTx(tx, [...rc.open.filter((x) => !x.suspect), ...manual])));
     // Refunds a shop has promised that haven't landed yet (three weeks at most).

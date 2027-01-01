@@ -589,12 +589,11 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
         <div class="tree" id="tree" role="img" aria-label="This pay cycle, day by day"></div>
       </div>
       <div class="card whatsnew" id="whatsNew" hidden><div class="card-h"><h2>New in this update</h2><button class="link" id="wnOk">Got it</button></div>
-        <ul class="wn"><li><i style="--cc:var(--sig)"></i><span><b>Statements join up exactly.</b> When a statement replaces your alerts, every payment counts once, and card payments still on their way are kept.</span></li>
-        <li><i style="--cc:var(--ag)"></i><span><b>Bills as they are now.</b> Coming debit orders use your latest price and day, and skip Sundays and holidays.</span></li>
+        <ul class="wn"><li><i style="--cc:var(--em)"></i><span><b>Name the unknown ones.</b> Tap a payment without an alert and say what it was, or what part of it you know.</span></li>
+        <li><i style="--cc:var(--go)"></i><span><b>Ready for the new year.</b> Your 2026 story stays up through January, and a finished month counts in your averages from day one.</span></li>
+        <li><i style="--cc:var(--sig)"></i><span><b>Statement steps.</b> The exact dates to pick, and a reminder when it's time for a new one.</span></li><li><i style="--cc:var(--sig)"></i><span><b>Statements join up exactly.</b> When a statement replaces your alerts, every payment counts once, and card payments still on their way are kept.</span></li>
         <li><i style="--cc:var(--good)"></i><span><b>Refunds come off everywhere.</b> The rings, top places, limits and Ask now all agree with the month's total.</span></li>
-        <li><i style="--cc:var(--sig)"></i><span><b>On your Home Screen.</b> A widget with today's amount, without opening the app.</span></li>
-        <li><i style="--cc:var(--em)"></i><span><b>In your iPhone Calendar.</b> Paydays and debit orders, kept up to date.</span></li>
-        <li><i style="--cc:var(--ag)"></i><span><b>Prime rate in Car or loan,</b> straight from the Reserve Bank.</span></li></ul><button class="btn ghost sm mt12" id="wnConn">Open Connections</button></div>
+        <li><i style="--cc:var(--sig)"></i><span><b>On your Home Screen.</b> A widget with today's amount, without opening the app.</span></li></ul><button class="btn ghost sm mt12" id="wnConn">Open Connections</button></div>
       <div class="card lockp" id="lockPrompt" hidden><div class="lockp-i" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.6 1 4.4 1 6 0"/></svg></div>
         <div style="flex:1;min-width:0"><b>Lock it with Face ID</b><p class="soft small">Only your face opens your money on this phone. Leave the app for 30 seconds and it locks again.</p>
         <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sm" id="lockPromptOn">Turn on Face ID</button><button class="btn ghost sm" id="lockPromptNo">Not now</button></div></div></div>
@@ -1096,7 +1095,14 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     for (const [k, v] of by) if (!(v > 0.005)) by.delete(k);
     return by;
   }
-  const fullMonths = (tx) => [...new Set(tx.map((t) => t.date.slice(0, 7)))].sort().slice(0, -1);
+  // The newest month is whole once the calendar has moved on and the rows run to its last days. A statement that stops
+  // on the 18th leaves its month half told, however long ago that was. NOW: the day view() was last asked about.
+  let NOW = null;
+  const fullMonths = (tx) => {
+    const ms = [...new Set(tx.map((t) => t.date.slice(0, 7)))].sort(), m = ms[ms.length - 1]; if (!m) return [];
+    const end = tx.reduce((a, t) => (t.date > a ? t.date : a), ''), len = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).getUTCDate();
+    return NOW && NOW.slice(0, 7) > m && +end.slice(8, 10) >= len - 4 ? ms : ms.slice(0, -1);
+  };
 
   function categoryAverages(tx, n = 3) {
     tx = tx.filter((t) => !t.oneoff);
@@ -1795,6 +1801,14 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     if (f) return [{...base, description: 'Refund', merchant: f.merchant, category: f.category, refund: true, amount: f.amount}, ...rest(g.amount - f.amount)];
     return [base];
   }
+  // You said what a payment without an alert was (plan.gaps, by its id): {name, cat, m: the shop's own key, amount: if it
+  // explains only part}. It counts there until the statement's own row replaces it; what it doesn't explain stays open.
+  function nameGap(x, said) {
+    const g = said && said[x.id]; if (!g || !(g.name || g.m) || x.refund || !(x.amount < 0)) return [x];
+    const full = -x.amount, part = +g.amount > 0 && +g.amount < full - 0.005 ? +g.amount : full, left = Math.round((full - part) * 100) / 100, m = g.m || merchantOf(String(g.name));
+    const mine = {...x, merchant: m, description: 'Named by you (no alert for it)', category: CATEGORIES.includes(g.cat) ? g.cat : x.category, amount: -part, named: true};
+    return left ? [mine, {...x, id: x.id + ':left', amount: -left}] : [mine];
+  }
   function gapTx(g) {
     // The bank took exactly that payment's amount once more, with no alert: almost always a second charge.
     if (g.by && g.amount < -5 && Math.abs(g.amount - g.by.amount) < 0.011)
@@ -1807,7 +1821,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
   }
   // Everything the app and the server reason with, built the same way in both: your statements with your own fixes,
   // live alerts (pocket moves, misreads held back), cash you logged, and money you only passed on.
-  // st: {tx, live, plan, overrides, cash}. Side-effect free.
+  // st: {tx, live, plan, overrides, cash}. It changes nothing it is given.
   // Tax-free savings: SARS counts what you put in from 1 March to end February (R46,000 from March 2026), never growth.
   // Counted from debit orders and transfers into the tax-free pocket that the app can see.
   const TFSA_YEAR = 46000;
@@ -2020,6 +2034,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     return ans(`${$r(tot, tot < 1000 ? 2 : 0)}${where}`, note);
   }
   function view(st, today) {
+    NOW = iso(today);
     const plan = st.plan || DEFAULT_PLAN, ov = st.overrides || {}, sp = plan.splits || {}, oo = plan.oneoff || {}, tg = plan.tags || {}, rules = plan.rules || [];
     const mark = (x) => (oo[x.id] || tg[x.id] ? {...x, ...(oo[x.id] ? {oneoff: true} : {}), ...(tg[x.id] ? {tag: tg[x.id]} : {})} : x);
     const hints = (st.live || []).map((l) => ({kind: alertKind(l.raw), received: l.received, date: String(l.date || '').slice(0, 10), ...(alertFacts(l.raw) || {})})).filter((h) => h.amount && (h.kind === 'declined' || h.kind === 'refund'))
@@ -2039,7 +2054,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     const op = tx.length ? reconcile(tx, liveTx).open.filter((t) => !t.between && !t.acct) : liveTx, after = op.filter((t) => t.date > lastStmt), end = endBalance(tx), first = after.find((t) => t.avail != null);
     const seed = end && end.date === lastStmt && first && (D(first.date) - D(lastStmt)) / 864e5 <= 7 ? end.balance + op.filter((t) => t.date <= lastStmt && !t.suspect).reduce((a, t) => a + t.amount, 0) : null;
     const gaps = balanceGaps(after, seed), gapIds = new Map(gaps.map((g) => [g.before, explainGap(g, liveTx, hints)]));
-    if (gapIds.size) liveTx = liveTx.flatMap((t) => (gapIds.has(t.id) ? [...gapIds.get(t.id).map(mark), t] : [t]));
+    if (gapIds.size) liveTx = liveTx.flatMap((t) => (gapIds.has(t.id) ? [...gapIds.get(t.id).flatMap((x) => nameGap(x, plan.gaps)).map(mark), t] : [t]));
     const rc = reconcile(tx, liveTx), manual = manualTx(st.cash).map(mark);
     const all = passOn(refunds(allTx(tx, [...rc.open.filter((x) => !x.suspect), ...manual])));
     // Refunds a shop has promised that haven't landed yet (three weeks at most).
@@ -2183,7 +2198,7 @@ function derive() {
   const pf = syncPockets(all, t);
   S.plan.lastPay = pay ? pay.date : null; S.plan.payAmount = pay ? pay.amount : 0;  // an early salary starts the new cycle early; a big one gets a plan in Spend wisely
   const safe = B.safeToSpend(all, S.plan, t), fc = B.forecast(tx, rc.open, S.plan, t);
-  const d = {t, tx, all, suspects, refundsDue, pf, liveOpen: rc.open, liveMatched: rc.matched, months: B.monthsOf(all), cur: all.length ? all[all.length - 1].date.slice(0, 7) : null,
+  const d = {t, tx, all, suspects, refundsDue, pf, liveOpen: rc.open, liveMatched: rc.matched, months: B.monthsOf(all), cur: B.iso(t).slice(0, 7), last: all.length ? all[all.length - 1].date.slice(0, 7) : null,
     cl: B.tickMoves(B.checklist(S.plan, t, new Set(S.ticks)), pf.flows), proj: B.project(S.plan, t, 14), safe, fc,
     bc: tx.length ? B.billsCycle(tx, rc.open, safe.cycle.start, t, safe.cycle.end) : null,
     stored: S.plan.pockets.filter((p) => p.kind !== 'spend').reduce((a, p) => a + +p.balance, 0)};
@@ -2350,6 +2365,18 @@ async function autoImport(force) {
   } catch (e) { toast(e.message); }
   S.busy = false; S.busyName = ''; renderNotice(); renderSync(); after();
 }
+const stmtAge = () => (S.tx.length ? Math.round((B.D(todayISO()) - B.D(S.tx[S.tx.length - 1].date)) / 864e5) : 0);
+// The one job only you can do, with your own dates filled in.
+function stmtSheet() {
+  const last = S.tx.length ? S.tx[S.tx.length - 1].date : null, me = S.meta.me || '', open = derive().liveOpen.length;
+  openSheet(`<h2 id="sheetTitle">Add a new statement</h2><p class="soft small m4-14">${open ? `It confirms ${open} ${open === 1 ? 'entry' : 'entries'} and gives the exact bank fees.` : 'It confirms every payment.'} Nothing is counted twice.</p>
+    ${last ? `<div class="figs"><div><small>From</small><b>${fmtDay(last)}</b></div><div><small>To</small><b>Today</b></div></div>` : ''}
+    <ol class="how" style="margin:8px 0 14px"><li>In the Capitec app, tap your main account, then the <b>three dots</b> at the top right, then <b>Statement</b>.</li><li>Pick the dates above. A few days extra is fine.</li><li>Tap <b>Share PDF Statement</b> and choose Mail or Gmail. Send it from your Gmail to itself${me ? `, <b>${esc(me)}</b>,` : ''} with the subject <b>Statement</b>.</li><li>Come back here and check Gmail.</li></ol>
+    <p class="soft small m0-14">Capitec sometimes moves its buttons, so the names can differ a little.</p>
+    <div class="row8"><button class="btn f1" id="stCheck">Check Gmail now</button>${me ? '<button class="btn ghost" id="stCopy">Copy address</button>' : ''}</div><button class="link mt12" data-open="data">I saved it as a file instead</button>`, () => {
+    if ($('#stCopy')) $('#stCopy').onclick = async () => { try { await navigator.clipboard.writeText(me); toast('Address copied'); } catch { toast(me); } };
+    $('#stCheck').onclick = () => { closeSheet(); autoImport(true); }; });
+}
 function renderNotice() {
   const el = $('#notice'), cg = $('#checkGmail'); if (cg) cg.hidden = !CLOUD || S.sample;
   const items = [];
@@ -2361,7 +2388,11 @@ function renderNotice() {
   // Alerts gone quiet: the daily amount could be missing payments, so say it where you look first. Hidden for this quiet spell once you've seen it.
   if (REMOTE && !S.sample && S.live.length && !['empty', 'loading'].includes(S.view)) try { const f = B.feedHealth(S.live, [], Date.now()); let seen = ''; try { seen = localStorage.getItem('baobab:quiet') || ''; } catch {}
     if (f.state === 'quiet' && seen !== String(f.last)) items.push(`<div class="note warn"><p><b>No Capitec alerts for ${Math.floor(f.hours / 24)} days.</b> If you've spent anything, today's amount is too high.</p><button class="btn ghost" data-tool="check">Check it</button><button class="btn ghost" data-quietok="${f.last}">Nothing spent</button></div>`); } catch {}
+  // A statement is the bank's own word. Past five weeks without one, offer the steps; "Later" keeps quiet for a week.
+  if (CLOUD && !S.sample && S.tx.length && S.view === 'today' && !S.busy) { const age = stmtAge(); let hush = 0; try { hush = +localStorage.getItem('baobab:stmt') || 0; } catch {}
+    if (age > 35 && Date.now() > hush) items.push(`<div class="note"><p><b>Time for a new statement.</b> The last one ends ${fmtDay(S.tx[S.tx.length - 1].date)}. It takes a minute.</p><button class="btn ghost" data-open="stmt">Show me how</button><button class="btn ghost" data-stmtlater>Later</button></div>`); }
   el.innerHTML = items.join(''); el.hidden = !items.length;
+  for (const b of $$('[data-stmtlater]')) b.onclick = () => { try { localStorage.setItem('baobab:stmt', String(Date.now() + 7 * 864e5)); } catch {} renderNotice(); };
   for (const b of $$('[data-quietok]')) b.onclick = () => { try { localStorage.setItem('baobab:quiet', b.dataset.quietok); } catch {} renderNotice(); };
   if (S.view === 'empty' && $('#emptyText') && $('#connect').hidden) $('#emptyText').textContent = S.busy ? 'Found a statement in Gmail. Reading it now, this takes a few seconds…' : `In the Capitec app, open your main account, tap Email statement and send it to ${S.meta.me || 'your Gmail'}. Jaeger picks it up from Gmail by itself. Or add a PDF here.`;
 }
@@ -2548,6 +2579,11 @@ function renderInbox(d) {
     if (c) S.overrides[m] = c; S.plan.reviewed = [...(S.plan.reviewed || []), m].slice(-300); box.classList.add('done');
     persist(['overrides', 'plan'], 1); toast(c ? `${B.labelOf(m)} → ${c}` : 'Kept as Other'); setTimeout(render, 380); };
 }
+// What the payments without an alert are made of, in rands: known, fees, and still a question.
+function gapWords(gaps) {
+  const sum = (f) => -gaps.filter((t) => t.amount < 0 && f(t)).reduce((a, t) => a + t.amount, 0), fee = sum((t) => t.category === 'Bank fees' && !t.named), ask = sum((t) => t.merchant === 'no alert'), known = sum(() => true) - fee - ask;
+  const w = [known > 0.005 && `${R(known)} worked out`, fee > 0.005 && `${R(fee)} bank fees`, ask > 0.005 && `${R(ask)} still a question`].filter(Boolean); return w.length ? w.join(', ') + '.' : 'Small credits.';
+}
 function renderMoves(d) {
   // What changed since the last statement: every live payment with where and what, then what it did to your money.
   const mvAll = d.liveOpen.slice().sort((a, b) => String(b.received || b.date).localeCompare(String(a.received || a.date)));
@@ -2563,7 +2599,7 @@ function renderMoves(d) {
   const out = mvAll.filter((t) => t.amount < 0).reduce((a, t) => a - t.amount, 0), inn = mvAll.filter((t) => t.amount > 0).reduce((a, t) => a + t.amount, 0);
   // Capitec's balance on each alert proves what happened in between: fees and missed alerts are filled in, so totals match the bank.
   const gOut = -gaps.reduce((a, t) => a + Math.min(0, t.amount), 0), gIn = gaps.reduce((a, t) => a + Math.max(0, t.amount), 0);
-  $('#moves').insertAdjacentHTML('beforeend', `<button class="recon${gaps.length ? '' : ' ok'}" ${gaps.length ? 'data-qf-go="gap"' : 'disabled'}><span class="recon-ic" aria-hidden="true">${gaps.length ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 9h14M5 15h14"/></svg>' : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'}</span><span><b>${gaps.length ? `${gOut ? R(gOut, 2) + ' the alerts never showed' : ''}${gOut && gIn ? ', ' : ''}${gIn ? '+' + R(gIn, 2) + ' in' : ''}` : 'Every alert adds up'}</b><small>${gaps.length ? `${gaps.length} ${gaps.length === 1 ? 'entry' : 'entries'}, mostly bank fees. Added from your Capitec balance, so totals match the bank to the cent.` : 'Checked against the balance on each Capitec alert, to the cent.'}</small></span></button>`);
+  $('#moves').insertAdjacentHTML('beforeend', `<button class="recon${gaps.length ? '' : ' ok'}" ${gaps.length ? 'data-qf-go="gap"' : 'disabled'}><span class="recon-ic" aria-hidden="true">${gaps.length ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 9h14M5 15h14"/></svg>' : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'}</span><span><b>${gaps.length ? `${gOut ? R(gOut, 2) + ' the alerts never showed' : ''}${gOut && gIn ? ', ' : ''}${gIn ? '+' + R(gIn, 2) + ' in' : ''}` : 'Every alert adds up'}</b><small>${gaps.length ? `${gapWords(gaps)} Counted from your Capitec balance, so totals match the bank to the cent.` : 'Checked against the balance on each Capitec alert, to the cent.'}</small></span></button>`);
   const facts = [`<span><small>Moved</small><b class="num">${out ? '−' + R(out, 2) : 'R0'}${inn ? ` · +${R(inn, 2)}` : ''}</b></span>`];
   if (d.fc && d.fc.daily > 0) facts.push(`<span><small>Lasts at your usual pace</small><b class="num">${Math.floor(Math.max(0, d.fc.start) / d.fc.daily)} days</b></span>`);
   if (d.fc && d.fc.bankAsOf) facts.push(`<span><small>Balance per Capitec</small><b class="num">${R(d.fc.start, 2)}</b></span>`);
@@ -2915,7 +2951,7 @@ function drawRing(d, sel) {
   $('#ringLeg').innerHTML = top.map(([cat, v]) => `<div class="rl" data-cat="${esc(cat)}" role="button" tabindex="0"><i style="background:${cat === 'Everything else' ? 'color-mix(in oklab,var(--ink) 30%,transparent)' : catCol(cat)}"></i><span>${esc(cat)}</span><b class="num">${R(v)}</b><em>${Math.round(v / total * 100)}%</em></div>`).join('');
 }
 function renderSpending(d) {
-  const months = d.months; S.month ||= d.cur;
+  const months = d.months; S.month ||= d.last;
   $('#monthChips').innerHTML = months.slice().reverse().map((m) => `<button class="chip" aria-pressed="${m.month === S.month}" data-month="${m.month}">${MON[+m.month.slice(5) - 1]}${m.month.slice(0, 4) !== d.cur.slice(0, 4) ? ' ' + m.month.slice(0, 4) : ''}</button>`).join('');
   { const mc = $('#monthChips'), on = mc.querySelector('[aria-pressed=true]'); if (on) requestAnimationFrame(() => mc.scrollTo({left: Math.max(0, on.offsetLeft - mc.clientWidth / 2 + on.offsetWidth / 2), behavior: reduce ? 'auto' : 'smooth'})); }
   const sel = months.find((m) => m.month === S.month) || months[months.length - 1];
@@ -3085,7 +3121,7 @@ async function dataSheet() {
     <button class="btn${lockOn() ? ' ghost' : ''} w100 mt12" id="lockToggle">${lockOn() ? 'Turn off the lock' : 'Turn on Face ID lock'}</button></div>` : ''}
     <p class="sec-l">Your data</p><h3>Statements: automatic from Gmail</h3>
     ${CLOUD ? (() => { const l = S.lastStatement; return `<div class="note" style="margin:8px 0 12px"><p>${l ? `<b>Last read from Gmail:</b> ${esc(l.name)}${l.from ? `, ${esc(fmtDay(l.from))} to ${esc(fmtDay(l.to))}` : ''}. ${l.added ? l.added + ' new rows' : 'Nothing new in it'}, ${esc(ago(l.at))}.` : '<b>No statement read from Gmail yet.</b>'}</p><button class="btn ghost" id="sheetCheck">Check Gmail now</button></div>`; })() : ''}
-    <ol class="how" style="margin:8px 0 14px"><li>In the Capitec app, open your main account and tap <b>Email statement</b>. Pick the dates since your last statement (or longer, overlaps are fine) and send it to <b>${esc(S.meta.me || 'your Gmail')}</b>.</li><li>Open Jaeger. It finds the statement in Gmail, reads it and adds anything new. Live entries it covers are replaced.</li></ol>
+    <ol class="how" style="margin:8px 0 14px"><li>In the Capitec app, tap your main account, the three dots at the top right, then <b>Statement</b>. Pick the dates since your last one (overlaps are fine) and share the PDF from your Gmail to itself, with the subject <b>Statement</b>.</li><li>Open Jaeger. It finds the statement in Gmail, reads it and adds anything new. Live entries it covers are replaced.</li></ol>
     ${CLOUD ? `<p class="small soft" style="margin:-4px 0 12px"><button class="link" data-open="welcome">Run the welcome setup again</button></p>` : ''}<div class="drop" id="drop"><b>Or add a statement PDF here</b><label class="btn ghost" for="file">Choose a file</label><input id="file" type="file" accept="application/pdf,.pdf,.txt" hidden><p class="msg" id="msg" role="status"></p></div>
     ${CLOUD && info ? `<p class="sec-l">Devices</p>
     ${REMOTE ? `<div class="note" style="margin:8px 0"><p><b>This device is connected</b>${/supabase/.test(REMOTE.u) ? '' : ' to your Google account'}. Install it: on iPhone tap Share → <b>Add to Home Screen</b>; on a laptop use the install icon in the address bar.</p><button class="btn ghost" id="unlink">Disconnect</button></div>
@@ -3199,14 +3235,28 @@ function editSheet(key) {
 /* ---------- your own goals: name, target, monthly amount, where the money sits ---------- */
 function gapSheet(t, d) {
   // Money the alerts never mentioned, proven by Capitec's own balance on the alert after it.
-  const nx = d.liveOpen.find((x) => x.id === t.id.slice(4)), bits = d.liveOpen.filter((x) => x.inferred), sum = bits.reduce((a, x) => a + x.amount, 0);
+  const nx = d.liveOpen.find((x) => x.id === t.id.slice(4).replace(/:(left|rest)$/, '')), bits = d.liveOpen.filter((x) => x.inferred), sum = bits.reduce((a, x) => a + x.amount, 0);
   const what = t.amount > 0 ? 'came in' : 'went out';
-  openSheet(`<div class="txh" style="--cc:${t.amount > 0 ? 'var(--good)' : catCol(t.category)}"><span class="ic cc txh-ic" aria-hidden="true">${catIcon(t)}</span><div class="mw0"><h2 id="sheetTitle">${esc(t.description)}</h2><p class="soft small" style="margin:2px 0 0">${esc(t.category)} · ${fmtDow(t.date)}</p></div></div>
+  // Name it yourself: saved against this one entry, never against every unknown payment.
+  const gid = t.id.replace(/:left$/, ''), said = (S.plan.gaps || {})[gid], full = -bits.filter((x) => x.id === gid || x.id === gid + ':left').reduce((a, x) => a + x.amount, 0), canName = t.amount < 0 && !t.releases && !t.dbl && (said || t.merchant === 'no alert' || t.category === 'Bank fees');
+  const shops = new Map(); if (canName) for (const x of d.all) if (x.amount < 0 && !x.inferred && !['income', 'internal'].includes(B.groupOf(x.category))) shops.set(B.labelOf(x.merchant), {merchant: x.merchant, category: x.category});
+  openSheet(`<div class="txh" style="--cc:${t.amount > 0 ? 'var(--good)' : catCol(t.category)}"><span class="ic cc txh-ic" aria-hidden="true">${catIcon(t)}</span><div class="mw0"><h2 id="sheetTitle">${esc(t.named ? B.labelOf(t.merchant) : t.description)}</h2><p class="soft small" style="margin:2px 0 0">${esc(t.category)} · ${fmtDow(t.date)}</p></div></div>
     <div class="txh-amt num${t.amount > 0 ? ' in' : ''}">${t.amount > 0 ? '+' : ''}${R(t.amount, 2)}</div>
-    <div class="proof">${nx ? `<div><span>Balance before</span><b class="num">${R(nx.avail - nx.amount - t.amount, 2)}</b></div><div><span>${esc(B.labelOf(nx.merchant))}</span><b class="num">${nx.amount > 0 ? '+' : ''}${R(nx.amount, 2)}</b></div><div class="hi"><span>Capitec said after</span><b class="num">${R(nx.avail, 2)}</b></div>` : ''}<div class="gap-row"><span>Difference, no alert</span><b class="num">${t.amount > 0 ? '+' : ''}${R(t.amount, 2)}</b></div></div>
-    <p class="small" style="margin:14px 0 6px">${R(Math.abs(t.amount), 2)} ${what} between two alerts without its own alert. ${t.releases ? `${esc(B.labelOf(t.merchant))} held this amount on your card and then let it go. It cancels that hold, so it isn't counted as spending.` : t.dbl ? 'Exactly the same amount as the payment right after it, so it looks like a second charge. Check it on Today.' : t.category === 'Bank fees' ? 'Amounts this small are almost always Capitec fees (notifications, card or transfer fees).' : 'Usually a debit order or payment whose alert did not reach your phone.'}</p>
+    <div class="proof">${nx ? `<div><span>Balance before</span><b class="num">${R(nx.avail - nx.amount + (canName ? full : -t.amount), 2)}</b></div><div><span>${esc(B.labelOf(nx.merchant))}</span><b class="num">${nx.amount > 0 ? '+' : ''}${R(nx.amount, 2)}</b></div><div class="hi"><span>Capitec said after</span><b class="num">${R(nx.avail, 2)}</b></div>` : ''}<div class="gap-row"><span>Difference, no alert</span><b class="num">${t.amount > 0 ? '+' : ''}${R(canName ? -full : t.amount, 2)}</b></div></div>
+    <p class="small" style="margin:14px 0 6px">${R(canName ? full : Math.abs(t.amount), 2)} ${what} between two alerts without its own alert. ${t.releases ? `${esc(B.labelOf(t.merchant))} held this amount on your card and then let it go. It cancels that hold, so it isn't counted as spending.` : t.dbl ? 'Exactly the same amount as the payment right after it, so it looks like a second charge. Check it on Today.' : t.category === 'Bank fees' ? 'Amounts this small are almost always Capitec fees (notifications, card or transfer fees).' : 'Usually a debit order or payment whose alert did not reach your phone.'}</p>
     <p class="small soft m0-14">It is counted so your totals match the bank. Your next statement replaces it with the exact line.${bits.length > 1 ? ` So far: ${bits.length} entries, ${R(sum, 2)} in total.` : ''}</p>
-    <button class="btn ghost w100" id="gapAll">See all entries without an alert</button>`, () => { $('#gapAll').onclick = () => { closeSheet(); S.qf = 'gap'; S.txLimit = 80; go('activity'); }; });
+    ${canName ? `<form id="gapForm" class="gapf"><h3 class="sheet-sec">${said ? 'What you said it was' : 'Do you know what it was?'}</h3>
+      <label class="small soft" for="gpN">Shop or person</label><input class="field w100 m4-10" id="gpN" maxlength="40" list="gpL" autocomplete="off" value="${esc(said ? said.name : '')}" placeholder="e.g. Apple"><datalist id="gpL">${[...shops.keys()].slice(0, 200).map((x) => `<option value="${esc(x)}">`).join('')}</datalist>
+      <div class="g2"><div><label class="small soft" for="gpC">Category</label><select class="field w100 m4-10" id="gpC">${B.CATEGORIES.filter((c) => !['income', 'internal'].includes(B.groupOf(c))).map((c) => `<option${c === (said ? said.cat : t.category) ? ' selected' : ''}>${c}</option>`).join('')}</select></div>
+      <div><label class="small soft" for="gpA">How much of it</label><input class="field w100 m4-10" id="gpA" inputmode="decimal" value="${(said && said.amount ? said.amount : full).toFixed(2)}"></div></div>
+      <div class="row8"><button class="btn f1">Save</button>${said ? '<button type="button" class="btn ghost" id="gpX">Undo</button>' : ''}</div></form>` : ''}
+    <button class="btn ghost w100 mt12" id="gapAll">See all entries without an alert</button>`, () => { $('#gapAll').onclick = () => { closeSheet(); S.qf = 'gap'; S.txLimit = 80; go('activity'); };
+    if (!canName) return;
+    const keep = (v, msg) => { S.plan.gaps = {...(S.plan.gaps || {})}; if (v) S.plan.gaps[gid] = v; else delete S.plan.gaps[gid]; persist(['plan'], 1); closeSheet(); render(); toast(msg); };
+    $('#gpN').onchange = () => { const k = shops.get($('#gpN').value.trim()); if (k) $('#gpC').value = k.category; };
+    if ($('#gpX')) $('#gpX').onclick = () => keep(null, 'Back to unknown');
+    $('#gapForm').onsubmit = (e) => { e.preventDefault(); const name = $('#gpN').value.trim().slice(0, 40), a = B.amountOf($('#gpA').value), k = shops.get(name); if (!name) return toast('Type a shop or a person first.'); if (!(a > 0) || a > full + 0.005) return toast(`Type an amount up to ${R(full, 2)}.`);
+      keep({name, cat: $('#gpC').value, ...(k ? {m: k.merchant} : {}), ...(a < full - 0.005 ? {amount: Math.round(a * 100) / 100} : {})}, a < full - 0.005 ? `${name} saved. ${R(full - a, 2)} is still a question.` : `${name} saved`); }; });
 }
 function goalSheet(key) {
   const g = key ? S.plan.pockets.find((x) => x.key === key) : null;
@@ -3372,12 +3422,14 @@ const TOOL_ICON = {bills: 'M19.5 12A7.5 7.5 0 0 1 6.3 16.9M4.5 12A7.5 7.5 0 0 1 
 const svgI = (d, n = 20) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const plural = (n, w) => `${n.toLocaleString('en-US')} ${w}${n === 1 ? '' : 's'}`;
 const feed = (d) => B.feedHealth(S.live, d.all, Date.now());
+// The year worth telling: this one once it has a month in it, until then the one that just ended.
+const storyYear = (d) => { const y = d.t.getUTCFullYear(); return B.iso(d.t) < `${y}-02-01` && B.yearStory(d.all, y - 1, d.t) ? y - 1 : y; };
 function renderTools(d) {
   const el = $('#tools'); if (!el) return;
   const bk = B.billBook(d.all, S.plan, d.t).filter((x) => x.status === 'active' && !x.cancelled), fee = B.feeBook(d.all, d.t), wp = B.weekPlan(d.all, S.plan, d.t, []), ev = B.eventBook(d.all, S.plan, d.t).filter((x) => !x.ended), tf = B.tfsaUsed(d.all, S.plan, d.t), f = feed(d), over = ev.filter((x) => x.left != null && x.left < 0).length;
-  const y = d.t.getUTCFullYear();
+  const y = storyYear(d);
   const T = [['bills', 'Bills that repeat', bk.length ? `${R(bk.reduce((a, x) => a + x.monthly, 0))} a month` : 'None yet'], ['weeks', 'Week by week', wp.days > 0 ? `${wp.weeks.length} ${wp.weeks.length === 1 ? 'week' : 'weeks'} to payday` : 'Payday'],
-    ['year', `Your ${y}`, 'The story so far'], ['loan', 'Car or loan', 'What it really costs'], ['events', 'Trips and events', ev.length ? (over ? `${over} over budget` : plural(ev.length, 'running').replace(/s$/, '')) : 'Give one a budget'],
+    ['year', `Your ${y}`, y < d.t.getUTCFullYear() ? 'The whole story' : 'The story so far'], ['loan', 'Car or loan', 'What it really costs'], ['events', 'Trips and events', ev.length ? (over ? `${over} over budget` : plural(ev.length, 'running').replace(/s$/, '')) : 'Give one a budget'],
     ['fees', 'Bank fees', fee.yearly ? `${R(fee.yearly)} a year` : 'None seen'], ['tax', 'Tax-free limits', `${R(tf.left)} room left`], ['check', 'Backup and check', S.sample ? 'Sample data' : f.state === 'quiet' ? 'Needs a look' : 'All good']];
   el.innerHTML = T.map(([k, n, v]) => `<button class="tool${(k === 'check' && f.state === 'quiet') || (k === 'events' && over) ? ' warn' : ''}" data-tool="${k}">${svgI(TOOL_ICON[k])}<b>${esc(n)}</b><span>${esc(v)}</span></button>`).join('');
 }
@@ -3443,8 +3495,8 @@ function weeksSheet() {
 }
 
 function yearSheet(yr) {
-  const d = derive(), y = +yr || d.t.getUTCFullYear(), s = B.yearStory(d.all, y, d.t), years = [...new Set(d.all.map((t) => t.date.slice(0, 4)))].sort().reverse();
-  if (!s) return openSheet(`<h2 id="sheetTitle">Your ${y}</h2><p class="soft mt8">Not enough payments in ${y} for a story yet.</p>`);
+  const d = derive(), y = +yr || storyYear(d), s = B.yearStory(d.all, y, d.t), years = [...new Set(d.all.map((t) => t.date.slice(0, 4)))].sort().reverse();
+  if (!s) return openSheet(`<h2 id="sheetTitle">Your ${y}</h2>${years.length > 1 ? `<div class="seg mt12" role="group">${years.map((v) => `<button type="button" data-yr="${v}" aria-pressed="${+v === y}">${v}</button>`).join('')}</div>` : ''}<p class="soft mt8">Not enough payments in ${y} for a story yet.</p>`, () => { for (const b of $$('#sheetBody [data-yr]')) b.onclick = () => yearSheet(b.dataset.yr); });
   const DOW = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'], mx = Math.max(1, ...s.months.map((m) => m.spent)), c0 = s.cats.length ? s.cats[0].total : 1;
   const P = [
     [`${R(s.spent)}`, 'went out', `${plural(s.count, 'payment')} over ${plural(s.days, 'day')}. That's ${R(s.perDay)} a day.`, 'var(--sig)'],
@@ -3652,7 +3704,7 @@ async function lockPrompt() {
 setTimeout(lockPrompt, 1200);
 { const b = $('#wnConn'); if (b) b.onclick = () => connSheet(); }
 // What's new: shown once per update, on every device, until you tap Got it.
-{ const W = 'baobab:new', V = '2026-12-31b'; try { if (localStorage.getItem(W) !== V && REMOTE) { $('#whatsNew').hidden = false; $('#wnOk').onclick = () => { localStorage.setItem(W, V); const c = $('#whatsNew'); c.style.transition = 'opacity .25s, transform .25s'; c.style.opacity = 0; c.style.transform = 'scale(.97)'; setTimeout(() => { c.hidden = true; }, 260); haptic(); }; } } catch {} }
+{ const W = 'baobab:new', V = '2027-01-01'; try { if (localStorage.getItem(W) !== V && REMOTE) { $('#whatsNew').hidden = false; $('#wnOk').onclick = () => { localStorage.setItem(W, V); const c = $('#whatsNew'); c.style.transition = 'opacity .25s, transform .25s'; c.style.opacity = 0; c.style.transform = 'scale(.97)'; setTimeout(() => { c.hidden = true; }, 260); haptic(); }; } } catch {} }
 { const f = $('#moreFold'); try { if (localStorage.getItem('baobab:fold') === '1') f.open = true; } catch {}
   f.addEventListener('toggle', () => { try { localStorage.setItem('baobab:fold', f.open ? '1' : '0'); } catch {} haptic(); if (f.open) requestAnimationFrame(() => render()); }); }
 // Leaving the app: your money is covered at once, so the iPhone app switcher never shows it. With the lock on, being
@@ -3689,6 +3741,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('#dayChip')) { S.day = null; return renderActivity(); }
   const tab = e.target.closest('[data-view]'); if (tab) { if (tab.dataset.view === 'activity') S.day = null; return go(tab.dataset.view); }
   if (e.target.closest('[data-open=data]')) return dataSheet();
+  if (e.target.closest('[data-open=stmt]')) return stmtSheet();
   if (e.target.closest('[data-open=plan]')) return planSheet();
   if (e.target.closest('[data-open=afford]')) return affordSheet();
   if (e.target.closest('[data-open=goal]')) return goalSheet();
@@ -4122,7 +4175,7 @@ function palette() {
     ['Add a cash spend', 'Add', () => addSheet('spend'), 'N'], ['Add money owed', 'Add', () => addSheet('owed')], ['Can I afford it?', 'Ask', () => affordSheet()], ['Ask about your money', 'Ask', () => askSheet()], ['Bills that repeat', 'Tools', () => billsSheet()], ['Week by week to payday', 'Tools', () => weeksSheet()], ['Your year', 'Tools', () => yearSheet()], ['Car or loan', 'Tools', () => loanSheet()], ['Trips and events', 'Tools', () => eventsSheet()], ['Bank fees', 'Tools', () => feesSheet()], ['Tax-free limits', 'Tools', () => taxSheet()], ['Backup and check', 'Tools', () => checkSheet()], ...(REMOTE && !S.sample ? [['Connections', 'Settings', () => connSheet()]] : []), ['Set a category limit', 'Plan', () => limitSheet()],
     ['New goal', 'Plan', () => goalSheet()], ['Edit plan', 'Plan', () => planSheet()], ['Cash wallet', 'Plan', () => walletSheet()], ['Export transactions (CSV)', 'Data', () => exportCSV(d.all.slice().reverse())],
     ['Make it yours', 'Settings', () => lookSheet()], ['Settings', 'Settings', () => dataSheet()],
-    ...B.CATEGORIES.filter((c) => d.all.some((t) => t.category === c)).map((c) => [c, 'Category', () => { go('spending'); S.month ||= d.cur; catSheet(c); }])];
+    ...B.CATEGORIES.filter((c) => d.all.some((t) => t.category === c)).map((c) => [c, 'Category', () => { go('spending'); S.month ||= d.last; catSheet(c); }])];
   const el = document.createElement('div'); el.id = 'pal'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Commands');
   el.innerHTML = `<div class="pal-box"><input id="palIn" placeholder="Type a command, a category or a shop…" autocomplete="off" spellcheck="false" aria-label="Command"><div id="palList" role="listbox"></div><div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span><span><kbd>/</kbd> search · <kbd>N</kbd> add · <kbd>1</kbd>–<kbd>4</kbd> tabs</span></div></div>`;
   document.body.append(el); let sel = 0, shown = [];
