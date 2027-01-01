@@ -140,18 +140,33 @@
   let NAMES = {};
   function setNames(map) { NAMES = map && typeof map === 'object' ? map : {}; }
   const CUT = {coff: 'coffee', cof: 'coffee', restau: 'restaurant', restaur: 'restaurant', rest: 'restaurant', supermar: 'supermarket', supermkt: 'supermarket', phar: 'pharmacy', pharm: 'pharmacy', pharma: 'pharmacy',
-    hypermar: 'hypermarket', bakry: 'bakery', btlstr: 'bottle store', liq: 'liquor', grill: 'grill', kitc: 'kitchen', kitch: 'kitchen', boo: 'books', bks: 'books', intl: 'international', svc: 'service', stn: 'station'};
-  function labelOf(m) {
-    if (NAMES[m]) return NAMES[m];
+    hypermar: 'hypermarket', bakry: 'bakery', btlstr: 'bottle store', liq: 'liquor', grill: 'grill', kitc: 'kitchen', kitch: 'kitchen', boo: 'books', bks: 'books', intl: 'international', svc: 'service', stn: 'station', statio: 'station', stati: 'station'};
+  // Card machines also cut the town short ("Somerse", "Stellenb") or glue it together ("Capetown").
+  const PLACE = /^(somer$|somers[e-t]|fsa$|stellen|johannes|capeto|pretori|centuri|vergeleg|gordonsb|kleinmo|paardevl|hermanu|bellvil|durbanv|parelbe|randbur|midrand|centena)/;
+  const labelOf = (m) => NAMES[m] || plainLabel(m);
+  function plainLabel(m) {
     const mv = /^transfer (from|to) (.+)$/i.exec(m || ''); if (mv) return (mv[1].toLowerCase() === 'from' ? 'From ' : 'To ') + mv[2].toLowerCase().replace(/^./, (c) => c.toUpperCase());
     if (m === 'uber one') return 'Uber One';
     for (const [k, v] of Object.entries(BRANDS)) if (k.replace(/[ (]+$/, '') === m) return v;
     let w = m.split(' ');
     while (w.length > 1 && VIA.has(w[0])) w = w.slice(1);  // Yoco, PayFast: the till, not the shop
-    const keep = w.filter((x) => !JUNK.has(x) && !/\d/.test(x));
+    const keep = w.filter((x, i) => !JUNK.has(x) && !/\d/.test(x) && !(i && PLACE.test(x)));
     // Card machines cut names short: put the common words back together. BP, KFC, H&M stay capitals.
     return (keep.length ? keep : w.slice(0, 1)).map((x) => NICE[x] || CUT[x] || x).join(' ').replace(/(^|[^A-Za-z0-9'])([a-z])/g, (x, a, c) => a + c.toUpperCase())
       .split(' ').map((x) => (x.length <= 4 && !/^(mr|mrs|ms|dr|st|mt)$/i.test(x) && !/[aeiouy]/i.test(x) && /[a-z]/i.test(x) ? x.toUpperCase() : x)).join(' ');
+  }
+
+  // One shop, one name: an alert and a statement often spell it differently, with or without the town.
+  // Names that say too little ("Cafe") are left apart.
+  const VAGUE = new Set('cafe shop market store restaurant coffee coffeeshop pharmacy spaza garage parking cardpurchase moneyout capitec bankfee noalert payment purchase liquor bakery'.split(' '));
+  const shopKey = (m) => { const k = plainLabel(String(m || '')).toLowerCase().replace(/[^a-z0-9]/g, ''); return k.length >= 4 && !VAGUE.has(k) && !/^(from|to|transfer|percent|received)/.test(k) ? k : null; };
+  // Every spelling of a shop points to one of them: the one you gave a name or category, otherwise the one seen most.
+  function sameShops(names, ov = {}, plan = {}) {
+    const count = new Map(); for (const m of names) if (m) count.set(m, (count.get(m) || 0) + 1);
+    const groups = new Map(); for (const m of count.keys()) { const k = shopKey(m); if (k) { if (!groups.has(k)) groups.set(k, []); groups.get(k).push(m); } }
+    const yours = (m) => ((plan.names || {})[m] ? 4 : 0) + ((plan.cancelled || {})[m] ? 2 : 0) + (ov[m] ? 1 : 0) + ((plan.reviewed || []).includes(m) ? 0.5 : 0), to = new Map();
+    for (const g of groups.values()) if (g.length > 1) { const [one] = g.sort((a, b) => yours(b) - yours(a) || count.get(b) - count.get(a) || (a < b ? -1 : 1)); for (const m of g) if (m !== one) to.set(m, one); }
+    return to;
   }
 
   const RULES = [
@@ -761,7 +776,7 @@
   // The bank adds its fee to a statement row (R100 becomes R103), and card payments can take days to reach a statement.
   const alike = (a, b) => { const n = (x) => pnorm(String(x || '').replace(/^(yoco|payfast|dl|zapper|snapscan|sq|ikhokha|pp|ap|wl|ik) /, '')).slice(0, 5); return n(a).length > 2 && n(a) === n(b); };
   function reconcile(tx, live) {
-    const lastStmt = tx.length ? tx[tx.length - 1].date : '', used = new Set(), hits = new Map(), matched = [], open = [];
+    const lastStmt = tx.length ? tx[tx.length - 1].date : '', used = new Set(), hits = new Map(), matched = [], open = [], pairs = [];
     const own = (l) => l.between || l.acct, days = (t, l) => (D(t.date) - D(l.date)) / 864e5;
     const pass = (ok) => { for (const l of live) { if (own(l) || hits.has(l)) continue; const hit = tx.findIndex((t, i) => !used.has(i) && t.date >= l.date && ok(t, l, days(t, l))); if (hit >= 0) { used.add(hit); hits.set(l, hit); } } };
     const same = (t, l) => Math.abs(t.amount - l.amount) < 0.011;
@@ -773,13 +788,13 @@
     for (const l of live) {
       // Pocket-only money is never on your main account statement, so a statement can't confirm or replace it.
       if (own(l)) { open.push(l); continue; }
-      if (hits.has(l)) matched.push(l);
+      if (hits.has(l)) { matched.push(l); pairs.push([l, tx[hits.get(l)]]); }
       else if (!lastStmt || l.date >= lastStmt) open.push(l);
       // A card payment from the last few days before the statement ends, not on it yet: still on its way, so it still counts.
       else if (l.amount < 0 && l.avail != null && l.date >= cut && /purchase|pre[- ]?auth/i.test(l.raw || '')) open.push(l);
       else matched.push(l); // older than the statement and never matched: the statement is the truth
     }
-    return {open, matched};
+    return {open, matched, pairs};
   }
   // The balance a statement ends on. Rows of one day can come in any order: the last one is the row no other row starts from.
   function endBalance(tx) {
@@ -795,6 +810,18 @@
     const at = (l) => new Date(l.received || 0).getTime(), copy = (l) => l.raw && /^(confirm|prompt)$/.test(alertKind(l.raw));
     for (const l of live) if (!gone.has(l.id) && copy(l) && live.some((x) => x !== l && gone.has(x.id) && !copy(x) && (x.direction || 'out') === (l.direction || 'out') && Math.abs(+x.amount - +l.amount) < 0.011 && Math.abs(at(x) - at(l)) <= 30 * 6e4)) ids.push(l.id);
     return ids;
+  }
+  // What you set on an alert (category, name, tag, one-off) moves to the statement row that takes its place.
+  // Returns only what changes: {plan?, overrides?}.
+  function carryOver(tx, live, overrides = {}, plan = {}) {
+    const ov = {...overrides}, p = {tags: {...plan.tags}, oneoff: {...plan.oneoff}, names: {...plan.names}, cancelled: {...plan.cancelled}}; let o = false, c = false;
+    for (const [l, t] of reconcile(tx, liveToTx(live, overrides, [], plan.employer).map((x) => livePocket(x, plan.pockets || []))).pairs) {
+      for (const k of ['tags', 'oneoff']) if (p[k][l.id] != null) { if (p[k][t.id] == null) p[k][t.id] = p[k][l.id]; delete p[k][l.id]; c = true; }
+      if (l.merchant === t.merchant) continue;
+      if (ov[l.merchant] && !ov[t.merchant]) { ov[t.merchant] = ov[l.merchant]; o = true; }
+      for (const k of ['names', 'cancelled']) if (p[k][l.merchant] && !p[k][t.merchant]) { p[k][t.merchant] = p[k][l.merchant]; c = true; }
+    }
+    return {...(o ? {overrides: ov} : {}), ...(c ? {plan: {...plan, ...Object.fromEntries(Object.entries(p).filter(([k, v]) => plan[k] || Object.keys(v).length))}} : {})};
   }
   // The day your salary landed: your employer's latest payment in the last 45 days. An early December salary starts the new pay cycle early.
   function salaryLanded(all, plan, today) {
@@ -928,6 +955,20 @@
       top: [...by].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([m, v]) => ({label: labelOf(m), amount: Math.round(v)}))};
   }
 
+  // Costs that look yearly in your own payments and aren't in the plan yet: licences and renewals, or the same shop and
+  // about the same amount a year apart. Only suggestions: nothing is added until you tap.
+  function yearlyIdeas(all, plan, today) {
+    const have = (plan.annual || []).filter((a) => a && +a.amount > 0), from = iso(new Date(today.getTime() - 400 * 864e5)), often = new Set(recurring(all).map((r) => r.merchant)), by = new Map(), out = [];
+    for (const t of all) if (t.amount <= -100 && !t.inferred && !t.manual && !['internal', 'income'].includes(groupOf(t.category)) && !often.has(t.merchant)) { if (!by.has(t.merchant)) by.set(t.merchant, []); by.get(t.merchant).push(t); }
+    for (const rows of by.values()) {
+      const t = rows[rows.length - 1], near = (x, y) => Math.abs(x - y) <= Math.abs(y) * 0.2; if (t.date < from) continue;
+      const again = rows.some((x) => { const d = (D(t.date) - D(x.date)) / 864e5; return d >= 340 && d <= 390 && near(x.amount, t.amount); }), word = rows.length <= 2 && /\b(rtmc|natis|licen[cs]e|renewal|annual|yearly|subscription 1 year)\b/i.test(`${t.description} ${t.merchant}`);
+      if (!again && !word) continue;
+      const month = +t.date.slice(5, 7), amount = Math.round(-t.amount); if (have.some((a) => near(+a.amount, amount) && Math.min(Math.abs(a.month - month), 12 - Math.abs(a.month - month)) <= 1)) continue;
+      out.push({name: labelOf(t.merchant), amount, month, date: t.date, why: again ? 'twice' : 'word'});
+    }
+    return out.sort((a, b) => b.amount - a.amount).slice(0, 3);
+  }
   // Your own rules: "if the shop contains X, file it as Y". First matching rule wins; per-shop overrides still win.
   function applyRules(tx, rules, overrides = {}) {
     const rs = (rules || []).filter((r) => r && r.match && r.cat).map((r) => ({m: String(r.match).toLowerCase(), cat: r.cat}));
@@ -1387,14 +1428,16 @@
   }
   function view(st, today) {
     NOW = iso(today);
-    const plan = st.plan || DEFAULT_PLAN, ov = st.overrides || {}, sp = plan.splits || {}, oo = plan.oneoff || {}, tg = plan.tags || {}, rules = plan.rules || [];
+    const plan = st.plan || DEFAULT_PLAN, mine = st.overrides || {}, same = sameShops([...(st.tx || []), ...liveToTx(st.live || [])].map((x) => x.merchant), mine, plan), ov = {...mine}, sp = plan.splits || {}, oo = plan.oneoff || {}, tg = plan.tags || {}, rules = plan.rules || [];
+    for (const [m, one] of same) if (ov[one]) ov[m] = ov[one];
+    const shop = (x) => (same.has(x.merchant) ? {...x, merchant: same.get(x.merchant)} : x);
     const mark = (x) => (oo[x.id] || tg[x.id] ? {...x, ...(oo[x.id] ? {oneoff: true} : {}), ...(tg[x.id] ? {tag: tg[x.id]} : {})} : x);
     const hints = (st.live || []).map((l) => ({kind: alertKind(l.raw), received: l.received, date: String(l.date || '').slice(0, 10), ...(alertFacts(l.raw) || {})})).filter((h) => h.amount && (h.kind === 'declined' || h.kind === 'refund'))
-      .map((h) => ({...h, category: categorise(h.merchant, '', -h.amount, ov)})).sort((a, b) => (a.received < b.received ? -1 : 1))
+      .map((h) => ({...h, category: categorise(h.merchant, '', -h.amount, ov)})).map(shop).sort((a, b) => (a.received < b.received ? -1 : 1))
       .filter((h, i, xs) => !xs.slice(0, i).some((x) => x.kind === h.kind && x.amount === h.amount && x.merchant === h.merchant && new Date(h.received) - new Date(x.received) < 12e4));  // the same alert sent twice
-    const tx = refunds(nameRefunds(applyRules((st.tx || []).map((x) => (ov[x.merchant] ? {...x, category: ov[x.merchant]} : x)), rules, ov), hints)).map(mark).map((x) => (sp[x.id] != null && x.amount < 0 ? {...x, full: x.amount, amount: -sp[x.id], split: true} : x));
+    const tx = refunds(nameRefunds(applyRules((st.tx || []).map((x) => (ov[x.merchant] ? {...x, category: ov[x.merchant]} : x)).map(shop), rules, ov), hints)).map(mark).map((x) => (sp[x.id] != null && x.amount < 0 ? {...x, full: x.amount, amount: -sp[x.id], split: true} : x));
     const fx = plan.fix || {}, fixAmt = (x) => (fx[x.id] != null ? {...x, amount: Math.sign(x.amount) * fx[x.id], fixed: true} : x);
-    let liveTx = flagSuspect(applyRules(liveToTx(st.live || [], ov, tx, plan.employer), rules, ov).map(mark).map((x) => livePocket(x, plan.pockets || [])).map(fixAmt), tx);
+    let liveTx = flagSuspect(applyRules(liveToTx(st.live || [], ov, tx, plan.employer).map(shop), rules, ov).map(mark).map((x) => livePocket(x, plan.pockets || [])).map(fixAmt), tx);
     const pid = pocketFlows([...tx, ...liveTx], plan.pockets || [], today).ids, pmv = (x) => (pid.has(x.id) && x.category !== 'Pocket transfer' ? {...x, category: 'Pocket transfer', pocket: pid.get(x.id)} : pid.has(x.id) ? {...x, pocket: pid.get(x.id)} : x);
     for (let i = 0; i < tx.length; i++) tx[i] = pmv(tx[i]);
     liveTx = liveTx.map(pmv);
@@ -1414,7 +1457,7 @@
     const refundsDue = hints.filter((h) => h.kind === 'refund' && h.date >= from && !all.some((t) => t.amount > 0 && t.date >= h.date && Math.abs(t.amount - h.amount) < 0.011 && (t.refund || t.merchant === h.merchant)));
     return {tx, liveTx, rc, manual, all, gaps, refundsDue, pay: salaryLanded(all, plan, today), suspects: rc.open.filter((x) => x.suspect)};
   }
-  const api = {merge3, netBy, feedHealth, billBook, DISPUTE_DAYS, feeBook, interestYear, INTEREST_FREE, yearStory, shopStory, eventBook, loan, carries, weekPlan, tomorrow, ask, movedIn, tickMoves, alertKind, alertFacts, covered, salaryLanded, view, doubles, tfsaUsed, TFSA_YEAR, livePocket, passOn, balanceGaps, endBalance, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
+  const api = {merge3, yearlyIdeas, carryOver, sameShops, netBy, feedHealth, billBook, DISPUTE_DAYS, feeBook, interestYear, INTEREST_FREE, yearStory, shopStory, eventBook, loan, carries, weekPlan, tomorrow, ask, movedIn, tickMoves, alertKind, alertFacts, covered, salaryLanded, view, doubles, tfsaUsed, TFSA_YEAR, livePocket, passOn, balanceGaps, endBalance, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
     nextPayday, project, checklist, monthsOf, fullMonths, categoryAverages, recurring, funSpend, budgetStatus, nudges,
     toTransactions, merge, monthName, MONTHS, iso, D,
     cycle, liveToTx, reconcile, allTx, spentBetween, upcoming, safeToSpend, forecast, newCharges, goalDates, weekSummary, paydayOn, billOn};
