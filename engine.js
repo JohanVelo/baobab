@@ -845,13 +845,22 @@
     const now = new Map(recurring([...tx, ...extra].sort((a, b) => a.date.localeCompare(b.date))).map((r) => [r.merchant, r]));
     return act.filter((r) => (now.get(r.merchant) || r).status !== 'stopped').map((r) => { const n = now.get(r.merchant); return n ? {...r, day: n.day, monthly: n.monthly, yearly: n.yearly, last: n.last} : r; });  // debit stays: alerts don't say it the statement's way
   }
+  // A bill due on the 1st can go off on the 31st: the same amount from the same place up to four days early is that bill.
+  const paidEarly = (t, r, d) => { const n = (d - D(t.date)) / 864e5; return t.amount < 0 && n > 0 && n <= 4 && Math.abs(-t.amount - r.monthly) <= Math.max(5, r.monthly * 0.2); };
+  // Due in the last few days and not seen going off yet. Only your alerts can say so, a statement is always old.
+  const LATE_DAYS = 6;
+  function lateBills(tx, extra, today) {
+    if (extra.filter((t) => t.live && !t.inferred).length < 5) return [];
+    const now = iso(today), end = tx.length ? tx[tx.length - 1].date : '', from = iso(new Date(today.getTime() - LATE_DAYS * 864e5));
+    return upcoming(tx, from, now, extra).filter((b) => b.date > end).map((b) => ({...b, late: true, days: Math.round((today - D(b.date)) / 864e5)}));
+  }
   // Next date each active repeating charge is due, inside [from, to).
   function upcoming(tx, from, to, extra = []) {
     const out = [], f = D(from), tEnd = D(to);
     for (const r of running(tx, extra)) {
       for (let k = -1; k < 4; k++) {  // from last month: a bill on the 31st can move into this one
         const ym = iso(new Date(Date.UTC(f.getUTCFullYear(), f.getUTCMonth() + k, 1, 12))).slice(0, 7), d = billOn(r, f.getUTCFullYear(), f.getUTCMonth() + k), was = iso(billOn(r, f.getUTCFullYear(), f.getUTCMonth() + k - 1));  // was: last month's, which may have moved into this month
-        if (d >= f && d < tEnd && ![...tx, ...extra].some((t) => t.merchant === r.merchant && ((t.date.slice(0, 7) === ym && t.date !== was) || t.date === iso(d)))) out.push({date: iso(d), label: r.label, amount: r.monthly, category: r.category, merchant: r.merchant, month: ym});
+        if (d >= f && d < tEnd && ![...tx, ...extra].some((t) => t.merchant === r.merchant && ((t.date.slice(0, 7) === ym && t.date !== was) || t.date === iso(d) || paidEarly(t, r, d)))) out.push({date: iso(d), label: r.label, amount: r.monthly, category: r.category, merchant: r.merchant, month: ym});
       }
     }
     return out.sort((a, b) => a.date.localeCompare(b.date));
@@ -889,10 +898,11 @@
     const fm = fullMonths(tx).slice(-3), ms = monthsOf(tx.filter((t) => !t.oneoff)).filter((m) => fm.includes(m.month));
     const daily = ms.length ? ms.reduce((a, m) => a + m.everyday + m.wants, 0) / ms.reduce((a, m) => a + daysIn(+m.month.slice(0, 4), +m.month.slice(5) - 1), 0) : 0;
     const from = iso(today) > last.date ? iso(today) : last.date;
-    const bills = upcoming(tx, from, c.end, liveOpen), pts = [{date: from, bal: Math.round(bal)}];
+    const bills = [...(from === iso(today) ? lateBills(tx, liveOpen, today) : []), ...upcoming(tx, from, c.end, liveOpen)], pts = [{date: from, bal: Math.round(bal)}];
     for (let d = D(from); iso(d) < c.end;) {
       d = new Date(d.getTime() + 864e5); const ds = iso(d);
-      bal -= daily; for (const b of bills) if (b.date === ds) bal -= b.amount;
+      // What is due today or running late hasn't left the balance yet: it goes with the first day.
+      bal -= daily; for (const b of bills) if (b.date === ds || (b.date <= from && pts.length === 1)) bal -= b.amount;
       pts.push({date: ds, bal: Math.round(bal)});
     }
     const low = pts.reduce((a, p) => (p.bal < a.bal ? p : a), pts[0]);
@@ -987,7 +997,7 @@
       const hit = all.filter((t) => t.merchant === r.merchant && t.amount < 0 && t.date >= from && t.date <= now).sort((a, b) => a.date.localeCompare(b.date)).pop();
       if (hit) out.push({date: hit.date, label: r.label, amount: Math.round(-hit.amount * 100) / 100, category: r.category, paid: true, merchant: r.merchant});
     }
-    for (const b of upcoming(tx, now, to, liveOpen)) if (!out.some((o) => o.merchant === b.merchant && o.date === b.date)) out.push({...b, paid: false});
+    for (const b of [...lateBills(tx, liveOpen, today), ...upcoming(tx, now, to, liveOpen)]) if (!out.some((o) => o.merchant === b.merchant && o.date === b.date)) out.push({...b, paid: false});
     out.sort((a, b) => a.date.localeCompare(b.date));
     const owed = out.filter((b) => !b.paid).reduce((a, b) => a + b.amount, 0), paid = out.filter((b) => b.paid).reduce((a, b) => a + b.amount, 0);
     return {items: out, owed: Math.round(owed), paid: Math.round(paid)};
@@ -998,6 +1008,22 @@
     const l = (log || []).filter((p) => p && p.d !== date).concat([{d: date, v: Math.round(value)}]).sort((a, b) => a.d.localeCompare(b.d));
     const cut = iso(new Date(D(date).getTime() - 90 * 864e5)), seen = new Set();
     return l.filter((p) => { if (p.d >= cut) return true; const wk = Math.floor(D(p.d).getTime() / (7 * 864e5)); if (seen.has(wk)) return false; seen.add(wk); return true; }).slice(-400);
+  }
+
+  // Everything you have, day by day: worked backwards from today's total through every payment. Moves between your own
+  // pockets change nothing, so unlike a total noted now and then it can't jump. now = today's total.
+  function worthLine(all, now, today) {
+    const end = iso(today), by = new Map(), ms = new Map();
+    for (const t of all) {
+      if (t.date > end || groupOf(t.category) === 'internal' || (t.manual && !WALLET)) continue;
+      const a = t.full != null ? t.full : t.amount; by.set(t.date, (by.get(t.date) || 0) + a);
+      const k = t.date.slice(0, 7), m = ms.get(k) || {month: k, in: 0, out: 0, change: 0}; m.change += a; if (!t.passOn) { if (a > 0 && !t.refund) m.in += a; else m.out -= a; } ms.set(k, m);
+    }
+    const days = [...by.keys()].sort(); if (!days.length) return {points: [], months: []};
+    const pts = [{d: end, v: now}]; let v = now;
+    for (let d = D(end), first = D(days[0]).getTime() - 864e5; d.getTime() > first;) { v -= by.get(iso(d)) || 0; d = new Date(d.getTime() - 864e5); pts.push({d: iso(d), v}); }
+    const r2 = (x) => Math.round(x * 100) / 100;
+    return {points: pts.reverse().map((p) => ({d: p.d, v: r2(p.v)})), months: [...ms.values()].sort((a, b) => (a.month < b.month ? 1 : -1)).map((m) => ({month: m.month, in: r2(m.in), out: r2(m.out), change: r2(m.change)}))};
   }
 
   // Money health: savings rate, share of pay going to bills, and how many months your savings would carry you.
@@ -1161,7 +1187,7 @@
   // liveTx: after pocket moves are worked out, in the order they arrived. Returns [{before, amount, date, received}].
   function balanceGaps(liveTx, start = null) {
     const xs = liveTx.filter((t) => !t.between && !t.acct && t.received).slice().sort((a, b) => (a.received < b.received ? -1 : 1)), out = [];
-    let bal = start;
+    let bal = start, since = null;
     const near = (x, y) => Math.abs(x - y) < 0.5;
     for (let i = 0; i < xs.length; i++) {
       let t = xs[i];
@@ -1171,8 +1197,8 @@
         && Math.abs(new Date(n.received) - new Date(t.received)) < 36e5) { xs[i] = n; xs[i + 1] = t; t = n; }
       if (bal != null) bal += t.amount;
       if (t.avail != null) {
-        if (bal != null && !near(t.avail, bal)) out.push({before: t.id, amount: Math.round((t.avail - bal) * 100) / 100, date: t.date, received: t.received, by: {merchant: t.merchant, category: t.category, amount: t.amount}});
-        bal = t.avail;
+        if (bal != null && !near(t.avail, bal)) out.push({before: t.id, amount: Math.round((t.avail - bal) * 100) / 100, date: t.date, received: t.received, since, by: {merchant: t.merchant, category: t.category, amount: t.amount}});
+        bal = t.avail; since = t.date;
       }
     }
     return out;
@@ -1208,7 +1234,9 @@
       return {id: 'gap:' + g.before, date: g.date, description: 'Second charge, no alert', merchant: g.by.merchant, bankCategory: '', category: g.by.category, amount: g.amount, balance: null,
         live: true, inferred: true, dbl: true, received: new Date(new Date(g.received).getTime() - 1).toISOString(), avail: null, raw: ''};
     const fee = g.amount < 0 && (-g.amount <= 5 || (-g.amount <= 15 && Number.isInteger(g.amount))), bit = g.amount > 0 && g.amount <= 20;
-    return {id: 'gap:' + g.before, date: g.date, description: fee ? 'Bank fee (no alert for it)' : bit ? 'Small credit, likely interest' : g.amount < 0 ? 'Money out (no alert for it)' : 'Money in (no alert for it)',
+    // Capitec pays interest on the last day of the month, without an alert. It belongs to the month that earned it.
+    const mi = g.amount > 0 && g.amount <= 60 && g.since && g.since.slice(0, 7) < g.date.slice(0, 7);
+    return {id: 'gap:' + g.before, date: mi ? iso(new Date(D(g.date.slice(0, 7) + '-01').getTime() - 864e5)) : g.date, description: fee ? 'Bank fee (no alert for it)' : mi ? 'Interest, likely (no alert for it)' : bit ? 'Small credit, likely interest' : g.amount < 0 ? 'Money out (no alert for it)' : 'Money in (no alert for it)',
       merchant: fee ? 'capitec fees' : 'no alert', bankCategory: '', category: fee ? 'Bank fees' : g.amount < 0 ? 'Other' : 'Other income', amount: g.amount, balance: null,
       live: true, inferred: true, received: new Date(new Date(g.received).getTime() - 1).toISOString(), avail: null, raw: ''};
   }
@@ -1457,7 +1485,7 @@
     const refundsDue = hints.filter((h) => h.kind === 'refund' && h.date >= from && !all.some((t) => t.amount > 0 && t.date >= h.date && Math.abs(t.amount - h.amount) < 0.011 && (t.refund || t.merchant === h.merchant)));
     return {tx, liveTx, rc, manual, all, gaps, refundsDue, pay: salaryLanded(all, plan, today), suspects: rc.open.filter((x) => x.suspect)};
   }
-  const api = {merge3, yearlyIdeas, carryOver, sameShops, netBy, feedHealth, billBook, DISPUTE_DAYS, feeBook, interestYear, INTEREST_FREE, yearStory, shopStory, eventBook, loan, carries, weekPlan, tomorrow, ask, movedIn, tickMoves, alertKind, alertFacts, covered, salaryLanded, view, doubles, tfsaUsed, TFSA_YEAR, livePocket, passOn, balanceGaps, endBalance, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
+  const api = {addMonths, lateBills, worthLine, merge3, yearlyIdeas, carryOver, sameShops, netBy, feedHealth, billBook, DISPUTE_DAYS, feeBook, interestYear, INTEREST_FREE, yearStory, shopStory, eventBook, loan, carries, weekPlan, tomorrow, ask, movedIn, tickMoves, alertKind, alertFacts, covered, salaryLanded, view, doubles, tfsaUsed, TFSA_YEAR, livePocket, passOn, balanceGaps, endBalance, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
     nextPayday, project, checklist, monthsOf, fullMonths, categoryAverages, recurring, funSpend, budgetStatus, nudges,
     toTransactions, merge, monthName, MONTHS, iso, D,
     cycle, liveToTx, reconcile, allTx, spentBetween, upcoming, safeToSpend, forecast, newCharges, goalDates, weekSummary, paydayOn, billOn};

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-ZA">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self' blob: data:; connect-src 'self' https://*.supabase.co https://script.google.com https://script.googleusercontent.com https://api.frankfurter.dev; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="build" content="02901651b0">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self' blob: data:; connect-src 'self' https://*.supabase.co https://script.google.com https://script.googleusercontent.com https://api.frankfurter.dev; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="build" content="4f56ca7881">
 <script>try { if (localStorage.getItem('baobab:lock')) document.documentElement.classList.add('locked'); } catch (e) {}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090b">
@@ -148,6 +148,12 @@ button.mini{background:none;border:0;color:inherit;font:inherit;text-align:left;
 @keyframes vt-out{to{opacity:0;transform:translateX(-28px) scale(.985)}}@keyframes vt-in{from{opacity:0;transform:translateX(36px)}}@keyframes vt-out-b{to{opacity:0;transform:translateX(28px) scale(.985)}}@keyframes vt-in-b{from{opacity:0;transform:translateX(-36px)}}
 .view.enter>*{animation:arrive .6s var(--e-out) both}.view.enter>*:nth-child(2){animation-delay:70ms}.view.enter>*:nth-child(3){animation-delay:140ms}.view.enter>*:nth-child(4){animation-delay:210ms}.view.enter>*:nth-child(n+5){animation-delay:280ms}
 .money .mn-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px}
+button.mn-top{width:100%;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:12px}
+.wl-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:6px 0 4px}.wl-top b{font:800 44px/1 var(--disp)}.wl-top span{color:var(--soft);font-family:var(--mono)}.wl-top .up,.wm .up{color:var(--good)}.wl-top .dn,.wm .dn{color:var(--bad)}
+.wl svg{display:block;width:100%;height:190px;touch-action:pan-y;cursor:crosshair;overflow:visible}.wl svg:focus-visible{outline:2px solid var(--sig);outline-offset:4px;border-radius:8px}.wl text{font:10px var(--mono);fill:var(--soft)}.wl-seg{margin:12px 0 4px}
+.wm-r{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;width:100%;min-height:56px;border:0;border-top:1px solid var(--line);background:none;padding:8px 0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.wm-r:first-child{border-top:0}
+.wm-m{font-weight:600}.wm small{display:block;font:11px var(--mono);color:var(--soft)}.wm-c{text-align:right;font-weight:700}
+.fcplan{margin:8px 0 0}.fcplan b{color:var(--ink)}.tl .late{font-style:normal;color:var(--warn)}
 .mn-total{font:800 clamp(40px,8vw,54px)/1 var(--disp);letter-spacing:0;margin:2px 0 4px}
 .mn-delta{font:600 12px var(--mono);color:var(--soft)}.mn-delta.up{color:var(--good)}.mn-delta.dn{color:var(--bad)}
 .spark{flex:0 1 220px;height:56px;min-width:110px}.spark svg{width:100%;height:100%;overflow:visible}.spark text{font:10px var(--mono);fill:var(--soft)}
@@ -597,7 +603,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
         <div class="tree" id="tree" role="img" aria-label="This pay cycle, day by day"></div>
       </div>
       <div class="notice" id="calm" hidden aria-live="polite"></div>
-      <div class="newrow" id="whatsNew" hidden><button id="wnOpen"><b>New in this update</b><span>A shorter Spending screen, and your choices survive a statement</span></button><button class="nr-x" id="wnOk" aria-label="Hide what's new">✕</button></div>
+      <div class="newrow" id="whatsNew" hidden><button id="wnOpen"><b>New in this update</b><span>Bills due today now count, and a true line of everything you have</span></button><button class="nr-x" id="wnOk" aria-label="Hide what's new">✕</button></div>
       <div class="card lockp" id="lockPrompt" hidden><div class="lockp-i" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.6 1 4.4 1 6 0"/></svg></div>
         <div style="flex:1;min-width:0"><b>Lock it with Face ID</b><p class="soft small">Only your face opens your money on this phone. Leave the app for 30 seconds and it locks again.</p>
         <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sm" id="lockPromptOn">Turn on Face ID</button><button class="btn ghost sm" id="lockPromptNo">Not now</button></div></div></div>
@@ -607,11 +613,11 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
       <div class="card" id="movesCard" hidden><div class="card-h"><h2>Latest money moves</h2><span class="soft small" id="movesNote"></span></div><div id="moves"></div></div>
       <div class="cols">
         <div class="card" id="fcCard"><div class="card-h"><h2 id="fcTitle">Until payday</h2><span class="soft small" id="fcNote"></span></div>
-          <div class="chart" id="fcChart" style="min-height:190px"></div><div class="mt10" id="bills"></div></div>
+          <div class="chart" id="fcChart" style="min-height:190px"></div><p class="small soft fcplan" id="fcPlan" hidden></p><div class="mt10" id="bills"></div></div>
         <div class="card" id="payCard"><div class="card-h"><h2 id="payTitle">Payday</h2><span class="soft small" id="payLeft"></span></div><ol class="steps" id="steps"></ol></div>
       </div>
       <div class="card money" id="moneyCard"><div class="card-h"><h2>Your money</h2><span class="soft small" id="moneyNote"></span></div>
-        <div class="mn-top"><div><span class="soft small">Everything you have</span><div class="mn-total num" id="mnTotal">R0</div><span class="mn-delta" id="mnDelta"></span></div><div class="spark" id="mnSpark" role="img" aria-label="Net worth trend"></div></div>
+        <button class="mn-top" id="mnOpen" type="button" aria-label="Everything you have: see how it moved"><div><span class="soft small">Everything you have</span><div class="mn-total num" id="mnTotal">R0</div><span class="mn-delta" id="mnDelta"></span></div><div class="spark" id="mnSpark" aria-hidden="true"></div></button>
         <div class="mn-grid" id="mnGrid"></div></div>
       <div class="card toolsc" id="toolsCard"><button class="askbar" data-tool="ask"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Ask about your money</span></button><div class="tools" id="tools"></div></div>
       <button class="checkin" id="checkinBtn" hidden><span><b>Your weekly check-in</b><span>30 seconds: how the week went and what's coming</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -652,7 +658,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
 
     <section class="view" id="v-pockets" hidden>
       <div class="head"><div><h1 id="pocketTitle">Pockets</h1><p class="soft">Each pocket has one job.</p></div><div class="row8"><button class="btn" data-open="goal">+ New goal</button><button class="btn ghost" data-open="plan">Edit plan</button></div></div>
-      <div class="card" id="worthCard"><div class="card-h"><h2 id="worthHead">Everything you have</h2><span class="soft small" id="worthNote"></span></div><div id="worth"></div></div>
+      <div class="card" id="worthCard"><div class="card-h"><h2 id="worthHead">Everything you have</h2><span class="soft small" id="worthNote"></span></div><div id="worth"></div><button class="link mt12" id="worthOpen" type="button">See how it moved</button></div>
       <div class="pockets" id="pocketList"></div>
       <div class="cols" id="cashCols"><div class="card" id="walletCard" hidden><div class="card-h"><h2 class="t3" id="walletHead">Cash wallet</h2><span class="soft small" id="walletNote"></span></div><div id="wallet"></div></div>
         <div class="card" id="owedCard"><div class="card-h"><h2 class="t3">Money owed</h2><span class="soft small" id="owedNote"></span></div><div id="owed"></div></div></div>
@@ -1529,13 +1535,22 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     const now = new Map(recurring([...tx, ...extra].sort((a, b) => a.date.localeCompare(b.date))).map((r) => [r.merchant, r]));
     return act.filter((r) => (now.get(r.merchant) || r).status !== 'stopped').map((r) => { const n = now.get(r.merchant); return n ? {...r, day: n.day, monthly: n.monthly, yearly: n.yearly, last: n.last} : r; });  // debit stays: alerts don't say it the statement's way
   }
+  // A bill due on the 1st can go off on the 31st: the same amount from the same place up to four days early is that bill.
+  const paidEarly = (t, r, d) => { const n = (d - D(t.date)) / 864e5; return t.amount < 0 && n > 0 && n <= 4 && Math.abs(-t.amount - r.monthly) <= Math.max(5, r.monthly * 0.2); };
+  // Due in the last few days and not seen going off yet. Only your alerts can say so, a statement is always old.
+  const LATE_DAYS = 6;
+  function lateBills(tx, extra, today) {
+    if (extra.filter((t) => t.live && !t.inferred).length < 5) return [];
+    const now = iso(today), end = tx.length ? tx[tx.length - 1].date : '', from = iso(new Date(today.getTime() - LATE_DAYS * 864e5));
+    return upcoming(tx, from, now, extra).filter((b) => b.date > end).map((b) => ({...b, late: true, days: Math.round((today - D(b.date)) / 864e5)}));
+  }
   // Next date each active repeating charge is due, inside [from, to).
   function upcoming(tx, from, to, extra = []) {
     const out = [], f = D(from), tEnd = D(to);
     for (const r of running(tx, extra)) {
       for (let k = -1; k < 4; k++) {  // from last month: a bill on the 31st can move into this one
         const ym = iso(new Date(Date.UTC(f.getUTCFullYear(), f.getUTCMonth() + k, 1, 12))).slice(0, 7), d = billOn(r, f.getUTCFullYear(), f.getUTCMonth() + k), was = iso(billOn(r, f.getUTCFullYear(), f.getUTCMonth() + k - 1));  // was: last month's, which may have moved into this month
-        if (d >= f && d < tEnd && ![...tx, ...extra].some((t) => t.merchant === r.merchant && ((t.date.slice(0, 7) === ym && t.date !== was) || t.date === iso(d)))) out.push({date: iso(d), label: r.label, amount: r.monthly, category: r.category, merchant: r.merchant, month: ym});
+        if (d >= f && d < tEnd && ![...tx, ...extra].some((t) => t.merchant === r.merchant && ((t.date.slice(0, 7) === ym && t.date !== was) || t.date === iso(d) || paidEarly(t, r, d)))) out.push({date: iso(d), label: r.label, amount: r.monthly, category: r.category, merchant: r.merchant, month: ym});
       }
     }
     return out.sort((a, b) => a.date.localeCompare(b.date));
@@ -1573,10 +1588,11 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     const fm = fullMonths(tx).slice(-3), ms = monthsOf(tx.filter((t) => !t.oneoff)).filter((m) => fm.includes(m.month));
     const daily = ms.length ? ms.reduce((a, m) => a + m.everyday + m.wants, 0) / ms.reduce((a, m) => a + daysIn(+m.month.slice(0, 4), +m.month.slice(5) - 1), 0) : 0;
     const from = iso(today) > last.date ? iso(today) : last.date;
-    const bills = upcoming(tx, from, c.end, liveOpen), pts = [{date: from, bal: Math.round(bal)}];
+    const bills = [...(from === iso(today) ? lateBills(tx, liveOpen, today) : []), ...upcoming(tx, from, c.end, liveOpen)], pts = [{date: from, bal: Math.round(bal)}];
     for (let d = D(from); iso(d) < c.end;) {
       d = new Date(d.getTime() + 864e5); const ds = iso(d);
-      bal -= daily; for (const b of bills) if (b.date === ds) bal -= b.amount;
+      // What is due today or running late hasn't left the balance yet: it goes with the first day.
+      bal -= daily; for (const b of bills) if (b.date === ds || (b.date <= from && pts.length === 1)) bal -= b.amount;
       pts.push({date: ds, bal: Math.round(bal)});
     }
     const low = pts.reduce((a, p) => (p.bal < a.bal ? p : a), pts[0]);
@@ -1671,7 +1687,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
       const hit = all.filter((t) => t.merchant === r.merchant && t.amount < 0 && t.date >= from && t.date <= now).sort((a, b) => a.date.localeCompare(b.date)).pop();
       if (hit) out.push({date: hit.date, label: r.label, amount: Math.round(-hit.amount * 100) / 100, category: r.category, paid: true, merchant: r.merchant});
     }
-    for (const b of upcoming(tx, now, to, liveOpen)) if (!out.some((o) => o.merchant === b.merchant && o.date === b.date)) out.push({...b, paid: false});
+    for (const b of [...lateBills(tx, liveOpen, today), ...upcoming(tx, now, to, liveOpen)]) if (!out.some((o) => o.merchant === b.merchant && o.date === b.date)) out.push({...b, paid: false});
     out.sort((a, b) => a.date.localeCompare(b.date));
     const owed = out.filter((b) => !b.paid).reduce((a, b) => a + b.amount, 0), paid = out.filter((b) => b.paid).reduce((a, b) => a + b.amount, 0);
     return {items: out, owed: Math.round(owed), paid: Math.round(paid)};
@@ -1682,6 +1698,22 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     const l = (log || []).filter((p) => p && p.d !== date).concat([{d: date, v: Math.round(value)}]).sort((a, b) => a.d.localeCompare(b.d));
     const cut = iso(new Date(D(date).getTime() - 90 * 864e5)), seen = new Set();
     return l.filter((p) => { if (p.d >= cut) return true; const wk = Math.floor(D(p.d).getTime() / (7 * 864e5)); if (seen.has(wk)) return false; seen.add(wk); return true; }).slice(-400);
+  }
+
+  // Everything you have, day by day: worked backwards from today's total through every payment. Moves between your own
+  // pockets change nothing, so unlike a total noted now and then it can't jump. now = today's total.
+  function worthLine(all, now, today) {
+    const end = iso(today), by = new Map(), ms = new Map();
+    for (const t of all) {
+      if (t.date > end || groupOf(t.category) === 'internal' || (t.manual && !WALLET)) continue;
+      const a = t.full != null ? t.full : t.amount; by.set(t.date, (by.get(t.date) || 0) + a);
+      const k = t.date.slice(0, 7), m = ms.get(k) || {month: k, in: 0, out: 0, change: 0}; m.change += a; if (!t.passOn) { if (a > 0 && !t.refund) m.in += a; else m.out -= a; } ms.set(k, m);
+    }
+    const days = [...by.keys()].sort(); if (!days.length) return {points: [], months: []};
+    const pts = [{d: end, v: now}]; let v = now;
+    for (let d = D(end), first = D(days[0]).getTime() - 864e5; d.getTime() > first;) { v -= by.get(iso(d)) || 0; d = new Date(d.getTime() - 864e5); pts.push({d: iso(d), v}); }
+    const r2 = (x) => Math.round(x * 100) / 100;
+    return {points: pts.reverse().map((p) => ({d: p.d, v: r2(p.v)})), months: [...ms.values()].sort((a, b) => (a.month < b.month ? 1 : -1)).map((m) => ({month: m.month, in: r2(m.in), out: r2(m.out), change: r2(m.change)}))};
   }
 
   // Money health: savings rate, share of pay going to bills, and how many months your savings would carry you.
@@ -1845,7 +1877,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
   // liveTx: after pocket moves are worked out, in the order they arrived. Returns [{before, amount, date, received}].
   function balanceGaps(liveTx, start = null) {
     const xs = liveTx.filter((t) => !t.between && !t.acct && t.received).slice().sort((a, b) => (a.received < b.received ? -1 : 1)), out = [];
-    let bal = start;
+    let bal = start, since = null;
     const near = (x, y) => Math.abs(x - y) < 0.5;
     for (let i = 0; i < xs.length; i++) {
       let t = xs[i];
@@ -1855,8 +1887,8 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
         && Math.abs(new Date(n.received) - new Date(t.received)) < 36e5) { xs[i] = n; xs[i + 1] = t; t = n; }
       if (bal != null) bal += t.amount;
       if (t.avail != null) {
-        if (bal != null && !near(t.avail, bal)) out.push({before: t.id, amount: Math.round((t.avail - bal) * 100) / 100, date: t.date, received: t.received, by: {merchant: t.merchant, category: t.category, amount: t.amount}});
-        bal = t.avail;
+        if (bal != null && !near(t.avail, bal)) out.push({before: t.id, amount: Math.round((t.avail - bal) * 100) / 100, date: t.date, received: t.received, since, by: {merchant: t.merchant, category: t.category, amount: t.amount}});
+        bal = t.avail; since = t.date;
       }
     }
     return out;
@@ -1892,7 +1924,9 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
       return {id: 'gap:' + g.before, date: g.date, description: 'Second charge, no alert', merchant: g.by.merchant, bankCategory: '', category: g.by.category, amount: g.amount, balance: null,
         live: true, inferred: true, dbl: true, received: new Date(new Date(g.received).getTime() - 1).toISOString(), avail: null, raw: ''};
     const fee = g.amount < 0 && (-g.amount <= 5 || (-g.amount <= 15 && Number.isInteger(g.amount))), bit = g.amount > 0 && g.amount <= 20;
-    return {id: 'gap:' + g.before, date: g.date, description: fee ? 'Bank fee (no alert for it)' : bit ? 'Small credit, likely interest' : g.amount < 0 ? 'Money out (no alert for it)' : 'Money in (no alert for it)',
+    // Capitec pays interest on the last day of the month, without an alert. It belongs to the month that earned it.
+    const mi = g.amount > 0 && g.amount <= 60 && g.since && g.since.slice(0, 7) < g.date.slice(0, 7);
+    return {id: 'gap:' + g.before, date: mi ? iso(new Date(D(g.date.slice(0, 7) + '-01').getTime() - 864e5)) : g.date, description: fee ? 'Bank fee (no alert for it)' : mi ? 'Interest, likely (no alert for it)' : bit ? 'Small credit, likely interest' : g.amount < 0 ? 'Money out (no alert for it)' : 'Money in (no alert for it)',
       merchant: fee ? 'capitec fees' : 'no alert', bankCategory: '', category: fee ? 'Bank fees' : g.amount < 0 ? 'Other' : 'Other income', amount: g.amount, balance: null,
       live: true, inferred: true, received: new Date(new Date(g.received).getTime() - 1).toISOString(), avail: null, raw: ''};
   }
@@ -2141,7 +2175,7 @@ kbd{font:600 11px var(--mono,ui-monospace);padding:2px 6px;border-radius:6px;bor
     const refundsDue = hints.filter((h) => h.kind === 'refund' && h.date >= from && !all.some((t) => t.amount > 0 && t.date >= h.date && Math.abs(t.amount - h.amount) < 0.011 && (t.refund || t.merchant === h.merchant)));
     return {tx, liveTx, rc, manual, all, gaps, refundsDue, pay: salaryLanded(all, plan, today), suspects: rc.open.filter((x) => x.suspect)};
   }
-  const api = {merge3, yearlyIdeas, carryOver, sameShops, netBy, feedHealth, billBook, DISPUTE_DAYS, feeBook, interestYear, INTEREST_FREE, yearStory, shopStory, eventBook, loan, carries, weekPlan, tomorrow, ask, movedIn, tickMoves, alertKind, alertFacts, covered, salaryLanded, view, doubles, tfsaUsed, TFSA_YEAR, livePocket, passOn, balanceGaps, endBalance, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
+  const api = {addMonths, lateBills, worthLine, merge3, yearlyIdeas, carryOver, sameShops, netBy, feedHealth, billBook, DISPUTE_DAYS, feeBook, interestYear, INTEREST_FREE, yearStory, shopStory, eventBook, loan, carries, weekPlan, tomorrow, ask, movedIn, tickMoves, alertKind, alertFacts, covered, salaryLanded, view, doubles, tfsaUsed, TFSA_YEAR, livePocket, passOn, balanceGaps, endBalance, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
     nextPayday, project, checklist, monthsOf, fullMonths, categoryAverages, recurring, funSpend, budgetStatus, nudges,
     toTransactions, merge, monthName, MONTHS, iso, D,
     cycle, liveToTx, reconcile, allTx, spentBetween, upcoming, safeToSpend, forecast, newCharges, goalDates, weekSummary, paydayOn, billOn};
@@ -2754,8 +2788,8 @@ function renderToday(d) {
   // until payday
   if (d.fc) {
     $('#fcTitle').textContent = `${R(d.fc.end.bal)} on payday`;
-    $('#fcNote').textContent = `about ${R(d.fc.daily)} a day`;
-    drawForecast(d.fc);
+    { const road = planRoad(d.fc, s, c); $('#fcNote').textContent = road ? `at your usual ${R(d.fc.daily)} a day` : `about ${R(d.fc.daily)} a day`; $('#fcPlan').hidden = !road; if (road) $('#fcPlan').innerHTML = `Keep to <b>${R(s.perDay)} a day</b> and it is <b>${R(road.end)}</b>, ${R(road.end - d.fc.end.bal)} more.`; }
+    drawForecast(d.fc, s, c);
     $('#bills').innerHTML = `<div class="seg" role="group" style="margin-bottom:10px"><button type="button" class="chip" data-billview="list" aria-pressed="${S.billView !== 'month'}">Until payday</button><button type="button" class="chip" data-billview="month" aria-pressed="${S.billView === 'month'}">Month</button></div>` + (S.billView === 'month' ? `<div id="calWrap">${billMonth(d)}</div>` : timeline(d));
   }
   // payday moves
@@ -2796,7 +2830,7 @@ function renderToday(d) {
   const floor = S.plan.floor ?? 150, per = d.safe.cycle.planStarted ? d.safe.perDay : null;
   const guard = floor && per != null && per < floor && !d.safe.over ? [{tone: 'warn', title: `Running low: ${R(per)} a day until payday`, body: `That's under your R${floor} warning line. ${d.safe.days} days to go. Lean on everyday spending and pause wants for a few days.`}] : [];
   const soon = (d.fc ? d.fc.bills : []).filter((b) => (B.D(b.date) - d.t) / 864e5 <= 2).map((b) => { const days = Math.round((B.D(b.date) - d.t) / 864e5);
-    return {tone: 'info', title: `${b.label}: ${R(b.amount)} ${days <= 0 ? 'goes off today' : days === 1 ? 'goes off tomorrow' : 'goes off in 2 days'}`, body: `Keep at least ${R(b.amount)} in your main account so it doesn't bounce.`}; });
+    return {tone: 'info', title: `${b.label}: ${R(b.amount)} ${b.late ? "hasn't gone off yet" : days <= 0 ? 'goes off today' : days === 1 ? 'goes off tomorrow' : 'goes off in 2 days'}`, body: b.late ? `It was due on ${fmtDay(b.date)}. Keep the money in your main account: it can still go off, or be tried again.` : `Keep at least ${R(b.amount)} in your main account so it doesn't bounce.`}; });
   const kk = c.length ? (c.length - c.days) / c.length : 0, thr = !c.planStarted ? [] : ['everyday', 'wants'].flatMap((g) => { const b = S.plan.budget[g] || 0, v = s.spent[g], pc = b ? v / b : 0, nm = g[0].toUpperCase() + g.slice(1);
     return pc >= 1 ? [] : pc >= 0.8 && pc > kk + 0.1 ? [{tone: 'warn', title: `${nm}: ${Math.round(pc * 100)}% used, ${c.days} days to go`, body: `${R(b - v)} left of ${R(b)}. An even pace would be about ${Math.round(kk * 100)}% by now.`}] : pc >= 0.5 && pc > kk + 0.15 ? [{tone: 'info', title: `${nm} is past half already`, body: `${R(v)} of ${R(b)} spent with ${Math.round((1 - kk) * 100)}% of the pay cycle still to go.`}] : []; });
   const yearSoon = d.te.items.filter((a) => a.monthsLeft <= 1).map((a) => ({tone: 'info', title: `${a.name}: ${R(a.amount)} ${a.monthsLeft ? 'next month' : 'this month'}`, body: `Make sure it's waiting in your Yearly costs pocket.`}));
@@ -2816,7 +2850,7 @@ function renderToday(d) {
 function timeline(d) {
   const items = d.bc ? d.bc.items : (d.fc ? d.fc.bills : []), c = d.safe.cycle, now = todayISO();
   const inDays = (ds) => { const n = Math.round((B.D(ds) - d.t) / 864e5); return n <= 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days'; };
-  const row = (b) => `<li class="${b.paid ? 'paid' : (B.D(b.date) - d.t) / 864e5 <= 2 ? 'soon' : ''}"><span class="dot2" aria-hidden="true">${b.paid ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</span><span class="d">${fmtDay(b.date)}</span><span class="lbl">${esc(b.label)}<small>${b.paid ? 'Paid' : 'Goes off ' + inDays(b.date)}</small></span><span class="num">${R(b.amount, b.amount % 1 ? 2 : 0)}</span></li>`;
+  const row = (b) => `<li class="${b.paid ? 'paid' : (B.D(b.date) - d.t) / 864e5 <= 2 ? 'soon' : ''}"><span class="dot2" aria-hidden="true">${b.paid ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</span><span class="d">${fmtDay(b.date)}</span><span class="lbl">${esc(b.label)}<small>${b.paid ? 'Paid' : b.late ? `<em class="late">${b.days === 1 ? 'Due yesterday' : `Due ${b.days} days ago`}</em>, not seen yet` : 'Goes off ' + inDays(b.date)}</small></span><span class="num">${R(b.amount, b.amount % 1 ? 2 : 0)}</span></li>`;
   const pay = S.plan.take_home ? `<li class="pay"><span class="dot2" aria-hidden="true"></span><span class="d">${fmtDay(c.end)}</span><span class="lbl"><b>Payday</b><small>${c.days <= 0 ? 'today' : inDays(c.end)}${d.fc ? `, about ${R(d.fc.end.bal + S.plan.take_home)} after it` : ''}</small></span><span class="num">+${R(S.plan.take_home)}</span></li>` : '';
   if (!items.length && !pay) return '<p class="small soft">No debit orders or subscriptions found yet.</p>';
   const owed = items.filter((b) => !b.paid).reduce((a, b) => a + b.amount, 0), paid = items.filter((b) => b.paid).reduce((a, b) => a + b.amount, 0);
@@ -2834,11 +2868,12 @@ function logWorthNow(d) {
 function renderMoney(d) {
   const parts = d.parts, total = d.worth; logWorthNow(d);
   countUp($('#mnTotal'), Math.round(total));
-  const L = S.worth || [], ref = L.length > 1 ? (L.find((p) => (d.t - B.D(p.d)) / 864e5 <= 31) || L[0]) : null, dv = ref ? Math.round(total - ref.v) : 0;
+  // Worked backwards from today through every payment, so the line is what really happened, not when the app was opened.
+  const w = d.line = B.worthLine(d.all, total, d.t), L = w.points, ago = B.iso(B.addMonths(d.t, -1)), ref = L.find((p) => p.d === ago) || L[0], dv = ref ? Math.round(total - ref.v) : 0;
   const dl = $('#mnDelta'); dl.className = 'mn-delta' + (dv > 0 ? ' up' : dv < 0 ? ' dn' : '');
-  dl.textContent = ref && ref.d !== todayISO() ? `${dv >= 0 ? '▲' : '▼'} ${R(Math.abs(dv))} since ${fmtDay(ref.d)}` : 'Your trend builds from today';
+  dl.textContent = L.length > 1 ? `${dv >= 0 ? '▲' : '▼'} ${R(Math.abs(dv))} since ${fmtDay(ref.d)}` : 'Your trend builds from today';
   $('#moneyNote').textContent = parts.some((p) => p.fx) ? 'getting today’s rate…' : `${parts.length} accounts`;
-  $('#mnSpark').hidden = L.length < 2; if (L.length > 1) sparkline($('#mnSpark'), L);
+  $('#mnSpark').hidden = L.length < 2; if (L.length > 1) sparkline($('#mnSpark'), L.slice(-92));
   $('#mnGrid').innerHTML = parts.map((p, i) => { const pc = p.target && p.kind !== 'spend' ? Math.min(100, Math.max(0, p.v / p.target * 100)) : null;
     return `<button class="mn-acc${p.v < 0 ? ' neg' : ''}" style="--c:${p.c};--i:${i}" ${p.key === 'main' ? 'data-view="activity"' : p.key ? `data-edit="${esc(p.key)}"` : 'data-view="pockets"'}><small>${esc(p.n)}</small><b class="num">${R(p.v)}</b><small>${p.key === 'main' && d.fc && d.fc.bankAsOf ? 'at ' + (String(d.fc.bankAsOf).length > 10 ? new Date(d.fc.bankAsOf).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hour12: false}) : fmtDay(d.fc.bankAsOf)) : esc(p.w || '')}${pc != null ? ' · ' + Math.round(pc) + '%' : ''}</small>${pc != null ? `<span class="bar"><i style="width:${pc}%"></i></span>` : ''}</button>`; }).join('');
 }
@@ -2852,6 +2887,46 @@ function sparkline(el, L) {
     <path d="${path}L${x(e).toFixed(1)},${H - 12}L${x(L[0]).toFixed(1)},${H - 12}Z" fill="url(#sg)"/><path class="balline" d="${path}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" pathLength="1"/>
     <circle cx="${x(e)}" cy="${y(e.v)}" r="3.5" fill="${col}"/><text x="2" y="${H - 1}">${fmtDay(L[0].d)}</text><text x="${W - 2}" y="${H - 1}" text-anchor="end">Today</text></svg>`;
 }
+/* ---------- everything you have, day by day ---------- */
+const WR = [['3', '3 months'], ['6', '6 months'], ['all', 'All']];
+function worthSheet() {
+  const d = derive(), w = B.worthLine(d.all, d.worth, d.t); if (w.points.length < 2) return toast('Add a statement first, then your line starts.');
+  openSheet(`<h2 id="sheetTitle">Everything you have</h2>
+    <div class="wl-top"><b class="num" id="wlV"></b><span class="num small" id="wlD" aria-live="polite"></span></div>
+    <div class="wl" id="wl"></div>
+    <div class="seg wl-seg" role="group" aria-label="How far back">${WR.map(([k, t]) => `<button type="button" data-wr="${k}">${t}</button>`).join('')}</div>
+    <h3 class="sheet-sec">Month by month</h3>
+    <div class="wm">${w.months.map((m) => `<button type="button" class="wm-r" data-wm="${m.month}"><span class="wm-m">${longMonth(m.month)}${m.month === d.cur ? '<small>so far</small>' : m.month.slice(0, 4) !== d.cur.slice(0, 4) ? `<small>${m.month.slice(0, 4)}</small>` : ''}</span>
+      <span class="num wm-c ${m.change < 0 ? 'dn' : 'up'}">${m.change < 0 ? '−' : '+'}${R(Math.abs(m.change))}<small>${R(m.in)} in, ${R(m.out)} out</small></span></button>`).join('')}</div>
+    <p class="small soft mt12">Counted back from what you have now, through every payment since ${fmtDay(w.points[1].d)} ${w.points[1].d.slice(0, 4)}. Moving money between your own pockets changes nothing. Interest inside a pocket isn't on your alerts, so older days can be a little off.</p>`, () => {
+    const show = (k) => { S.wr = k; for (const b of $$('#sheetBody [data-wr]')) b.setAttribute('aria-pressed', b.dataset.wr === k);
+      const from = k === 'all' ? '' : B.iso(B.addMonths(d.t, -k)); drawWorth($('#wl'), w.points.filter((p) => p.d >= from), d); };
+    for (const b of $$('#sheetBody [data-wr]')) b.onclick = () => { haptic(); show(b.dataset.wr); };
+    for (const b of $$('#sheetBody [data-wm]')) b.onclick = () => { closeSheet(); S.month = b.dataset.wm; S.spTab = 'month'; go('spending'); render(); };
+    show(S.wr || '3');
+  });
+}
+function drawWorth(el, P, d) {
+  const W = el.clientWidth || 340, H = 190, m = {l: 2, r: 6, t: 14, b: 22}, vs = P.map((p) => p.v), lo0 = Math.min(...vs), hi = Math.max(...vs), lo = Math.max(Math.min(0, lo0), lo0 - (hi - lo0) * 0.12), n = P.length;
+  const x = (i) => m.l + i * (W - m.l - m.r) / Math.max(1, n - 1), y = (v) => m.t + (hi - v) / Math.max(1, hi - lo) * (H - m.t - m.b), path = P.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join('');
+  const pays = new Set(d.all.filter((t) => t.category === 'Salary').map((t) => t.date)), yr = (s) => ((d.t - B.D(s)) / 864e5 < 330 ? '' : ' ' + s.slice(0, 4));
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" data-drag tabindex="0" role="slider" aria-label="Day" aria-valuemin="0" aria-valuemax="${n - 1}"><defs><linearGradient id="wlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ag)" stop-opacity=".3"/><stop offset="1" stop-color="var(--ag)" stop-opacity="0"/></linearGradient></defs>
+    <path d="${path}L${x(n - 1)},${H - m.b}L${x(0)},${H - m.b}Z" fill="url(#wlg)"/><path class="balline" pathLength="1" d="${path}" fill="none" stroke="var(--ag)" stroke-width="2.25" stroke-linejoin="round"/>
+    ${P.map((p, i) => (pays.has(p.d) ? `<line x1="${x(i)}" x2="${x(i)}" y1="${H - m.b - 7}" y2="${H - m.b}" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>` : '')).join('')}
+    <text x="${m.l}" y="${H - 4}">${fmtDay(P[0].d)}${yr(P[0].d)}</text>${P.some((p) => pays.has(p.d)) ? `<text x="${W / 2}" y="${H - 4}" text-anchor="middle">| salary in</text>` : ''}<text x="${W - m.r}" y="${H - 4}" text-anchor="end">Today</text>
+    <g class="wl-c"><line y1="${m.t - 8}" y2="${H - m.b}" stroke="var(--ink)" stroke-opacity=".35"/><circle r="5.5" fill="var(--ag)" stroke="var(--raise)" stroke-width="2.5"/></g></svg>`;
+  const svg = el.firstElementChild, g = svg.querySelector('.wl-c'); let at = n - 1;
+  const set = (i) => { at = Math.max(0, Math.min(n - 1, i)); const p = P[at], now = at === n - 1, dv = Math.round(now ? p.v - P[0].v : p.v - P[n - 1].v);
+    g.firstElementChild.style.opacity = now ? 0 : 1; g.setAttribute('transform', `translate(${x(at).toFixed(1)},0)`); g.lastElementChild.setAttribute('cy', y(p.v));
+    $('#wlV').textContent = R(p.v); $('#wlD').textContent = now ? `${dv < 0 ? '▼' : '▲'} ${R(Math.abs(dv))} since ${fmtDay(P[0].d)}${yr(P[0].d)}` : `${fmtDow(p.d)}${yr(p.d)}`; $('#wlD').className = 'num small' + (now ? (dv < 0 ? ' dn' : ' up') : '');
+    svg.setAttribute('aria-valuenow', at); svg.setAttribute('aria-valuetext', `${fmtDow(p.d)}: ${R(p.v)}`); };
+  const move = (e) => { const b = svg.getBoundingClientRect(); set(Math.round(((e.clientX - b.left) / b.width * W - m.l) / (W - m.l - m.r) * (n - 1))); };
+  svg.onpointerdown = (e) => { svg.setPointerCapture(e.pointerId); move(e); }; svg.onpointermove = (e) => { if (svg.hasPointerCapture(e.pointerId) || e.pointerType === 'mouse') move(e); };
+  svg.onpointerup = svg.onpointercancel = svg.onpointerleave = () => set(n - 1);
+  svg.onkeydown = (e) => { const k = {ArrowLeft: -1, ArrowRight: 1, PageUp: -30, PageDown: 30}[e.key]; if (k) { e.preventDefault(); set(at + k); } };
+  set(n - 1);
+}
+document.addEventListener('click', (e) => { if (e.target.closest('#mnOpen, #worthOpen')) { haptic(); worthSheet(); } });
 function drawPace(d) {
   const el = $('#paceChart'), P = d.pace; if (!el) return;
   if (!P || !P.budget || !d.safe.cycle.planStarted || P.points.length < 1) { el.hidden = true; return; } el.hidden = false;
@@ -2893,8 +2968,11 @@ function renderYearly(d) {
   for (const b of $$('[data-delte]')) b.onclick = () => { const list = (S.plan.annual || []).filter((a) => a && a.name && +a.amount > 0), gone = te.items[+b.dataset.delte];
     S.plan.annual = list.filter((a) => !(a.name === gone.name && +a.month === gone.month && +a.amount === gone.amount)); persist(['plan']); render(); };
 }
-function drawForecast(fc) {
+// The same road to payday if you keep to what your plan says is safe (null when it isn't the lower of the two).
+function planRoad(fc, s, c) { const per = s.left / Math.max(1, s.days); return c.planStarted && !s.unset && !s.suspect && s.left > 0 && per < fc.daily * 0.9 ? {per, end: Math.round(fc.start - fc.bills.reduce((a, b) => a + b.amount, 0) - s.left)} : null; }
+function drawForecast(fc, s, c) {
   const el = $('#fcChart'), W = el.clientWidth || 500, H = el.clientHeight || 190, p = fc.points, m = {l: 8, r: 8, t: 26, b: 22};
+  const road = s && c && p.length > 2 ? planRoad(fc, s, c) : null, rp = road && p.map((q, i) => q.bal + (i ? (fc.daily - road.per) * i : 0));
   const vals = p.map((x) => x.bal), lo = Math.min(0, ...vals), hi = Math.max(...vals) * 1.05;
   const x = (i) => m.l + i * (W - m.l - m.r) / Math.max(1, p.length - 1), y = (v) => m.t + (hi - v) / Math.max(1, hi - lo) * (H - m.t - m.b);
   const path = p.map((q, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(q.bal).toFixed(1)}`).join('');
@@ -2902,9 +2980,10 @@ function drawForecast(fc) {
   el.innerHTML = `<svg role="img" aria-label="Main account balance forecast until payday"><defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ag)" stop-opacity=".28"/><stop offset="1" stop-color="var(--ag)" stop-opacity="0"/></linearGradient></defs>
     ${lo < 0 ? `<line x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--bad)" stroke-dasharray="4 4"/><text x="${W - m.r}" y="${y(0) - 6}" text-anchor="end" style="fill:var(--bad)">R0</text>` : ''}
     <path d="${path}L${x(p.length - 1)},${H - m.b}L${x(0)},${H - m.b}Z" fill="url(#fg)"/><path d="${path}" fill="none" stroke="var(--ag)" stroke-width="2.5" stroke-linejoin="round"/>
-    ${fc.bills.map((b) => { const i = p.findIndex((q) => q.date === b.date); return i < 0 ? '' : `<circle cx="${x(i)}" cy="${y(p[i].bal)}" r="4" fill="var(--raise)" stroke="var(--ink)" stroke-width="2"/>`; }).join('')}
+    ${rp ? `<path d="${rp.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('')}" fill="none" stroke="var(--ink)" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="3 5" stroke-linecap="round"/><text class="lab" x="${x(p.length - 1)}" y="${y(rp[Math.floor(rp.length * .6)]) - 9}" text-anchor="end">${R(road.end)} on plan</text>` : ''}
+    ${fc.bills.map((b) => { const i = b.date <= p[0].date && p.length > 1 ? 1 : p.findIndex((q) => q.date === b.date); return i < 0 ? '' : `<circle cx="${x(i)}" cy="${y(p[i].bal)}" r="4" fill="var(--raise)" stroke="var(--ink)" stroke-width="2"/>`; }).join('')}
     <circle cx="${x(0)}" cy="${y(p[0].bal)}" r="5" fill="var(--ag)"/><text class="lab" x="${x(0)}" y="${y(p[0].bal) - 10}">${R(p[0].bal)} now</text>
-    <text class="lab" x="${x(p.length - 1)}" y="${y(Math.max(...p.slice(-Math.ceil(p.length * .22)).map((q) => q.bal))) - 12}" text-anchor="end">${R(p[p.length - 1].bal)}</text>
+    <text class="lab" x="${x(p.length - 1)}" y="${rp ? Math.min(H - m.b - 6, y(p[p.length - 1].bal) + 22) : y(Math.max(...p.slice(-Math.ceil(p.length * .22)).map((q) => q.bal))) - 12}" text-anchor="end">${R(p[p.length - 1].bal)}</text>
     ${neg ? `<circle cx="${x(li)}" cy="${y(fc.low.bal)}" r="5" fill="var(--bad)"/>` : ''}
     <text x="${x(0)}" y="${H - 4}">${fmtDay(p[0].date)}</text><text x="${x(p.length - 1)}" y="${H - 4}" text-anchor="end">Payday ${fmtDay(p[p.length - 1].date)}</text></svg>`;
 }
@@ -3008,12 +3087,13 @@ function renderYear(d) {
 }
 function renderReview(d) {
   const r = B.monthReview(d.all, S.month, d.t); if (!r) { $('#reviewCard').hidden = true; return; } $('#reviewCard').hidden = false;
-  const pct = r.prevSpent ? Math.round((r.spent - r.prevSpent) / r.prevSpent * 100) : null, pm = r.prevMonth ? longMonth(r.prevMonth) : '';
+  const early = r.month === d.cur && d.t.getUTCDate() < 7;  // debit orders still to come would read as money saved
+  const pct = r.prevSpent && !early ? Math.round((r.spent - r.prevSpent) / r.prevSpent * 100) : null, pm = r.prevMonth ? longMonth(r.prevMonth) : '';
   $('#revHead').textContent = `${longMonth(r.month)} in review`; $('#revNote').textContent = r.month === d.cur ? 'so far' : '';
   const row = (x, good) => `<div class="bill"><span class="d" style="color:var(--${good ? 'good' : 'bad'})">${good ? '▼' : '▲'}</span><span>${esc(x.category)} <span class="soft small">${R(x.before)} → ${R(x.now)}</span></span><span class="num" style="font-weight:600;color:var(--${good ? 'good' : 'bad'})">${good ? '−' : '+'}${R(Math.abs(x.diff))}</span></div>`;
   $('#review').innerHTML = `<div class="rv-figs"><div><small>Money in</small><b class="num" data-to="${r.income}">${R(r.income)}</b></div><div><small>Spent</small><b class="num" data-to="${r.spent}">${R(r.spent)}</b></div>
     ${pct != null ? `<div><small>Against ${r.upto ? `1–${r.upto} ` : ''}${esc(pm.slice(0, 3))}</small><b class="num" style="color:var(--${pct > 0 ? 'bad' : 'good'})">${pct > 0 ? '+' : ''}${pct}%</b></div>` : ''}</div>
-    ${r.month !== d.cur ? '' : `<div class="rv-cols"><div><h3 class="t4">Went up most</h3>${r.up.map((x) => row(x, false)).join('') || '<p class="soft small">Nothing went up.</p>'}</div>
+    ${early ? `<p class="small soft">The month has only started. From the 7th this shows what went up and down against ${esc(pm)}.</p>` : r.month !== d.cur ? '' : `<div class="rv-cols"><div><h3 class="t4">Went up most</h3>${r.up.map((x) => row(x, false)).join('') || '<p class="soft small">Nothing went up.</p>'}</div>
     <div><h3 class="t4">Went down most</h3>${r.down.map((x) => row(x, true)).join('') || '<p class="soft small">Nothing went down.</p>'}</div></div>`}
     ${r.top.length ? `<h3 class="t4 mt12">Top places</h3><div class="podium">${r.top.map((x, i) => `<div class="pod p${i + 1}"><b class="num">${R(x.amount)}</b><span>${esc(x.label)}</span><i style="height:${Math.round(x.amount / r.top[0].amount * 100)}%"></i></div>`).join('')}</div>` : ''}`;
   for (const el of $$('#review [data-to]')) countUp(el, +el.dataset.to);
@@ -3046,7 +3126,7 @@ function drawRing(d, sel) {
   if ($('#rlMore')) $('#rlMore').onclick = () => { S.allCats = !S.allCats; render(); };
 }
 function renderSpending(d) {
-  const months = d.months, tab = S.spTab ||= 'month'; S.month ||= d.last;
+  const months = d.months, tab = S.spTab ||= 'month'; if (!S.month) { const i = months.findIndex((m) => m.month === d.cur); S.month = i > 0 && d.t.getUTCDate() <= 3 ? months[i - 1].month : d.last; }  // the first days of a month say nothing yet: open on the one that just ended
   for (const b of $$('#spTabs button')) b.setAttribute('aria-pressed', b.dataset.sptab === tab);
   for (const x of $$('#v-spending .sp')) x.hidden = x.dataset.sp !== tab;
   // Charts draw a moment later, so the top of the screen appears without a pause.
@@ -3821,9 +3901,9 @@ async function lockPrompt() {
   $('#lockPromptNo').onclick = () => { try { localStorage.setItem('baobab:lockNo', '1'); } catch {} el.hidden = true; toast('You can turn it on any time in Settings'); };
 }
 setTimeout(lockPrompt, 1200);
-$('#wnOpen').onclick = () => openSheet(`<h2 id="sheetTitle">New in this update</h2><ul class="wn mt12">${[['sig', 'Spending in three parts.', 'Month, Over time and What repeats, so you no longer scroll past everything. Each category shows what it usually is.'], ['good', 'Your choices survive a statement.', 'Categories, names, tags and one-offs you set on an alert now move to the statement row that replaces it.'], ['go', 'One name per shop.', 'The same shop spelled two ways by the bank now counts as one.'], ['em', 'A calmer Today.', 'Payday moves fold away until payday is close, and figures are no longer shown twice.'], ['sig', 'Yearly costs.', 'Payments that look yearly are suggested in Pockets. One tap adds them.']].map(([c, t, n]) => `<li><i style="--cc:var(--${c})"></i><span><b>${t}</b> ${n}</span></li>`).join('')}</ul>`);
+$('#wnOpen').onclick = () => openSheet(`<h2 id="sheetTitle">New in this update</h2><ul class="wn mt12">${[['good', 'Bills due today count.', 'The amount expected on payday now takes off bills that are due today or running late. Before, it left them out on the day itself.'], ['warn', 'Late bills stay in sight.', "A debit order that hasn't gone off stays on the list for six days, with a reminder to keep the money ready."], ['sig', 'Everything you have, day by day.', 'Tap the total on Today. The line is worked out from every payment: slide along it to see any day.'], ['em', 'Two roads to payday.', 'The chart shows your usual spending, and where you end up if you keep to your plan.'], ['go', 'A fair start to the month.', 'Spending opens on the month that just ended for the first days, and month-end interest counts in the month that earned it.']].map(([c, t, n]) => `<li><i style="--cc:var(--${c})"></i><span><b>${t}</b> ${n}</span></li>`).join('')}</ul>`);
 // What's new: shown once per update, on every device, until you tap Got it.
-{ const W = 'baobab:new', V = '2027-01-01c'; try { if (localStorage.getItem(W) !== V && REMOTE) { $('#whatsNew').hidden = false; $('#wnOk').onclick = () => { localStorage.setItem(W, V); const c = $('#whatsNew'); c.style.transition = 'opacity .25s, transform .25s'; c.style.opacity = 0; c.style.transform = 'scale(.97)'; setTimeout(() => { c.hidden = true; }, 260); haptic(); }; } } catch {} }
+{ const W = 'baobab:new', V = '2027-01-02'; try { if (localStorage.getItem(W) !== V && REMOTE) { $('#whatsNew').hidden = false; $('#wnOk').onclick = () => { localStorage.setItem(W, V); const c = $('#whatsNew'); c.style.transition = 'opacity .25s, transform .25s'; c.style.opacity = 0; c.style.transform = 'scale(.97)'; setTimeout(() => { c.hidden = true; }, 260); haptic(); }; } } catch {} }
 { const f = $('#moreFold'); try { if (localStorage.getItem('baobab:fold') === '1') f.open = true; } catch {}
   f.addEventListener('toggle', () => { try { localStorage.setItem('baobab:fold', f.open ? '1' : '0'); } catch {} haptic(); if (f.open) requestAnimationFrame(() => render()); }); }
 // Leaving the app: your money is covered at once, so the iPhone app switcher never shows it. With the lock on, being
