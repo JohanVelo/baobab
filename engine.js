@@ -284,7 +284,8 @@
     const avg = (k) => (ms.length ? sum(ms, (m) => m[k]) / ms.length : 0);
     const income = +plan.take_home || Math.round(avg('salary')) || Math.round(avg('income'));
     const rec = recurring(tx).filter((r) => r.status === 'active' && groupOf(r.category) === 'bills');
-    const bills = Math.round(Math.max(sum(rec, (r) => r.monthly), avg('bills'))), everyday = Math.round(avg('everyday')), wantsAvg = Math.round(avg('wants'));
+    const bills = Math.round(Math.max(sum(rec, (r) => r.monthly), avg('bills') * (rec.length ? 0.85 : 1))),  // what still repeats, not what has stopped
+       everyday = Math.round(avg('everyday')), wantsAvg = Math.round(avg('wants'));
     const pk = (k) => plan.pockets.find((p) => p.key === k) || null, em = pk('emergency'), yr = pk('yearly'), gl = pk('goals'), wn = pk('wants');
     const essentials = bills + everyday, emTarget = Math.round(essentials * 3 / 1000) * 1000;
     const steps = [], why = {};
@@ -294,14 +295,16 @@
         steps.push({key: em.key, name: em.name, amount: a, why: gap ? `${R(gap)} short of 3 months of essentials (${R(emTarget)})` : `Full: ${R(+em.balance || 0)} covers 3 months of essentials. Nothing needed.`}); left -= a; }
       if (yr) { const te = trueExpenses(plan, today).monthly, a = r50(te || +yr.monthly || income * 0.04);
         steps.push({key: yr.key, name: yr.name, amount: a, why: te ? 'Your yearly bills ÷ 12' : 'For Christmas, birthdays, licence and services, so they never surprise you'}); left -= a; }
-      if (gl) { const a = r50(left * 0.5);
+      for (const iv of plan.pockets.filter((p) => p.kind === 'invest' && +p.monthly > 0)) { const a = Math.min(+iv.monthly, r50(left));
+        steps.push({key: iv.key, name: iv.name, amount: a, why: iv.debit_order ? 'Long-term money, on its own debit order' : 'Long-term money'}); left -= a; }
+      if (gl) { const a = r50(Math.min(left * 0.5, !gl.autoM && +gl.monthly > 0 ? +gl.monthly : Infinity));
         steps.push({key: gl.key, name: gl.name, amount: a, why: gl.goal ? `Toward ${gl.goal}${gl.target ? `: ${R(Math.max(0, gl.target - (+gl.balance || 0)))} to go` : ''}` : 'Your next big purchase'}); left -= a; }
       if (wn) { const a = r50(Math.min(left, Math.max(wantsAvg * 0.85, 0)) || left);
-        steps.push({key: wn.key, name: wn.name, amount: a, why: wantsAvg ? (a < wantsAvg * 0.9 ? `Fun money for the month. You usually spend ${R(wantsAvg)} on wants, so this is a cut of ${R(wantsAvg - a)}` : `Fun money. You usually spend ${R(wantsAvg)}`) : 'Fun money for the month'}); left -= a; }
+        steps.push({key: wn.key, name: wn.name, amount: a, why: wantsAvg ? (a < wantsAvg * 0.5 ? `Fun money for the month. You have been spending ${R(wantsAvg)} a month on wants, so this is a big change` : a < wantsAvg * 0.9 ? `Fun money for the month. You usually spend ${R(wantsAvg)} on wants, so this is a cut of ${R(wantsAvg - a)}` : `Fun money. You usually spend ${R(wantsAvg)}`) : 'Fun money for the month'}); left -= a; }
     }
     // Money leaking away, as a yearly figure.
-    const leaks = [], cat = (c) => (fm.length ? sum(tx.filter((t) => t.amount < 0 && t.category === c && fm.includes(t.date.slice(0, 7))), (t) => -t.amount) / fm.length : 0);
-    const fees = cat('Bank fees'); if (fees >= 15) leaks.push({title: 'Bank fees', yearly: Math.round(fees * 12), tip: 'Use card or tap instead of cash withdrawals, and turn off SMS notifications in the Capitec app (app alerts are free).'});
+    const leaks = [], cat = (c) => (fm.length ? sum(tx.filter((t) => t.category === c && !t.passOn && fm.includes(t.date.slice(0, 7))), (t) => -t.amount) / fm.length : 0);
+    const fb = feeBook(tx, today); if (fb.yearly >= 180) leaks.push({title: 'Bank fees', yearly: fb.yearly, save: fb.avoidable, tip: fb.list.some((x) => x.key === 'sms') ? 'The SMS alerts are the part you can switch off: the same alerts are free in the Capitec app.' : 'Use card or tap instead of cash withdrawals.'});
     const subs = recurring(tx).filter((r) => r.status === 'active' && r.category === 'Subscriptions');
     const streams = subs.filter((r) => /netflix|showmax|disney|dstv|prime video|amazon prime|youtube premium|spotify|deezer|apple tv|apple music/i.test(r.merchant));
     if (streams.length >= 3) leaks.push({title: `${streams.length} streaming services`, yearly: Math.round(sum(streams, (r) => r.yearly)), save: Math.round(Math.min(...streams.map((r) => r.yearly))), tip: `${streams.map((r) => r.label).join(', ')}. Rotate: keep one at a time and switch monthly.`});
@@ -325,7 +328,9 @@
       add(wn, 0.1, 'Enjoy some of it, guilt-free');
       bonus = {pay: Math.round(pay), extra, steps: b, keep: Math.max(0, extra - sum(b, (x) => x.amount))};
     }
-    return {bonus, income, bills, everyday, wantsAvg, emTarget, steps, keep: Math.round(income * 0.05) + Math.max(0, Math.round(left)), leaks, saveable: sum(leaks, (l) => l.save), months: fm.length};
+    // Does your own plan add up? Pay, less what repeats, less groceries and transport, less every move you planned.
+    const moves = sum(plan.pockets, (p) => +p.monthly || 0), check = income && moves ? {moves, left: income - bills - everyday - moves} : null;
+    return {check, bonus, income, bills, everyday, wantsAvg, emTarget, steps, keep: Math.round(income * 0.05) + Math.max(0, Math.round(left)), leaks, saveable: sum(leaks, (l) => l.save), months: fm.length};
   }
   /* ---------------- plan ---------------- */
   /* A blank plan: no personal numbers. Your own plan lives on your device (or your server). */
@@ -866,11 +871,12 @@
     return out.sort((a, b) => a.date.localeCompare(b.date));
   }
 
+  // A long cycle (early December salary to late January) needs more than one month's budget.
+  const stretch = (c) => (c.length > 33 ? c.length / 30.4 : 1), cycleBudget = (plan, c) => Math.round(((plan.budget.everyday || 0) + (plan.budget.wants || 0)) * stretch(c));
   // How much you can spend per day until payday and stay on plan (Everyday + Wants budgets for this cycle).
   function safeToSpend(txAll, plan, today) {
     const c = cycle(plan, today), spent = spentBetween(txAll, c.start, c.end);
-    // A long cycle (early December salary to late January) needs more than one month's budget.
-    const budget = Math.round(((plan.budget.everyday || 0) + (plan.budget.wants || 0)) * (c.length > 33 ? c.length / 30.4 : 1));
+    const budget = cycleBudget(plan, c);
     const left = budget - spent.everyday - spent.wants;
     const days = Math.max(1, c.days);
     // Weekend weighting: Friday to Sunday get more (plan.weekend, e.g. 1.5), Monday to Thursday less, same total.
@@ -886,7 +892,7 @@
   }
 
   // Main account balance from today to payday: known bills on their dates plus your usual daily spending.
-  function forecast(tx, liveOpen, plan, today) {
+  function forecast(tx, liveOpen, plan, today, habit = tx) {  // habit: everything up to now, so your usual day isn't judged on an old statement
     const last = endBalance(tx);
     if (!last) return null;
     const c = cycle(plan, today);
@@ -895,7 +901,7 @@
     let k = -1; liveOpen.forEach((l, i) => { if (l.avail != null && l.date > last.date) k = i; });  // an alert from before the statement's end is older than its balance
     let bal = k >= 0 ? liveOpen[k].avail + liveOpen.slice(k + 1).reduce((a, l) => a + l.amount, 0) : last.balance + liveOpen.reduce((a, l) => a + l.amount, 0);
     const start = Math.round(bal * 100) / 100, bankAsOf = k >= 0 ? liveOpen[k].received || liveOpen[k].date : null;
-    const fm = fullMonths(tx).slice(-3), ms = monthsOf(tx.filter((t) => !t.oneoff)).filter((m) => fm.includes(m.month));
+    const fm = fullMonths(habit).slice(-3), ms = monthsOf(habit.filter((t) => !t.oneoff)).filter((m) => fm.includes(m.month));
     const daily = ms.length ? ms.reduce((a, m) => a + m.everyday + m.wants, 0) / ms.reduce((a, m) => a + daysIn(+m.month.slice(0, 4), +m.month.slice(5) - 1), 0) : 0;
     const from = iso(today) > last.date ? iso(today) : last.date;
     const bills = [...(from === iso(today) ? lateBills(tx, liveOpen, today) : []), ...upcoming(tx, from, c.end, liveOpen)], pts = [{date: from, bal: Math.round(bal)}];
@@ -959,7 +965,7 @@
 
   function weekSummary(txAll, today) {
     const end = iso(new Date(today.getTime() + 864e5)), start = iso(new Date(today.getTime() - 6 * 864e5));
-    const wk = txAll.filter((t) => t.date >= start && t.date < end && ['bills', 'everyday', 'wants'].includes(groupOf(t.category)));
+    const wk = txAll.filter((t) => t.date >= start && t.date < end && !t.passOn && ['bills', 'everyday', 'wants'].includes(groupOf(t.category)));
     const by = new Map(); for (const t of wk) by.set(t.merchant, (by.get(t.merchant) || 0) - t.amount);
     return {start, end, spent: Math.round(wk.reduce((a, t) => a - t.amount, 0)), count: wk.length,
       top: [...by].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([m, v]) => ({label: labelOf(m), amount: Math.round(v)}))};
@@ -1043,7 +1049,7 @@
 
   // Spending so far this cycle, day by day, against an even pace (Everyday + Wants).
   function spendPace(txAll, plan, today) {
-    const c = cycle(plan, today), budget = (plan.budget.everyday || 0) + (plan.budget.wants || 0), pts = [];
+    const c = cycle(plan, today), budget = cycleBudget(plan, c), pts = [];
     let cum = 0; const by = new Map();
     for (const t of txAll) if (!t.oneoff && t.date >= c.start && t.date < c.end && ['everyday', 'wants'].includes(groupOf(t.category))) by.set(t.date, (by.get(t.date) || 0) - t.amount);
     const now = iso(today);
@@ -1135,9 +1141,9 @@
     const end = new Date(today), months = [];
     for (let i = n - 1; i >= 0; i--) { const d = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() - i, 1)); months.push(d.toISOString().slice(0, 7)); }
     const tot = new Map(months.map((m) => [m, 0])), first = tx.reduce((a, t) => (t.date < a ? t.date : a), '9999');
-    for (const t of tx) { if (t.category !== cat || t.oneoff || t.amount >= 0) continue; const m = t.date.slice(0, 7); if (tot.has(m)) tot.set(m, tot.get(m) - t.amount); }
-    const cur = months[n - 1], rows = months.map((m) => ({month: m, spent: Math.round(tot.get(m)), partial: m === cur, before: m < first.slice(0, 7)}));
-    const full = rows.filter((r) => !r.partial && !r.before), avg = full.length ? Math.round(full.reduce((a, r) => a + r.spent, 0) / full.length) : 0;
+    for (const t of tx) { if (t.category !== cat || t.oneoff || t.passOn) continue; const m = t.date.slice(0, 7); if (tot.has(m)) tot.set(m, tot.get(m) - t.amount); }
+    const cur = months[n - 1], rows = months.map((m) => ({month: m, spent: Math.max(0, Math.round(tot.get(m))), partial: m === cur, before: m < first.slice(0, 7)}));
+    const full = rows.filter((r) => !r.partial && !r.before).slice(-3), avg = full.length ? Math.round(full.reduce((a, r) => a + r.spent, 0) / full.length) : 0;
     const now = rows[n - 1].spent, dayFrac = end.getUTCDate() / new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() + 1, 0)).getUTCDate();
     return {rows, avg, now, pace: avg ? Math.round(now / dayFrac) : 0, max: Math.max(1, ...rows.map((r) => r.spent), avg)};
   }
@@ -1342,7 +1348,7 @@
   function yearStory(all, year, today) {
     const now = iso(today), rows = all.filter((t) => t.date.startsWith(String(year)) && t.date <= now), out = rows.filter(isSpend), back = rows.filter((t) => t.amount > 0 && !t.passOn && ['bills', 'everyday', 'wants'].includes(groupOf(t.category))); if (out.length < 10) return null;
     const first = all[0].date > `${year}-01-01` ? all[0].date : `${year}-01-01`, last = now < `${year}-12-31` ? now : `${year}-12-31`, days = dayDiff(last, first) + 1;
-    const ms = monthsOf(rows), income = sum(ms, (m) => m.income), spent = sum(ms, (m) => m.spent), group = (k) => { const m = new Map(); for (const t of out) { const v = m.get(t[k]) || {total: 0, count: 0, category: t.category}; v.total -= t.amount; v.count++; m.set(t[k], v); } for (const t of back) if (m.has(t[k])) m.get(t[k]).total -= t.amount; return [...m].map(([key, v]) => ({key, ...v, total: Math.round(v.total)})); };
+    const ms = monthsOf(rows), income = sum(ms, (m) => m.income), spent = sum(ms, (m) => m.spent), group = (k) => { const m = new Map(); for (const t of out) { const v = m.get(t[k]) || {total: 0, count: 0, by: {}}; v.total -= t.amount; v.count++; v.by[t.category] = (v.by[t.category] || 0) - t.amount; m.set(t[k], v); } for (const v of m.values()) { v.category = Object.entries(v.by).sort((a, b) => b[1] - a[1])[0][0]; delete v.by; } for (const t of back) if (m.has(t[k])) m.get(t[k]).total -= t.amount; return [...m].map(([key, v]) => ({key, ...v, total: Math.round(v.total)})); };
     const shops = group('merchant').filter((x) => groupOf(x.category) !== 'bills' && !/\btransfer\b/i.test(x.key)).map((x) => ({...x, label: labelOf(x.key)})), cats = group('category').sort((a, b) => b.total - a.total);
     const byDay = new Map(); for (const t of out) if (groupOf(t.category) !== 'bills') byDay.set(t.date, (byDay.get(t.date) || 0) - t.amount);
     const top = [...byDay].sort((a, b) => b[1] - a[1])[0], biggest = out.filter((t) => groupOf(t.category) !== 'bills').sort((a, b) => a.amount - b.amount)[0];
@@ -1358,8 +1364,8 @@
   function shopStory(all, merchant, today) {
     const rows = all.filter((t) => t.merchant === merchant && t.amount < 0 && !t.inferred), back = all.filter((t) => t.merchant === merchant && t.amount > 0); if (!rows.length) return null;
     const amts = rows.map((t) => -t.amount), months = []; for (let i = 5; i >= 0; i--) { const m = iso(new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - i, 1, 12))).slice(0, 7); months.push({month: m, spent: Math.round(sum(rows.filter((t) => t.date.startsWith(m)), (t) => -t.amount))}); }
-    const y = String(today.getUTCFullYear()), dates = rows.map((t) => t.date).sort(), every = rows.length > 2 ? Math.round(dayDiff(dates[dates.length - 1], dates[0]) / (rows.length - 1)) : null;
-    return {label: labelOf(merchant), count: rows.length, total: Math.round(sum(amts)), usual: Math.round(median(amts)), max: Math.round(Math.max(...amts)), first: dates[0], last: dates[dates.length - 1], year: Math.round(sum(rows.filter((t) => t.date.startsWith(y)), (t) => -t.amount)), every, back: Math.round(sum(back, (t) => t.amount)), months};
+    const y = iso(addMonths(today, -12)), dates = rows.map((t) => t.date).sort(), every = rows.length > 2 ? Math.round(dayDiff(dates[dates.length - 1], dates[0]) / (rows.length - 1)) : null;
+    return {label: labelOf(merchant), count: rows.length, total: Math.round(sum(amts)), usual: Math.round(median(amts)), max: Math.round(Math.max(...amts)), first: dates[0], last: dates[dates.length - 1], year: Math.round(sum(rows.filter((t) => t.date > y), (t) => -t.amount)), every, back: Math.round(sum(back, (t) => t.amount)), months};
   }
 
   // A trip, a birthday, Christmas: everything with one tag against the budget you gave it.
@@ -1410,6 +1416,7 @@
   function askPeriod(q, today, first) {
     const y = today.getUTCFullYear(), m = today.getUTCMonth(), now = iso(today), ym = (yy, mm) => iso(new Date(Date.UTC(yy, mm, 1, 12))), P = (from, to, name) => ({from, to, name});
     let x;
+    if ((x = q.match(/\b(this|last) weekend\b/))) { const sat = nextDay(now, 6 - (today.getUTCDay() || 7) - (x[1] === 'last' ? 7 : 0)); return P(sat, nextDay(sat, 2), x[0]); }
     if (/\btoday\b/.test(q)) return P(now, nextDay(now, 1), 'today'); if (/\byesterday\b/.test(q)) return P(nextDay(now, -1), now, 'yesterday');
     if ((x = q.match(/\b(?:last|past)\s+(\d{1,3})\s+(day|week|month)s?\b/))) { const n = +x[1], from = x[2] === 'month' ? iso(addMonths(today, -n)) : nextDay(now, -n * (x[2] === 'week' ? 7 : 1)); return P(from, nextDay(now, 1), `in the last ${n} ${x[2]}${n === 1 ? '' : 's'}`); }
     const mon = nextDay(now, -((today.getUTCDay() + 6) % 7));
@@ -1435,11 +1442,16 @@
     if (!hits.size && !cats) for (const w of qn.trim().split(' ')) if (WORDS[w]) { cats = WORDS[w]; about = cats.length > 1 ? 'food (groceries and eating out)' : cats[0]; break; }
     if (!hits.size && !cats) { const tag = [...new Set(all.map((t) => t.tag).filter(Boolean))].find((g) => qn.includes(norm(g))); if (tag) { about = '#' + tag; hits.add('#' + tag); } }
     // Not a shop, a category, a time or a money word: say so rather than answer something you didn't ask.
-    if (!about && !p.name && !/\b(spen[dt]|spending|cost|paid|pay|total|biggest|largest|most expensive|highest|average|usual|usually|times|visits|earn|earned|income|salary|money in|received|balance|in my account|do i have|payday|get paid|safe|allowed|can i spend|left to spend|per day|a day|bills?|debit orders?)\b/.test(q)) return null;
-    const is = (t) => (hits.size ? hits.has(t.merchant) || hits.has('#' + t.tag) : cats ? cats.includes(t.category) : true), inP = (t) => t.date >= p.from && t.date < p.to;
+    const wd = hits.size ? null : q.match(/\b(weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b/), dow = !wd || /\b(this|last) weekend\b/.test(q) ? null : wd[1] === 'weekend' ? [0, 6] : [['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].indexOf(wd[1])];
+    if (!about && !p.name && !dow && !/\b(interest|save[ds]?|saving|kept|keep|left over|spen[dt]|spending|cost|paid|pay|total|biggest|largest|most expensive|highest|average|usual|usually|times|visits|earn|earned|income|salary|money in|received|balance|in my account|do i have|payday|get paid|safe|allowed|can i spend|left to spend|per day|a day|bills?|debit orders?)\b/.test(q)) return null;
+    const is = (t) => (hits.size ? hits.has(t.merchant) || hits.has('#' + t.tag) : cats ? cats.includes(t.category) : true) && (!dow || dow.includes(D(t.date).getUTCDay())), inP = (t) => t.date >= p.from && t.date < p.to;
     const out = all.filter((t) => t.amount < 0 && !t.passOn && groupOf(t.category) !== 'internal' && is(t) && inP(t)), back = sum(all.filter((t) => t.amount > 0 && !t.passOn && ['bills', 'everyday', 'wants'].includes(groupOf(t.category)) && is(t) && inP(t)), (t) => t.amount), tot = Math.max(0, sum(out, (t) => -t.amount) - back), list = out.slice().sort((a, b) => (a.date < b.date ? 1 : -1)), where = about ? ` on ${about}` : '';
     const ans = (title, note, rows = list) => ({title, note, rows: rows.slice(0, 8).map((t) => t.id), count: rows.length, about, from: p.from, to: p.to, merchant: hits.size === 1 ? [...hits][0] : null});
     if (!about && /\b(balance|in my account|do i have)\b/.test(q) && more.balance != null) return ans(`${$r(more.balance, 2)} in your main account`, more.saved ? `Plus ${$r(more.saved)} in your pockets.` : '', []);
+    if (/\binterest\b/.test(q)) { const it = all.filter((t) => t.amount > 0 && !t.passOn && /\binterest\b/i.test((t.description || '') + ' ' + (t.bankCategory || '')) && inP(t)); return ans(`${$r(sum(it, (t) => t.amount), 2)} of interest`, `${it.length} payment${it.length === 1 ? '' : 's'} ${since}, in your main account.`, it.slice().reverse()); }
+    if (!about && !dow && /\b(save[ds]?|saving|kept|keep|left over)\b/.test(q)) {
+      if (!p.name && more.saved != null) return ans(`${$r(more.saved)} in your pockets`, '', []);
+      const ic = sum(all.filter((t) => t.amount > 0 && !t.passOn && groupOf(t.category) === 'income' && inP(t)), (t) => t.amount), k = ic - tot; return ans(k >= 0 ? `${$r(k)} kept` : `${$r(-k)} more went out than came in`, `${$r(ic)} came in and ${$r(tot)} went out ${since}.`, []); }
     if (!about && /\b(payday|get paid|next salary)\b/.test(q)) { const c = cycle(plan, today); return ans(`${c.days === 1 ? '1 day' : c.days + ' days'} to payday`, `It falls on ${nice(c.end)}.`, []); }
     if (!about && /\b(safe|allowed|can i spend|left to spend|per day|a day)\b/.test(q) && !/average|usual/.test(q)) { const s = safeToSpend(all, plan, today); return ans(s.over ? `${$r(-s.left)} over budget` : `${$r(s.perDay)} a day is safe`, s.over ? `Payday on ${nice(s.cycle.end)} starts a fresh cycle.` : `${$r(s.left)} left for everyday and wants until payday on ${nice(s.cycle.end)}.`, []); }
     if (!about && /\b(bills?|debit orders?|repeat)/.test(q) && /\b(next|coming|due|upcoming|still)\b/.test(q)) { const b = upcoming(all.filter((t) => !t.live), now, cycle(plan, today).end, all.filter((t) => t.live)); return ans(b.length ? `${$r(sum(b, (x) => x.amount))} of bills before payday` : 'No more bills before payday', b.slice(0, 5).map((x) => `${x.label} ${$r(x.amount)} on ${nice(x.date)}`).join(', '), []); }
@@ -1488,6 +1500,6 @@
   const api = {addMonths, lateBills, worthLine, merge3, yearlyIdeas, carryOver, sameShops, netBy, feedHealth, billBook, DISPUTE_DAYS, feeBook, interestYear, INTEREST_FREE, yearStory, shopStory, eventBook, loan, carries, weekPlan, tomorrow, ask, movedIn, tickMoves, alertKind, alertFacts, covered, salaryLanded, view, doubles, tfsaUsed, TFSA_YEAR, livePocket, passOn, balanceGaps, endBalance, flagSuspect, pocketMove, coach, pocketFlows, pocketBalance, pocketStatement, transferTarget, categoryTrend, suggestLimits, limitStatus, manualTx, walletBalance, owedSummary, setCashWallet, afford, billCalendar, setNames, health, spendPace, trueExpenses, applyRules, billsCycle, logWorth, monthReview, whatIf, refunds, priceRises, samePointBefore, holidays, workday, liveAlerts, topShops, pdfToText, parseText, amountOf, readNotification, merchantOf, labelOf, categorise, groupOf, GROUPS, CATEGORIES, DEFAULT_PLAN, SAMPLE_PLAN, clonePlan,
     nextPayday, project, checklist, monthsOf, fullMonths, categoryAverages, recurring, funSpend, budgetStatus, nudges,
     toTransactions, merge, monthName, MONTHS, iso, D,
-    cycle, liveToTx, reconcile, allTx, spentBetween, upcoming, safeToSpend, forecast, newCharges, goalDates, weekSummary, paydayOn, billOn};
+    cycle, liveToTx, reconcile, allTx, spentBetween, upcoming, stretch, safeToSpend, forecast, newCharges, goalDates, weekSummary, paydayOn, billOn};
   if (typeof module === 'object' && module.exports) module.exports = api; else root.Baobab = api;
 })(typeof window !== 'undefined' ? window : globalThis);
